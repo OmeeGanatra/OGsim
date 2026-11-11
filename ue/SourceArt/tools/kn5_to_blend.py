@@ -10,7 +10,8 @@ Textures are written next to the converted car (Cars/<car>/textures); the first 
 import bpy, os, sys, glob, struct, array
 from mathutils import Matrix
 
-TOOLS = os.path.dirname(os.path.abspath(globals().get('__file__', '') or '/Users/omeeganatra/Higgs/ue/SourceArt/tools/kn5_to_blend.py'))
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+TOOLS = os.path.dirname(os.path.abspath(globals().get('__file__', '') or (_ART + '/tools/kn5_to_blend.py')))
 sys.path.insert(0, TOOLS)
 import importlib, kn5
 importlib.reload(kn5)

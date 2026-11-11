@@ -11,7 +11,8 @@ Map data (c) OpenStreetMap contributors, ODbL.
 import bpy, bmesh, json, math, os, random
 from mathutils import Vector
 
-ROOT = '/Users/omeeganatra/Higgs/ue/SourceArt/OSM'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+ROOT = (_ART + '/OSM')
 AREA = globals()['OSM_AREA']
 S, W, N, E = globals()['BBOX']
 OUT = f'{ROOT}/{AREA}'

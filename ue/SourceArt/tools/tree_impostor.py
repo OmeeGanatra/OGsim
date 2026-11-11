@@ -6,8 +6,9 @@ T_<name>_imp.png; manifest.json entries gain 'impostor'.
 """
 import bpy, json, os, math
 
-SRC = '/Users/omeeganatra/Higgs/ue/SourceArt/PolyHaven/models'
-OUT = '/Users/omeeganatra/Higgs/ue/SourceArt/PolyHaven/lod'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+SRC = (_ART + '/PolyHaven/models')
+OUT = (_ART + '/PolyHaven/lod')
 MODELS = globals().get('IMP_MODELS') or ['fir_tree_01', 'pine_tree_01', 'island_tree_01', 'island_tree_02', 'island_tree_03',
                                           'jacaranda_tree', 'fir_sapling_medium', 'pine_sapling_medium']
 RES = 1024

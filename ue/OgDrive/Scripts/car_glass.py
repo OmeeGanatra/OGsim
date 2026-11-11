@@ -1,0 +1,16 @@
+"""Make a car's glass clear enough to drive from the cockpit (the import default is tinted for exterior shots).
+OG_CAR=<car> UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/car_glass.py"""
+import os, unreal
+car = os.environ.get('OG_CAR', 'gbe_bmw_f10_m5_fbo')
+mel = unreal.MaterialEditingLibrary
+n = 0
+for path in unreal.EditorAssetLibrary.list_assets(f'/Game/Og/Cars/{car}/Materials', recursive=False):
+    mi = unreal.load_asset(path)
+    if not isinstance(mi, unreal.MaterialInstanceConstant): continue
+    name = mi.get_name().lower()
+    parent = mi.get_editor_property('parent')
+    if parent and parent.get_name() == 'M_CarGlass':
+        mel.set_material_instance_scalar_parameter_value(mi, 'Opacity', 0.07 if ('int' in name or 'wind' in name or 'glass' in name) else 0.12)
+        unreal.EditorAssetLibrary.save_loaded_asset(mi); n += 1
+        unreal.log(f'GLASS {mi.get_name()}')
+unreal.log(f'GLASS cleared {n} materials')

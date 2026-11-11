@@ -11,8 +11,9 @@ from mathutils import Matrix, Vector
 CAR = globals()['CAR']
 SRC = bpy.data.objects[CAR]
 bpy.context.view_layer.update()   # freshly imported objects have stale matrix_world until the depsgraph runs
-OUT_DIR = '/Users/omeeganatra/Higgs/ue/SourceArt/Cars/' + CAR
-RAW = f'/Users/omeeganatra/Higgs/ue/SourceArt/Cars/_raw/{CAR}/{CAR}'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+OUT_DIR = (_ART + '/Cars/') + CAR
+RAW = (_ART + f'/Cars/_raw/{CAR}/{CAR}')
 WHEELS = {'LF': 'wheel_fl', 'RF': 'wheel_fr', 'LR': 'wheel_rl', 'RR': 'wheel_rr'}
 SKIP_UNDER = re.compile(r'^(COCKPIT_LR|STEER_LR|.*_BLUR.*|.*BLUR_.*|DAMAGE.*|SHADOW.*)$', re.I)
 base = lambda o: re.sub(r'\.\d{3}$', '', o.name)

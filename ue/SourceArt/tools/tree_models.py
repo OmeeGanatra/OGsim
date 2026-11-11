@@ -3,7 +3,8 @@ Vertex colour = albedo (slot 0 bark, slot 1 foliage)."""
 import bpy, bmesh, math, random, os
 from mathutils import Vector, Matrix, noise
 
-OUT = '/Users/omeeganatra/Higgs/ue/SourceArt/Trees'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+OUT = (_ART + '/Trees')
 os.makedirs(OUT, exist_ok=True)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 rng = random.Random(7)

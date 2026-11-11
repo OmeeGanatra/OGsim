@@ -1,4 +1,4 @@
-"""HIGGS Ring: a designed ~5 km closed road through rolling hills (run inside Blender).
+"""OG Ring: a designed ~5 km closed road through rolling hills (run inside Blender).
 
 Outputs SourceArt/Loop/out: terrain tiles, road, verges, kerbs, guard rails (FBX, centimetres), loop.json (road centreline,
 foliage/rock instances, manifest). Same conventions as bigsur_build.py so the same Unreal import works.
@@ -6,7 +6,8 @@ foliage/rock instances, manifest). Same conventions as bigsur_build.py so the sa
 import bpy, json, math, os, random
 import numpy as np
 
-OUT = '/Users/omeeganatra/Higgs/ue/SourceArt/Loop/out'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+OUT = (_ART + '/Loop/out')
 os.makedirs(OUT, exist_ok=True)
 GRID, TILE = 3.0, 300.0
 rng = random.Random(4242)

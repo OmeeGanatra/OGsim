@@ -23,7 +23,6 @@ const clamp = (v, lo, hi) => (v < lo ? lo : v > hi ? hi : v);
 const wrapA = (a) => Math.atan2(Math.sin(a), Math.cos(a));
 const H = 1 / 240;
 const STORE = 'ogsim.v1';
-try { const old = localStorage.getItem('higgsgp.v1'); if (old && !localStorage.getItem(STORE)) localStorage.setItem(STORE, old); } catch { /* storage unavailable */ }   // keep records saved under the old name
 const LIVERIES = [0xff4d1c, 0x1cc8ff, 0xffd21c, 0x21e07a, 0xf2f2f2, 0xff2d6f, 0x8a3cff, 0x16181d];
 const CAMS = ['CHASE', 'FAR CHASE', 'ONBOARD', 'TV'];
 

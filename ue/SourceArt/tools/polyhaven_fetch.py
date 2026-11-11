@@ -1,7 +1,7 @@
 """Download Poly Haven CC0 assets (models as glTF + textures, PBR texture sets, HDRIs) into SourceArt/PolyHaven/."""
 import json, os, sys, urllib.request
-ROOT = os.path.expanduser('~/Higgs/ue/SourceArt/PolyHaven')
-UA = {'User-Agent': 'higgs-asset-fetch/1.0'}
+ROOT = os.path.expanduser('~/Og/ue/SourceArt/PolyHaven')
+UA = {'User-Agent': 'og-asset-fetch/1.0'}
 def get(url):
     return urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=120).read()
 def save(url, path):

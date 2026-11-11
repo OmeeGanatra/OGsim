@@ -27,8 +27,7 @@ ue/SourceArt/tools/__pycache__/
 ue/Downloads/
 
 # Earlier, superseded Unreal projects
-ue/HiggsNH/
-ue/HiggsMumbai/
+ue/archive/
 
 # Secrets
 **/google_tiles_key.txt

@@ -9,7 +9,8 @@ import bpy, bmesh, json, math, os, random
 import numpy as np
 from mathutils import Vector
 
-ROOT = '/Users/omeeganatra/Higgs/ue/SourceArt/BigSur'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+ROOT = (_ART + '/BigSur')
 OUT = f'{ROOT}/out'
 os.makedirs(OUT, exist_ok=True)
 LAT0, LON0 = 36.370, -121.895

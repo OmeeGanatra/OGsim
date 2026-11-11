@@ -1,4 +1,4 @@
-"""Original low-poly Indian traffic vehicles for HIGGS (run inside Blender).
+"""Original low-poly Indian traffic vehicles for OG (run inside Blender).
 
 Exports ue/SourceArt/Traffic/SM_<Type>.fbx in centimetres: +X forward, origin at the bounding-box centre (the traffic code
 places vehicles by their box centre). Vertex colour RGB = albedo, A = 1 where the per-car paint colour applies.
@@ -7,7 +7,8 @@ Material slots: 0 body (vertex colour), 1 glass, 2 lights (vertex colour emissiv
 import bpy, bmesh, math, os
 from mathutils import Vector
 
-OUT = '/Users/omeeganatra/Higgs/ue/SourceArt/Traffic'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+OUT = (_ART + '/Traffic')
 os.makedirs(OUT, exist_ok=True)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
 for blk in (bpy.data.meshes, bpy.data.materials):

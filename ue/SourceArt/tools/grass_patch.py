@@ -6,8 +6,9 @@ meadow and is one instance. Writes SourceArt/PolyHaven/lod/grass_patch/SM_grass_
 import bpy, math, os, random
 import numpy as np
 
-SRC = '/Users/omeeganatra/Higgs/ue/SourceArt/PolyHaven/models'
-OUT = '/Users/omeeganatra/Higgs/ue/SourceArt/PolyHaven/lod/grass_patch'
+_ART = __import__('os').environ.get('OG_SOURCEART') or __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(globals().get('__file__') or __import__('sys').argv[0])))   # the SourceArt folder (parent of tools/)
+SRC = (_ART + '/PolyHaven/models')
+OUT = (_ART + '/PolyHaven/lod/grass_patch')
 os.makedirs(OUT, exist_ok=True)
 rng = random.Random(77)
 for o in list(bpy.data.objects): bpy.data.objects.remove(o, do_unlink=True)
