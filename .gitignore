@@ -1,0 +1,34 @@
+node_modules/
+dist/
+.DS_Store
+.claude/
+
+# Unreal: build output and caches
+ue/**/Binaries/
+ue/**/Intermediate/
+ue/**/DerivedDataCache/
+ue/**/Saved/
+ue/**/*.sqlite
+
+# Unreal: binary game content (large, and partly converted from third-party car mods)
+ue/**/Content/
+
+# Third-party car mods, downloads and large source art are not redistributed
+ue/SourceArt/Cars/
+ue/SourceArt/Audio/
+ue/SourceArt/PolyHaven/
+ue/SourceArt/OSM/
+ue/SourceArt/BigSur/
+ue/SourceArt/Loop/
+ue/SourceArt/Trees/
+ue/SourceArt/Traffic/
+ue/SourceArt/RoadKit/
+ue/SourceArt/tools/__pycache__/
+ue/Downloads/
+
+# Earlier, superseded Unreal projects
+ue/HiggsNH/
+ue/HiggsMumbai/
+
+# Secrets
+**/google_tiles_key.txt

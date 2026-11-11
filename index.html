@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>OGSIM — Boson Ring</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <canvas id="gl"></canvas>
+    <div id="loading" class="screen"><p class="kicker">Loading circuit</p></div>
+
+    <div id="hud" class="hidden">
+      <div class="tl">
+        <div class="panel stat"><span class="lbl">POS</span><b id="posN">1</b><small>/<span id="posT">8</span></small></div>
+        <div class="panel stat"><span class="lbl">LAP</span><b id="lapN">1</b><small>/<span id="lapT">3</span></small></div>
+        <div id="tower" class="panel"></div>
+      </div>
+      <div id="timing" class="panel">
+        <div id="tCur">0:00.000</div>
+        <div class="row"><span>LAST</span><b id="tLast">–</b></div>
+        <div class="row"><span>BEST</span><b id="tBest">–</b></div>
+        <div id="delta"></div>
+      </div>
+      <canvas id="minimap" width="220" height="220"></canvas>
+      <div id="cluster">
+        <div id="rpmbar"></div>
+        <div class="dial">
+          <div id="gear">1</div>
+          <div class="spd"><b id="speed">0</b><span>KM/H</span></div>
+        </div>
+        <div class="pedals"><i><u id="pB"></u></i><i><u id="pT"></u></i></div>
+        <div id="assists"></div>
+      </div>
+      <div id="lights"><i></i><i></i><i></i><i></i><i></i></div>
+      <div id="msg"></div>
+      <div id="camName"></div>
+    </div>
+
+    <div id="menu" class="screen hidden">
+      <div class="card">
+        <p class="kicker">Boson Ring · 3.6 km · 14 corners</p>
+        <h1>OG<span>SIM</span></h1>
+        <div class="opts">
+          <div class="opt"><label>Laps</label><div class="seg" data-opt="laps"><button data-v="3">3</button><button data-v="5">5</button><button data-v="10">10</button></div></div>
+          <div class="opt"><label>Rivals</label><div class="seg" data-opt="skill"><button data-v="rookie">Rookie</button><button data-v="pro">Pro</button><button data-v="elite">Elite</button><button data-v="alien">Alien</button></div></div>
+          <div class="opt"><label>Gearbox</label><div class="seg" data-opt="auto"><button data-v="1">Auto</button><button data-v="0">Manual</button></div></div>
+          <div class="opt"><label>TCS / ABS</label><div class="seg" data-opt="assists"><button data-v="1">On</button><button data-v="0">Off</button></div></div>
+          <div class="opt"><label>Grid slot</label><div class="seg" data-opt="grid"><button data-v="0">Pole</button><button data-v="3">P4</button><button data-v="5">P6</button><button data-v="7">Last</button></div></div>
+          <div class="opt"><label>Livery</label><div class="seg swatches" data-opt="color"></div></div>
+        </div>
+        <button id="startBtn" class="go">START RACE</button>
+        <p class="best">Best lap <b id="menuBest">–</b></p>
+        <p class="keys"><kbd>W A S D</kbd> / arrows drive · <kbd>Space</kbd> handbrake · <kbd>C</kbd> camera · <kbd>R</kbd> reset · <kbd>Q</kbd> <kbd>E</kbd> shift · <kbd>M</kbd> mute · <kbd>Esc</kbd> pause · gamepad supported</p>
+      </div>
+    </div>
+
+    <div id="pause" class="screen hidden">
+      <div class="card small">
+        <h2>Paused</h2>
+        <button id="resumeBtn" class="go">RESUME</button>
+        <button id="restartBtn" class="ghost">Restart race</button>
+        <button id="quitBtn" class="ghost">Quit to menu</button>
+      </div>
+    </div>
+
+    <div id="results" class="screen hidden">
+      <div class="card">
+        <p class="kicker">Race result</p>
+        <h2 id="resTitle">P1</h2>
+        <table id="resTable"></table>
+        <div class="btns">
+          <button id="againBtn" class="go">RACE AGAIN</button>
+          <button id="menuBtn" class="ghost">Menu</button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
