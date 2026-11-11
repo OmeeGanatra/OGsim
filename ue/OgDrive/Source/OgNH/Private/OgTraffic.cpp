@@ -1,30 +1,36 @@
 #include "OgTraffic.h"
 #include "OgRoad.h"
 #include "Components/StaticMeshComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
 #include "Materials/MaterialInstanceDynamic.h"
 #include "Kismet/GameplayStatics.h"
 #include "GameFramework/Pawn.h"
 #include "OgCar.h"
+#include "Misc/CommandLine.h"
 
 namespace
 {
 	constexpr float M = 100.f;
 	constexpr float Kmh = 100.f / 3.6f;   // km/h -> cm/s
+	constexpr float PlayerHalfL = 2.45f, PlayerHalfW = 0.95f;
+	constexpr int32 DensityCount[3] = {28, 42, 56};
+	inline uint8 Bit(int32 Lane) { return (uint8)(1 << (Lane % 3)); }
+	inline float Smoother(float T) { T = FMath::Clamp(T, 0.f, 1.f); return T * T * T * (T * (T * 6.f - 15.f) + 10.f); }
 }
 
 const TArray<FOgTrafficType>& AOgTraffic::Types()
 {
 	auto C = [](float R, float G, float B) { return FLinearColor(R, G, B); };
 	static const TArray<FOgTrafficType> T = {
-		{TEXT("Hatchback"), {3.8f, 1.7f, 1.5f}, {62, 92}, 0.30f, false, {C(.85f, .85f, .86f), C(.6f, .05f, .04f), C(.25f, .27f, .3f), C(.05f, .08f, .25f)}},
-		{TEXT("Sedan"), {4.45f, 1.75f, 1.48f}, {70, 100}, 0.15f, false, {C(.9f, .9f, .9f), C(.02f, .02f, .02f), C(.45f, .45f, .47f), C(.35f, .3f, .22f)}},
-		{TEXT("SUV"), {4.6f, 1.85f, 1.8f}, {75, 108}, 0.17f, false, {C(.92f, .92f, .92f), C(.02f, .02f, .02f), C(.3f, .32f, .33f), C(.4f, .02f, .02f)}},
-		{TEXT("Auto"), {2.7f, 1.4f, 1.75f}, {35, 48}, 0.09f, true, {C(.85f, .7f, .02f), C(.05f, .25f, .05f), C(.85f, .7f, .02f), C(.05f, .25f, .05f)}},
-		{TEXT("Taxi"), {3.7f, 1.6f, 1.6f}, {50, 75}, 0.06f, false, {C(.85f, .7f, .02f), C(.85f, .7f, .02f), C(.02f, .02f, .02f), C(.85f, .7f, .02f)}},
-		{TEXT("Truck"), {7.6f, 2.45f, 3.4f}, {44, 62}, 0.10f, true, {C(.8f, .3f, .02f), C(.05f, .3f, .6f), C(.7f, .1f, .1f), C(.9f, .75f, .1f)}},
-		{TEXT("Bus"), {11.0f, 2.6f, 3.2f}, {50, 66}, 0.06f, true, {C(.65f, .05f, .03f), C(.65f, .05f, .03f), C(.9f, .9f, .85f), C(.1f, .35f, .6f)}},
-		{TEXT("Bike"), {2.0f, 0.75f, 1.35f}, {55, 85}, 0.07f, false, {C(.03f, .03f, .03f), C(.5f, .02f, .02f), C(.05f, .05f, .3f), C(.6f, .6f, .62f)}},
+		{TEXT("Hatchback"), {3.8f, 1.7f, 1.5f}, {65, 95}, 0.30f, false, 1.7f, {C(.85f, .85f, .86f), C(.6f, .05f, .04f), C(.25f, .27f, .3f), C(.05f, .08f, .25f)}},
+		{TEXT("Sedan"), {4.45f, 1.75f, 1.48f}, {75, 110}, 0.15f, false, 1.9f, {C(.9f, .9f, .9f), C(.02f, .02f, .02f), C(.45f, .45f, .47f), C(.35f, .3f, .22f)}},
+		{TEXT("SUV"), {4.6f, 1.85f, 1.8f}, {80, 115}, 0.17f, false, 1.8f, {C(.92f, .92f, .92f), C(.02f, .02f, .02f), C(.3f, .32f, .33f), C(.4f, .02f, .02f)}},
+		{TEXT("Auto"), {2.7f, 1.4f, 1.75f}, {38, 50}, 0.09f, true, 0.9f, {C(.85f, .7f, .02f), C(.05f, .25f, .05f), C(.85f, .7f, .02f), C(.05f, .25f, .05f)}},
+		{TEXT("Taxi"), {3.7f, 1.6f, 1.6f}, {55, 80}, 0.06f, false, 1.4f, {C(.85f, .7f, .02f), C(.85f, .7f, .02f), C(.02f, .02f, .02f), C(.85f, .7f, .02f)}},
+		{TEXT("Truck"), {7.6f, 2.45f, 3.4f}, {48, 65}, 0.10f, true, 0.7f, {C(.8f, .3f, .02f), C(.05f, .3f, .6f), C(.7f, .1f, .1f), C(.9f, .75f, .1f)}},
+		{TEXT("Bus"), {11.0f, 2.6f, 3.2f}, {55, 70}, 0.06f, true, 0.8f, {C(.65f, .05f, .03f), C(.65f, .05f, .03f), C(.9f, .9f, .85f), C(.1f, .35f, .6f)}},
+		{TEXT("Bike"), {2.0f, 0.75f, 1.35f}, {60, 90}, 0.07f, false, 2.2f, {C(.03f, .03f, .03f), C(.5f, .02f, .02f), C(.05f, .05f, .3f), C(.6f, .6f, .62f)}},
 	};
 	return T;
 }
@@ -49,9 +55,17 @@ float AOgTraffic::Rel(float S, float PlayerS) const
 	return Wrap(S - PlayerS + L * 0.5f) - L * 0.5f;
 }
 
+// Progress along the car's own direction of travel, measured from the player (cm).
+float AOgTraffic::Prog(const FOgTrafficCar& C, float PlayerS) const
+{
+	return OgLanes::Forward(C.Lane) ? Rel(C.S, PlayerS) : -Rel(C.S, PlayerS);
+}
+
 void AOgTraffic::Init(AOgRoad* InRoad, int32 PerDirection)
 {
 	Road = InRoad;
+	PerDir = PerDirection;
+	bGhost = FParse::Param(FCommandLine::Get(), TEXT("OgGhost"));   // test runs: the player passes through traffic
 	Rng.Initialize(1307);
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Og/Materials/M_TrafficPaint.M_TrafficPaint"));
@@ -87,59 +101,162 @@ void AOgTraffic::Init(AOgRoad* InRoad, int32 PerDirection)
 		Meshes.Add(Mc);
 		C.Mesh = Mc;
 		C.Lane = i < PerDirection ? Rng.RandRange(0, 2) : Rng.RandRange(3, 5);
-		if (T.bSlow) C.Lane = C.Lane < 3 ? 2 : 5;
+		C.Bob = Rng.FRandRange(0.f, 6.28f);
+		PickDriver(C);
 	}
-	// Initial spread over the whole loop so the world is busy from the first frame.
-	for (FOgTrafficCar& C : Cars)
+
+	// Brake lights and indicators: two small glowing blocks per vehicle each, drawn as two instanced meshes.
+	auto Lamps = [&](const TCHAR* Name, const TCHAR* Mat) -> UInstancedStaticMeshComponent*
 	{
-		C.S = Rng.FRandRange(0, Road->Length());
-		C.Lateral = OgLanes::Offset(C.Lane);
-		C.V0 = Rng.FRandRange(Types()[C.Type].Kmh.X, Types()[C.Type].Kmh.Y) * Kmh;
-		C.V = C.V0;
-		Place(C);
-	}
+		UMaterialInterface* Mi = LoadObject<UMaterialInterface>(nullptr, Mat, nullptr, LOAD_NoWarn | LOAD_Quiet);
+		if (!Mi || !Cube) return nullptr;
+		auto* I = NewObject<UInstancedStaticMeshComponent>(this, Name);
+		I->SetStaticMesh(Cube);
+		I->SetMaterial(0, Mi);
+		I->SetMobility(EComponentMobility::Movable);
+		I->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+		I->SetCastShadow(false);
+		I->SetupAttachment(RootComponent);
+		I->RegisterComponent();
+		for (int32 k = 0; k < N * 2; ++k) I->AddInstance(FTransform(FQuat::Identity, FVector(0, 0, -100000.f), FVector(0.001f)), true);
+		return I;
+	};
+	BrakeLamps = Lamps(TEXT("BrakeLamps"), TEXT("/Game/Og/Materials/FX/M_LampRed.M_LampRed"));
+	Blinkers = Lamps(TEXT("Blinkers"), TEXT("/Game/Og/Materials/FX/M_LampAmber.M_LampAmber"));
+	UE_LOG(LogTemp, Display, TEXT("OG TRAFFIC %d vehicles, brake lamps=%d indicators=%d"), N, BrakeLamps ? 1 : 0, Blinkers ? 1 : 0);
+	Populate(0.f);
 }
 
-void AOgTraffic::Place(FOgTrafficCar& C)
+// Lane, cruising speed and temperament for a vehicle (re)entering the road.
+void AOgTraffic::PickDriver(FOgTrafficCar& C)
 {
 	const FOgTrafficType& T = Types()[C.Type];
-	FTransform X = Road->At(C.S, C.Lateral, OgLanes::Forward(C.Lane));
-	// Lean into lane changes a touch, sit on the deck.
-	const float Target = OgLanes::Offset(C.Lane);
-	const float Yaw = FMath::Clamp((Target - C.Lateral) * 2.f, -6.f, 6.f) * (OgLanes::Forward(C.Lane) ? 1.f : -1.f);
-	X.SetRotation(X.GetRotation() * FQuat(FRotator(0, Yaw, 0)));
-	X.AddToTranslation(FVector(0, 0, T.Size.Z * 0.5f * M + 2.f));
-	X.SetScale3D(C.Mesh->GetRelativeScale3D());
-	C.Mesh->SetWorldTransform(X, false, nullptr, ETeleportType::None);
+	const int32 Base = OgLanes::Forward(C.Lane) ? 0 : 3;
+	// Slow vehicles keep left; the rest favour the middle and slow lanes, with fewer in the fast lane.
+	const float X = Rng.FRand();
+	const int32 K = T.bSlow ? (X < 0.85f ? 2 : 1) : (X < 0.24f ? 0 : X < 0.64f ? 1 : 2);
+	C.Lane = Base + K;
+	C.FromLane = C.WantLane = -1; C.LcT = -1.f; C.Signal = 0.f;
+	C.Lateral = OgLanes::Offset(C.Lane); C.LatVel = 0.f;
+	C.V0 = Rng.FRandRange(T.Kmh.X, T.Kmh.Y) * (K == 0 ? 1.14f : K == 1 ? 1.f : 0.9f) * Kmh;
+	C.V = C.V0; C.Acc = 0.f;
+	C.Headway = Rng.FRandRange(0.9f, 1.6f);
+	C.LcDur = Rng.FRandRange(2.1f, 3.0f);
+	C.NextThink = Time + Rng.FRandRange(1.f, 4.f);
+	C.bPassed = false; C.PrevAhead = 0.f; C.bHold = false; C.bBrake = false;
+	C.LaneMask = Bit(C.Lane);
 }
 
-void AOgTraffic::Respawn(FOgTrafficCar& C, float PlayerS, bool bFar)
+// Tries to put C at distance S along the loop: its lane must be clear there and it must not complete a wall of
+// vehicles across the player's three lanes.
+bool AOgTraffic::PlaceFree(FOgTrafficCar& C, float PlayerS, float S) const
 {
-	// Re-enter ahead of the player (same-direction traffic is overtaken; oncoming traffic drives toward the player).
 	const bool bFwd = OgLanes::Forward(C.Lane);
-	for (int32 Try = 0; Try < 8; ++Try)
+	uint8 Mask = Bit(C.Lane);
+	for (const FOgTrafficCar& O : Cars)
 	{
-		const float Ahead = bFar ? Rng.FRandRange(900, 1500) * M : Rng.FRandRange(250, 1500) * M;
-		const float S = Wrap(PlayerS + Ahead);
-		bool bFree = true;
-		for (const FOgTrafficCar& O : Cars)
-			if (&O != &C && O.Lane == C.Lane && FMath::Abs(Rel(O.S, S)) < 30 * M) { bFree = false; break; }
-		if (!bFree) continue;
-		C.S = S;
-		C.Lateral = OgLanes::Offset(C.Lane);
-		C.V0 = Rng.FRandRange(Types()[C.Type].Kmh.X, Types()[C.Type].Kmh.Y) * Kmh;
-		C.V = C.V0;
-		C.bNearMissed = false;
-		C.PrevAhead = 0.f;
-		return;
+		if (&O == &C || !O.bActive || O.bWaiting || O.S < -1e11f || OgLanes::Forward(O.Lane) != bFwd) continue;   // S < -1e11: not placed yet
+		const float D = FMath::Abs(Rel(O.S, S));
+		if (O.Lane == C.Lane && D < 38 * M) return false;
+		if (bFwd && D < 90 * M) Mask |= O.LaneMask;
 	}
-	(void)bFwd;
+	if (Mask == 7) return false;
+	C.S = S;
+	return true;
+}
+
+void AOgTraffic::Respawn(FOgTrafficCar& C, float PlayerS, float PlayerV)
+{
+	if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; }
+	PickDriver(C);
+	// Normally re-enter far ahead (same-direction traffic is overtaken, oncoming traffic drives toward the player).
+	// When the player is slower than the traffic, some of it comes up from behind instead.
+	const bool bBehind = OgLanes::Forward(C.Lane) && PlayerV < C.V0 * 0.8f && Rng.FRand() < 0.6f;
+	for (int32 Try = 0; Try < 12; ++Try)
+	{
+		const float At = bBehind ? -Rng.FRandRange(280, 460) * M : Rng.FRandRange(900, 1800) * M;
+		if (PlaceFree(C, PlayerS, Wrap(PlayerS + At))) { C.bWaiting = false; return; }
+	}
+	// Nowhere free just now: wait off the road and try again next frame rather than squeeze in and block it.
+	C.bWaiting = true; C.LaneMask = 0;
+	C.Mesh->SetWorldLocation(FVector(0, 0, -50000.f), false, nullptr, ETeleportType::TeleportPhysics);
+}
+
+void AOgTraffic::SetDensity(int32 Level)
+{
+	const int32 Want = FMath::Min(PerDir, DensityCount[FMath::Clamp(Level, 0, 2)]);
+	for (int32 i = 0; i < Cars.Num(); ++i)
+	{
+		FOgTrafficCar& C = Cars[i];
+		const bool bOn = (i % PerDir) < Want;
+		if (bOn == C.bActive) continue;
+		C.bWaiting = false;
+		if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; }
+		C.bActive = bOn;
+		C.Mesh->SetVisibility(bOn);
+		C.Mesh->SetCollisionEnabled(bOn ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
+		if (!bOn) C.Mesh->SetWorldLocation(FVector(0, 0, -50000.f), false, nullptr, ETeleportType::TeleportPhysics);
+	}
+}
+
+void AOgTraffic::Populate(float PlayerS)
+{
+	for (FOgTrafficCar& C : Cars) { if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; } C.S = -1e12f; }
+	for (FOgTrafficCar& C : Cars)
+	{
+		if (!C.bActive) continue;
+		PickDriver(C);
+		bool bDone = false;
+		for (int32 Try = 0; Try < 30 && !bDone; ++Try)
+		{
+			const float At = Rng.FRandRange(-420, 1750) * M;
+			if (FMath::Abs(At) < 160 * M) continue;   // nothing right on top of the player
+			bDone = PlaceFree(C, PlayerS, Wrap(PlayerS + At));
+		}
+		C.bWaiting = !bDone;
+		if (bDone) Place(C, 0.f); else { C.S = 0.f; C.LaneMask = 0; C.Mesh->SetWorldLocation(FVector(0, 0, -50000.f), false, nullptr, ETeleportType::TeleportPhysics); }
+	}
 }
 
 void AOgTraffic::ClearAround(float PlayerS, float R)
 {
 	for (FOgTrafficCar& C : Cars)
-		if (FMath::Abs(Rel(C.S, PlayerS)) < R) { Respawn(C, PlayerS, true); Place(C); }
+		if (C.bActive && !C.bWaiting && FMath::Abs(Rel(C.S, PlayerS)) < R) { Respawn(C, PlayerS, 1e6f); if (!C.bWaiting) Place(C, 0.f); }
+}
+
+void AOgTraffic::Place(FOgTrafficCar& C, float Dt)
+{
+	const FOgTrafficType& T = Types()[C.Type];
+	const bool bFwd = OgLanes::Forward(C.Lane);
+	FTransform X = Road->At(C.S, C.Lateral, bFwd);
+	// The body points where it is going (a few degrees across the lanes during a change), dips under braking, squats
+	// under power and leans a little as it moves over.
+	const float Yaw = FMath::RadiansToDegrees(FMath::Atan2(C.LatVel * M, FMath::Max(C.V, 400.f))) * (bFwd ? 1.f : -1.f);
+	if (Dt > 0.f)
+	{
+		C.Pitch = FMath::FInterpTo(C.Pitch, FMath::Clamp(C.Acc / M * 0.42f, -2.6f, 1.4f), Dt, 5.f);
+		C.Roll = FMath::FInterpTo(C.Roll, FMath::Clamp(-C.LatVel * 1.6f * (bFwd ? 1.f : -1.f), -2.5f, 2.5f), Dt, 4.f);
+	}
+	const float Bob = FMath::Sin(Time * 7.3f + C.Bob) * FMath::Min(1.f, C.V / 1500.f) * 0.7f;
+	X.SetRotation(X.GetRotation() * FQuat(FRotator(C.Pitch, Yaw, C.Roll)));
+	X.AddToTranslation(FVector(0, 0, T.Size.Z * 0.5f * M + 2.f + Bob));
+	X.SetScale3D(C.Mesh->GetRelativeScale3D());
+	C.Mesh->SetWorldTransform(X, false, nullptr, ETeleportType::None);
+}
+
+void AOgTraffic::MakeWreck(FOgTrafficCar& C, const FVector& Vel, float SpinSide)
+{
+	const FOgTrafficType& T = Types()[C.Type];
+	const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
+	C.bWreck = true; C.WreckTime = Time; C.LastHit = Time;
+	C.FromLane = C.WantLane = -1; C.LcT = -1.f; C.Signal = 0.f; C.bHold = false; C.bBrake = true;
+	C.Mesh->SetSimulatePhysics(true);
+	C.Mesh->SetMassOverrideInKg(NAME_None, Mass, true);
+	C.Mesh->SetLinearDamping(0.25f);
+	C.Mesh->SetAngularDamping(0.6f);
+	const float Light = FMath::Clamp(1200.f / Mass, 0.12f, 1.f);   // a hatchback spins away, a bus barely notices
+	C.Mesh->SetPhysicsLinearVelocity(Vel + FVector(0, 0, 40.f * Light));
+	C.Mesh->SetPhysicsAngularVelocityInDegrees(FVector(Rng.FRandRange(-12, 12), Rng.FRandRange(-8, 8), SpinSide * Rng.FRandRange(40, 140)) * Light);
 }
 
 void AOgTraffic::Tick(float Dt)
@@ -153,132 +270,288 @@ void AOgTraffic::Tick(float Dt)
 	const FVector PL = P ? P->GetActorLocation() : FVector::ZeroVector;
 	const float PS = P ? Road->DistanceOf(PL) : 0.f;
 	const FTransform PRoad = Road->At(PS, 0);
-	const float PLat = FVector::DotProduct(PL - PRoad.GetLocation(), PRoad.GetRotation().GetRightVector()) / M;
+	const FVector PRight = PRoad.GetRotation().GetRightVector();
+	const float PLat = FVector::DotProduct(PL - PRoad.GetLocation(), PRight) / M;
 	AOgCar* PCar = Cast<AOgCar>(P);
 	const float PFwdSpeed = PCar ? FVector::DotProduct(PCar->WorldVel(), PRoad.GetRotation().GetForwardVector()) : 0.f;
 	int32 PLane = -1;
 	for (int32 l = 0; l < 6; ++l) if (FMath::Abs(PLat - OgLanes::Offset(l)) < OgLanes::LaneWidth * 0.6f) PLane = l;
 
-	// Lanes ordered by progress in their own travel direction.
-	TArray<int32> ByLane[6];
-	auto Prog = [&](const FOgTrafficCar& C) { return OgLanes::Forward(C.Lane) ? Rel(C.S, PS) : -Rel(C.S, PS); };
-	for (int32 i = 0; i < Cars.Num(); ++i) if (!Cars[i].bWreck) ByLane[Cars[i].Lane].Add(i);
-	for (TArray<int32>& L : ByLane) L.Sort([&](int32 A, int32 B) { return Prog(Cars[A]) < Prog(Cars[B]); });
+	// The open lane is guaranteed this much clear road between groups of vehicles: about one second of closing speed,
+	// which is a lane change with margin. Sized for at least 220 km/h so the road is already arranged when the player arrives.
+	Window = FMath::Clamp((FMath::Max(PFwdSpeed, 220.f * Kmh) - 80.f * Kmh) * 1.05f, 42 * M, 85 * M);
 
-	auto GapAhead = [&](int32 Lane, float MyProg, int32 Self, float& LeaderV)
+	// ---- where everything is: progress from the player, and which lanes each vehicle blocks.
+	TArray<float> Pr; Pr.SetNumUninitialized(Cars.Num());
+	TArray<int32> Fwd;   // the player's carriageway, front first
+	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
-		float Best = 1e9f; LeaderV = 0;
-		for (int32 j : ByLane[Lane])
+		FOgTrafficCar& C = Cars[i];
+		if (C.bActive && C.bWaiting) Respawn(C, PS, PFwdSpeed);
+		if (!C.bActive || C.bWaiting) { Pr[i] = 1e12f; C.LaneMask = 0; continue; }
+		if (C.bWreck)
 		{
-			if (j == Self) continue;
-			const float D = Prog(Cars[j]) - MyProg;
-			if (D > 0 && D < Best) { Best = D; LeaderV = Cars[j].V; }
+			// A wreck lies wherever the physics engine left it: work out its place on the road and what it blocks.
+			const FVector Loc = C.Mesh->GetComponentLocation();
+			C.S = Road->DistanceOf(Loc);
+			const FTransform RT = Road->At(C.S, 0);
+			C.Lateral = FVector::DotProduct(Loc - RT.GetLocation(), RT.GetRotation().GetRightVector()) / M;
+			C.V = 0.f; C.LaneMask = 0;
+			const int32 Base = C.Lateral < 0.f ? 0 : 3;
+			for (int32 k = 0; k < 3; ++k) if (FMath::Abs(C.Lateral - OgLanes::Offset(Base + k)) < 2.6f) C.LaneMask |= Bit(k);
+			C.Lane = Base + FMath::Clamp(FMath::RoundToInt((FMath::Abs(C.Lateral) - OgLanes::InnerEdge) / OgLanes::LaneWidth - 0.5f), 0, 2);
 		}
-		if (PLane == Lane)   // the player is an obstacle too
+		else C.LaneMask = Bit(C.Lane) | (C.FromLane >= 0 ? Bit(C.FromLane) : 0);
+		Pr[i] = Prog(C, PS);
+		if (OgLanes::Forward(C.Lane)) Fwd.Add(i);
+		C.bHold = false;
+	}
+	Fwd.Sort([&](int32 A, int32 B) { return Pr[A] > Pr[B]; });
+
+	// ---- no walls. Walk the player's carriageway from the front. Vehicles closer together than the window form a
+	// group; a group may block two lanes but never all three. The vehicle that would complete the wall hangs back
+	// until it is a full window behind the group, and then starts a group of its own. A vehicle catching a group up
+	// is told early enough to lose its extra speed comfortably before it gets there.
+	{
+		uint8 Mask = 0; int32 Prev = -1;
+		for (int32 i : Fwd)
 		{
-			const float D = -MyProg;   // the player sits at progress 0
-			const float PV = OgLanes::Forward(Lane) ? PFwdSpeed : -PFwdSpeed;
-			if (D > 0 && D < Best) { Best = D; LeaderV = FMath::Max(0.f, PV); }
+			FOgTrafficCar& C = Cars[i];
+			if (Prev >= 0)
+			{
+				const float Dv = FMath::Max(0.f, C.V - Cars[Prev].V);
+				const float Reach = Window * 1.1f + Dv * Dv / (2.f * 180.f) + Dv * 0.6f;
+				if (Pr[Prev] - Pr[i] < Reach)
+				{
+					if ((Mask | C.LaneMask) == 7 && !C.bWreck)
+					{
+						// It leaves this group and leads the next one, so whatever is behind it lines up against it in turn.
+						C.bHold = true; C.HoldProg = Pr[Prev]; C.HoldV = Cars[Prev].V;
+						Mask = C.LaneMask; Prev = i;
+						continue;
+					}
+					Mask |= C.LaneMask; Prev = i;
+					continue;
+				}
+			}
+			Mask = C.LaneMask; Prev = i;
+		}
+		// Measure what the player actually faces in the next 700 m: a run of vehicles, each within 60 % of the window
+		// of the next, that between them block every lane. (Reported by test runs; nothing in the game depends on it.)
+		WorstWall = 0.f; Mask = 0; Prev = -1;
+		for (int32 i : Fwd)
+		{
+			if (Pr[i] > 700 * M || Pr[i] < 10 * M) continue;
+			if (Prev >= 0 && Pr[Prev] - Pr[i] < Window * 0.6f) { Mask |= Cars[i].LaneMask; if (Mask == 7) WorstWall = FMath::Max(WorstWall, Window - (Pr[Prev] - Pr[i])); }
+			else Mask = Cars[i].LaneMask;
+			Prev = i;
+		}
+	}
+
+	// Nearest vehicle ahead in a lane (centre-to-centre distance, cm), the player included.
+	auto Leader = [&](int32 Lane, float MyProg, int32 Self, float& LeaderV, float& LeaderLen)
+	{
+		const bool bFwd = OgLanes::Forward(Lane);
+		float Best = 1e9f; LeaderV = 0.f; LeaderLen = 4.f;
+		for (int32 j = 0; j < Cars.Num(); ++j)
+		{
+			const FOgTrafficCar& O = Cars[j];
+			if (j == Self || !O.bActive || OgLanes::Forward(O.Lane) != bFwd || !(O.LaneMask & Bit(Lane))) continue;
+			const float D = Pr[j] - MyProg;
+			if (D > 0.f && D < Best) { Best = D; LeaderV = O.V; LeaderLen = Types()[O.Type].Size.X; }
+		}
+		if (PLane == Lane && -MyProg > 0.f && -MyProg < Best) { Best = -MyProg; LeaderV = FMath::Max(0.f, PFwdSpeed); LeaderLen = PlayerHalfL * 2.f; }
+		return Best;
+	};
+	auto Follower = [&](int32 Lane, float MyProg, int32 Self, float& FollowerV)
+	{
+		const bool bFwd = OgLanes::Forward(Lane);
+		float Best = 1e9f; FollowerV = 0.f;
+		for (int32 j = 0; j < Cars.Num(); ++j)
+		{
+			const FOgTrafficCar& O = Cars[j];
+			if (j == Self || !O.bActive || OgLanes::Forward(O.Lane) != bFwd || !(O.LaneMask & Bit(Lane))) continue;
+			const float D = MyProg - Pr[j];
+			if (D > 0.f && D < Best) { Best = D; FollowerV = O.V; }
 		}
 		return Best;
 	};
-	auto GapBehind = [&](int32 Lane, float MyProg)
+	// Is it safe and fair for vehicle i to move into lane Want right now?
+	auto CanChange = [&](int32 i, int32 Want)
 	{
-		float Best = 1e9f;
-		for (int32 j : ByLane[Lane]) { const float D = MyProg - Prog(Cars[j]); if (D > 0 && D < Best) Best = D; }
-		return Best;
+		const FOgTrafficCar& C = Cars[i];
+		const float MyProg = Pr[i], Len = Types()[C.Type].Size.X * M;
+		float LV, LLen, FV;
+		const float Ahead = Leader(Want, MyProg, i, LV, LLen) - Len;
+		const float Behind = Follower(Want, MyProg, i, FV) - Len;
+		if (Ahead < FMath::Max(14 * M, C.V * 0.9f + (C.V - LV) * 2.f)) return false;
+		if (Behind < FMath::Max(12 * M, FV * 1.0f + (FV - C.V) * 2.5f)) return false;
+		if (!OgLanes::Forward(C.Lane)) return true;
+		// The player's side of the road. Never beside the player, and never while the player is closing fast from
+		// behind: the whole manoeuvre (signal + move) has to be over, with a second to spare, before the player gets here.
+		if (FMath::Abs(MyProg) < 32 * M) return false;
+		const float Closing = PFwdSpeed - C.V;
+		if (MyProg > 0.f && Closing > 3.f * M && MyProg / Closing < C.LcDur + 2.4f) return false;
+		// And never if it would put a vehicle in every lane at once.
+		uint8 Mask = Bit(C.Lane) | Bit(Want);
+		for (int32 j : Fwd) if (j != i && FMath::Abs(Pr[j] - MyProg) < Window + Len) Mask |= Cars[j].LaneMask;
+		return Mask != 7;
 	};
 
 	for (int32 i = 0; i < Cars.Num(); ++i)
 	{
 		FOgTrafficCar& C = Cars[i];
+		if (!C.bActive || C.bWaiting) continue;
 		const FOgTrafficType& T = Types()[C.Type];
-		const float MyProg = Prog(C);
+		const float MyProg = Pr[i];
+		const bool bFwd = OgLanes::Forward(C.Lane);
+		const float R = Rel(C.S, PS);
+
 		if (C.bWreck)
 		{
-			// Leave the wreck to the physics engine; recycle it once the player has left it behind.
+			// The physics engine owns a wreck. The player can still run into it; it is recycled once left well behind.
 			const float Age = Time - C.WreckTime;
-			if ((Age > 6.f && FMath::Abs(Rel(Road->DistanceOf(C.Mesh->GetComponentLocation()), PS)) > 250 * M) || Age > 25.f)
+			if (PCar && Age > 0.4f && Time - C.LastHit > 0.6f && FMath::Abs(R) < (T.Size.X * 0.5f + PlayerHalfL) * M && FMath::Abs(C.Lateral - PLat) < T.Size.Y * 0.5f + PlayerHalfW)
 			{
-				C.Mesh->SetSimulatePhysics(false);
-				C.bWreck = false;
-				Respawn(C, PS, true); Place(C);
+				C.LastHit = Time;
+				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
+				C.Mesh->SetPhysicsLinearVelocity(PCar->Impact(Mass, C.Mesh->GetPhysicsLinearVelocity(), C.Mesh->GetComponentLocation(), this) + FVector(0, 0, 30.f));
 			}
+			if ((Age > 6.f && FMath::Abs(R) > 250 * M) || Age > 25.f || C.Mesh->GetComponentLocation().Z < -2000.f) { Respawn(C, PS, PFwdSpeed); if (!C.bWaiting) Place(C, 0.f); }
 			continue;
 		}
 
-		// Recycle cars far behind or far ahead of the player (measured along the loop, so it also works for oncoming lanes).
-		const float R = Rel(C.S, PS);
-		if (R < -700 * M || R > 1800 * M) { Respawn(C, PS, true); Place(C); continue; }
+		// Recycle vehicles left far behind or run far ahead (measured along the loop, so it also works for oncoming lanes).
+		if (R < -500 * M || R > 1850 * M) { Respawn(C, PS, PFwdSpeed); if (!C.bWaiting) Place(C, 0.f); continue; }
 
-		// IDM car following (cm, cm/s). Indian traffic: short headways.
-		float LeaderV;
-		const float Gap = GapAhead(C.Lane, MyProg, i, LeaderV) - (T.Size.X * M);
-		const float A = 160.f, B = 350.f, S0 = 300.f, Th = 1.1f;
-		const float SStar = S0 + FMath::Max(0.f, C.V * Th + C.V * (C.V - LeaderV) / (2.f * FMath::Sqrt(A * B)));
-		const float Acc = A * (1.f - FMath::Pow(C.V / FMath::Max(C.V0, 1.f), 4.f) - FMath::Square(SStar / FMath::Max(Gap, 50.f)));
-		C.V = FMath::Clamp(C.V + FMath::Max(Acc, -900.f) * Dt, 0.f, C.V0 * 1.1f);
-		C.S = Wrap(C.S + (OgLanes::Forward(C.Lane) ? C.V : -C.V) * Dt);
-
-		// Lane changes: overtake when held up, slow vehicles drift back to the outer lane.
-		if (Time > C.NextThink)
+		// ---- following (Intelligent Driver Model, cm and cm/s): each driver has their own headway and pull.
+		float LeaderV, LeaderLen;
+		const float Gap = Leader(C.Lane, MyProg, i, LeaderV, LeaderLen) - (T.Size.X + LeaderLen) * 0.5f * M;
+		const float A = T.Accel * M, B = 300.f, S0 = 250.f;
+		const float SStar = S0 + FMath::Max(0.f, C.V * C.Headway + C.V * (C.V - LeaderV) / (2.f * FMath::Sqrt(A * B)));
+		float Acc = A * (1.f - FMath::Pow(C.V / FMath::Max(C.V0, 1.f), 4.f) - FMath::Square(SStar / FMath::Max(Gap, 50.f)));
+		if (C.bHold)
 		{
-			C.NextThink = Time + Rng.FRandRange(1.5f, 4.f);
+			// Hang back a full window behind the group ahead: gently, so it reads as a driver easing off, not a brake test.
+			// Lose the closing speed in the room there is, then hold station; firm only if it has been left late.
+			const float Room = (C.HoldProg - MyProg) - Window * 1.1f, Dv = C.V - C.HoldV;
+			const float Need = Dv > 0.f ? -Dv * Dv / (2.f * FMath::Max(Room, 150.f)) : 0.f;
+			Acc = FMath::Min(Acc, FMath::Clamp(Need + Room * 0.3f - Dv * 0.9f, -520.f, A));
+		}
+		Acc = FMath::Max(Acc, -900.f);
+		C.V = FMath::Clamp(C.V + Acc * Dt, 0.f, C.V0 * 1.1f);
+		C.Acc = FMath::FInterpTo(C.Acc, Acc, Dt, 6.f);
+		C.bBrake = C.Acc < (C.bBrake ? -40.f : -90.f);
+		C.S = Wrap(C.S + (bFwd ? C.V : -C.V) * Dt);
+
+		// ---- lane changes: decide, signal, check again, then ease across.
+		if (C.LcT < 0.f && C.Signal <= 0.f && Time > C.NextThink)
+		{
+			C.NextThink = Time + Rng.FRandRange(1.2f, 3.5f);
 			const int32 K = C.Lane % 3, Base = C.Lane - K;
 			int32 Want = -1;
-			if (C.V < C.V0 * 0.85f && Gap < 60 * M) Want = K > 0 ? C.Lane - 1 : -1;            // move toward the fast lane
-			if (Want < 0 && T.bSlow && K < 2) Want = C.Lane + 1;                                 // keep left
-			if (Want < 0 && !T.bSlow && K < 2 && Rng.FRand() < 0.15f) Want = C.Lane + 1;
-			if (Want >= Base && Want < Base + 3 && FMath::Abs(C.Lateral - OgLanes::Offset(C.Lane)) < 0.3f)
-			{
-				float LV;
-				const bool bClear = GapAhead(Want, MyProg, i, LV) > 35 * M && GapBehind(Want, MyProg) > 25 * M
-					&& !(PLane == Want && FMath::Abs(MyProg) < 30 * M);
-				if (bClear) { ByLane[C.Lane].Remove(i); C.Lane = Want; ByLane[Want].Add(i); }
-			}
+			if (C.V < C.V0 * 0.85f && Gap < 55 * M) Want = K > 0 ? C.Lane - 1 : (Rng.FRand() < 0.4f ? C.Lane + 1 : -1);   // held up: go round
+			if (Want < 0 && T.bSlow && K < 2) Want = C.Lane + 1;                                                     // slow vehicles keep left
+			if (Want < 0 && !T.bSlow && K < 2 && Rng.FRand() < 0.1f) Want = C.Lane + 1;                             // finished overtaking: move back
+			if (Want >= Base && Want < Base + 3 && CanChange(i, Want)) { C.WantLane = Want; C.Signal = Rng.FRandRange(1.0f, 1.5f); }
 		}
-		C.Lateral = FMath::FInterpConstantTo(C.Lateral, OgLanes::Offset(C.Lane), Dt, 1.4f);
-
-		// Near miss: the player passes a same-direction car close alongside at speed.
-		if (P && OgLanes::Forward(C.Lane))
+		if (C.Signal > 0.f && (C.Signal -= Dt) <= 0.f)
 		{
-			const float Ahead = MyProg;   // + = car ahead of the player
-			if (C.PrevAhead > 0 && Ahead <= 0 && !C.bNearMissed && FMath::Abs(Ahead) < 15 * M)
-			{
-				const float Clear = FMath::Abs(PLat - C.Lateral) - (T.Size.Y * 0.5f + 1.0f);
-				const float RelKmh = (PFwdSpeed - C.V) / Kmh;
-				if (Clear < 1.1f && Clear > -0.6f && RelKmh > 25.f)
-				{
-					C.bNearMissed = true;
-					OnNearMiss.Broadcast(FMath::Max(Clear, 0.f), RelKmh, T.Name);
-				}
-			}
-			if (Ahead > 40 * M) C.bNearMissed = false;
-			C.PrevAhead = Ahead;
+			if (CanChange(i, C.WantLane)) { C.FromLane = C.Lane; C.Lane = C.WantLane; C.LatFrom = C.Lateral; C.LcT = 0.f; C.LaneMask = Bit(C.Lane) | Bit(C.FromLane); }
+			else C.WantLane = -1;   // the gap closed (or the player turned up): indicator off, stay put
 		}
-		Place(C);
-
-		// Touching the player: exchange momentum with the car's driving model (real masses), then hand this vehicle to the
-		// physics engine as a wreck so it tumbles away instead of standing there like a wall.
-		if (PCar)
+		const float LatPrev = C.Lateral;
+		if (C.LcT >= 0.f)
 		{
-			const float Fwd = OgLanes::Forward(C.Lane) ? C.V : -C.V;
-			const float Closing = FMath::Abs(PFwdSpeed - Fwd);
-			const float HalfL = (T.Size.X * 0.5f + 2.45f) * M + Closing * Dt + 10.f;
-			const float HalfW = T.Size.Y * 0.5f + 0.95f;
+			C.LcT += Dt / C.LcDur;
+			C.Lateral = FMath::Lerp(C.LatFrom, OgLanes::Offset(C.Lane), Smoother(C.LcT));
+			if (C.LcT > 0.72f) C.FromLane = -1;
+			if (C.LcT >= 1.f) { C.LcT = -1.f; C.WantLane = -1; C.Lateral = OgLanes::Offset(C.Lane); }
+		}
+		C.LatVel = Dt > 1e-4f ? (C.Lateral - LatPrev) / Dt : 0.f;
+
+		// ---- the player goes past: report it (the game mode scores near misses and overtakes).
+		if (P && bFwd)
+		{
+			if (C.PrevAhead > 0.f && MyProg <= 0.f && !C.bPassed && FMath::Abs(MyProg) < 15 * M)
+			{
+				C.bPassed = true;
+				FOgPass E;
+				E.RelKmh = (PFwdSpeed - C.V) / Kmh;
+				const float Clear = FMath::Abs(PLat - C.Lateral) - (T.Size.Y * 0.5f + PlayerHalfW);
+				E.ClearM = FMath::Max(Clear, 0.f); E.Type = T.Name; E.Side = C.Lateral > PLat ? 1.f : -1.f;
+				E.bNear = Clear < 1.1f && Clear > -0.6f && E.RelKmh > 25.f;
+				if (E.RelKmh > 15.f) OnPass.Broadcast(E);
+			}
+			if (MyProg > 40 * M) C.bPassed = false;
+			C.PrevAhead = MyProg;
+		}
+		Place(C, Dt);
+
+		// ---- running into a wreck: this vehicle is knocked loose too (pile-ups), and shoves the wreck on.
+		for (int32 j = 0; j < Cars.Num(); ++j)
+		{
+			FOgTrafficCar& O = Cars[j];
+			if (!O.bWreck || !O.bActive || O.bWaiting || Time - O.WreckTime < 0.3f || OgLanes::Forward(O.Lane) != bFwd) continue;
+			const FOgTrafficType& OT = Types()[O.Type];
+			if (FMath::Abs(Pr[j] - MyProg) > (T.Size.X + OT.Size.X) * 0.5f * M || FMath::Abs(O.Lateral - C.Lateral) > (T.Size.Y + OT.Size.Y) * 0.5f || C.V < 4.f * M) continue;
+			const FVector Dir = Road->At(C.S, 0).GetRotation().GetForwardVector() * (bFwd ? 1.f : -1.f);
+			const float MyMass = T.Size.X * T.Size.Y * T.Size.Z * 110.f, OMass = OT.Size.X * OT.Size.Y * OT.Size.Z * 110.f;
+			const FVector Shared = Dir * C.V * MyMass / (MyMass + OMass);   // plastic hit: both carry on at the shared speed
+			O.Mesh->SetPhysicsLinearVelocity(O.Mesh->GetPhysicsLinearVelocity() * 0.3f + Shared);
+			MakeWreck(C, Shared, C.Lateral > O.Lateral ? 1.f : -1.f);
+			break;
+		}
+		if (C.bWreck) continue;
+
+		// ---- touching the player: exchange momentum with the car's driving model (real masses), then hand this
+		// vehicle to the physics engine so it spins away instead of standing there like a wall.
+		if (PCar && !PCar->IsFrozen() && !bGhost)
+		{
+			const float FwdV = bFwd ? C.V : -C.V;
+			const float Closing = FMath::Abs(PFwdSpeed - FwdV);
+			const float HalfL = (T.Size.X * 0.5f + PlayerHalfL) * M + Closing * Dt + 10.f;
+			const float HalfW = T.Size.Y * 0.5f + PlayerHalfW;
 			if (FMath::Abs(Rel(C.S, PS)) < HalfL && FMath::Abs(C.Lateral - PLat) < HalfW)
 			{
-				C.bWreck = true; C.WreckTime = Time;
 				const FVector Dir = Road->At(C.S, 0).GetRotation().GetForwardVector();
 				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
-				const FVector After = PCar->Impact(Mass, Dir * Fwd, C.Mesh->GetComponentLocation(), this);
-				C.Mesh->SetSimulatePhysics(true);
-				C.Mesh->SetMassOverrideInKg(NAME_None, Mass, true);
-				C.Mesh->SetAngularDamping(0.5f);
-				const float Light = FMath::Clamp(1200.f / Mass, 0.12f, 1.f);   // a hatchback spins away, a bus barely notices
-				C.Mesh->SetPhysicsLinearVelocity(After + FVector(0, 0, 40.f * Light));
-				C.Mesh->SetPhysicsAngularVelocityInDegrees(FVector(Rng.FRandRange(-12, 12), Rng.FRandRange(-8, 8), (C.Lateral > PLat ? 1.f : -1.f) * Rng.FRandRange(40, 140)) * Light);
+				const FVector After = PCar->Impact(Mass, Dir * FwdV + PRight * C.LatVel * M, C.Mesh->GetComponentLocation(), this);
+				MakeWreck(C, After, C.Lateral > PLat ? 1.f : -1.f);
 			}
 		}
 	}
+	UpdateLamps();
+}
+
+void AOgTraffic::UpdateLamps()
+{
+	if (!BrakeLamps && !Blinkers) return;
+	const bool bBlinkOn = FMath::Fmod(Time, 0.7f) < 0.38f;
+	const FTransform Hidden(FQuat::Identity, FVector(0, 0, -100000.f), FVector(0.001f));
+	for (int32 i = 0; i < Cars.Num(); ++i)
+	{
+		const FOgTrafficCar& C = Cars[i];
+		const FOgTrafficType& T = Types()[C.Type];
+		const FTransform Body(C.Mesh->GetComponentQuat(), C.Mesh->GetComponentLocation());
+		const float HalfL = T.Size.X * 0.5f * M, Y = FMath::Max(T.Size.Y * 0.5f - 0.24f, 0.08f) * M;
+		const float Z = (FMath::Clamp(T.Size.Z * 0.5f, 0.62f, 1.0f) - T.Size.Z * 0.5f) * M;
+		if (BrakeLamps)
+		{
+			const bool bOn = C.bActive && !C.bWaiting && C.bBrake;
+			for (int32 k = 0; k < 2; ++k)
+				BrakeLamps->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(-HalfL - 3.f, k ? Y : -Y, Z), FVector(0.05f, 0.3f, 0.11f)) * Body : Hidden, true, false, true);
+		}
+		if (Blinkers)
+		{
+			// Indicator on the side it is moving to, front and rear, from the first blink until the move is done.
+			const int32 To = C.LcT >= 0.f ? C.Lane : C.WantLane;
+			const bool bOn = C.bActive && !C.bWaiting && !C.bWreck && bBlinkOn && To >= 0 && (C.Signal > 0.f || C.LcT >= 0.f);
+			const float Side = bOn ? ((OgLanes::Offset(To) > C.Lateral) == OgLanes::Forward(C.Lane) ? 1.f : -1.f) : 1.f;
+			for (int32 k = 0; k < 2; ++k)
+				Blinkers->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(k ? HalfL + 2.f : -HalfL - 4.f, Side * (Y + 14.f), Z), FVector(0.07f, 0.16f, 0.12f)) * Body : Hidden, true, false, true);
+		}
+	}
+	if (BrakeLamps) BrakeLamps->MarkRenderStateDirty();
+	if (Blinkers) Blinkers->MarkRenderStateDirty();
 }

@@ -47,6 +47,8 @@ public:
 	/** Closest median-light positions to a point, for the street-light pool. */
 	void NearestLamps(const FVector& P, int32 Count, TArray<FTransform>& Out) const;
 	bool IsOverSea(float DistCm) const;
+	/** [start, end] distance (cm) of the stretch over the water. */
+	FVector2D SeaRange() const { return SeaSpan; }
 
 	UPROPERTY(VisibleAnywhere) TObjectPtr<USplineComponent> Spline;
 

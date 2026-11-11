@@ -112,13 +112,25 @@ public:
 	void SetManualInputs(bool bOn) { bManual = bOn; }
 	void SetInputs(float Throttle, float Brake, float SteerIn) { ManualT = Throttle; ManualB = Brake; ManualS = SteerIn; }
 	void SetHandbrake(float V) { ManualHand = V; }
-	void SetCameraMode(int32 Mode) { CamMode = Mode % 6; ApplyCamera(); }   // 4 = side showcase, 5 = drone (screenshots only)
+	void SetCameraMode(int32 Mode) { CamMode = Mode % 7; ApplyCamera(); }   // 4 = side showcase, 5 = drone (screenshots only), 6 = menu orbit
 	void SetAutopilot(AOgRoad* InRoad, float LateralM, float Kmh) { Road = InRoad; bAuto = true; AutoLateral = LateralM; AutoKmh = Kmh; }
 	/** Collision with another vehicle (mass kg, world velocity cm/s, world position). Returns its velocity after the hit. */
 	FVector Impact(float OtherMassKg, const FVector& OtherVel, const FVector& OtherPos, AActor* Other);
 	FString DebugLine() const;
 	FOgTelemetry Telemetry() const;
 	bool IsCockpit() const { return CamMode == 2; }
+	float LateralM() const { return DbgLat; }
+	const FOgCarSpec& GetSpec() const { return Spec; }
+
+	/** Which car to load (a folder name under SourceArt/Cars). Set before BeginPlay; empty = -OgCar= or the default. */
+	FString CarId;
+	/** Menu / loader: the car stands still in neutral with the handbrake on; the throttle only revs the engine. */
+	void SetFrozen(bool bOn);
+	bool IsFrozen() const { return bFrozen; }
+	/** Reads a car's spec file. Used by the car itself and by the menu to list what each car is. */
+	static bool ReadSpec(const FString& Id, FOgCarSpec& Out);
+	/** Every car that has both a spec file and an imported model. */
+	static TArray<FString> InstalledCars();
 
 	DECLARE_MULTICAST_DELEGATE_TwoParams(FOnCrash, AActor* /*Other*/, float /*ImpactKmh*/);
 	FOnCrash OnCrash;
@@ -155,7 +167,6 @@ protected:
 	UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> Skids;
 
 private:
-	bool LoadSpec(const FString& Id);
 	void LoadSound();
 	void ReadInputs(float Dt);
 	void Step(float Dt);
@@ -202,7 +213,7 @@ private:
 	bool bAnalog = false, bKeys = true;
 	bool bManual = false; float ManualT = 0.f, ManualB = 0.f, ManualS = 0.f;
 	bool bAuto = false; float AutoLateral = 0.f, AutoKmh = 0.f;
-	bool bTC = true, bSteerAssist = true, bAutoBox = true;
+	bool bTC = true, bSteerAssist = true, bAutoBox = true, bFrozen = false;
 
 	// ---- visuals / audio bookkeeping
 	float WheelSpin[2] = {0, 0};
@@ -216,7 +227,7 @@ private:
 	float LastCrashTime = -10.f, DbgLat = 0.f, LastScrape = -10.f;
 	bool bLights = false, bHorn = false;
 	float ManualHand = 0.f;
-	float LookYaw = 0.f, LookTarget = 0.f, SteerShown = 0.f, EmitAcc = 0.f;
+	float LookYaw = 0.f, LookTarget = 0.f, SteerShown = 0.f, EmitAcc = 0.f, OrbitYaw = 150.f;
 	TArray<FString> DashType;
 	TArray<FOgPuff> PuffState;
 	int32 PuffNext = 0, SkidNext = 0;

@@ -11,7 +11,8 @@ ue/**/Saved/
 ue/**/*.sqlite
 
 # Unreal: binary game content (large, and partly converted from third-party car mods)
-ue/**/Content/
+ue/**/Content/*
+!ue/OgDrive/Content/Splash/
 
 # Third-party car mods, downloads and large source art are not redistributed
 ue/SourceArt/Cars/
@@ -32,3 +33,6 @@ ue/archive/
 # Secrets
 **/google_tiles_key.txt
 .vite/
+
+# Local Python environment for branding/make_brand.py
+.venv/

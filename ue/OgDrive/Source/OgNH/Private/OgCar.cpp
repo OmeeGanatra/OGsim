@@ -22,6 +22,8 @@
 #include "Dom/JsonObject.h"
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
+#include "HAL/FileManager.h"
+#include "Misc/PackageName.h"
 
 namespace
 {
@@ -115,7 +117,7 @@ AOgCar::AOgCar()
 	HeadR = MakeHead(TEXT("HeadR"), 62.f);
 }
 
-bool AOgCar::LoadSpec(const FString& Id)
+bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
 {
 	const TSharedPtr<FJsonObject> J = LoadJson(CarDir(Id) / (Id + TEXT("_spec.json")));
 	if (!J.IsValid()) { UE_LOG(LogTemp, Error, TEXT("OG no spec for car %s (run SourceArt/tools/ac_car_spec.py)"), *Id); return false; }
@@ -237,15 +239,32 @@ void AOgCar::LoadSound()
 	UE_LOG(LogTemp, Display, TEXT("OG AUDIO %d voices (%d loops in the first), %d off loops, %d pops"), OnVoices.Num(), OnVoices.Num() ? OnVoices[0].Num() : 0, OffLoops.Num(), PopWaves.Num());
 }
 
+TArray<FString> AOgCar::InstalledCars()
+{
+	TArray<FString> Out, Dirs;
+	const FString Root = FPaths::ConvertRelativePathToFull(FPaths::ProjectDir() / TEXT("../SourceArt/Cars"));
+	IFileManager::Get().FindFiles(Dirs, *(Root / TEXT("*")), false, true);
+	for (const FString& D : Dirs)
+		if (FPaths::FileExists(Root / D / (D + TEXT("_spec.json"))) && FPackageName::DoesPackageExist(FString::Printf(TEXT("/Game/Og/Cars/%s/SK_%s"), *D, *D))) Out.Add(D);
+	Out.Sort();
+	return Out;
+}
+
+void AOgCar::SetFrozen(bool bOn)
+{
+	bFrozen = bOn;
+	if (bOn) { Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; Steer = 0.f; GearNum = 1; for (float& O : Omega) O = 0.f; }
+}
+
 void AOgCar::BeginPlay()
 {
 	Super::BeginPlay();
 	Pos = GetActorLocation();
 	Heading = FMath::DegreesToRadians(GetActorRotation().Yaw);
 
-	FString Id = GDefaultCar;
-	FParse::Value(FCommandLine::Get(), TEXT("OgCar="), Id);
-	if (!LoadSpec(Id)) return;
+	FString Id = CarId;
+	if (Id.IsEmpty()) { Id = GDefaultCar; FParse::Value(FCommandLine::Get(), TEXT("OgCar="), Id); }
+	if (!ReadSpec(Id, Spec)) return;
 	const FString Base = FString::Printf(TEXT("/Game/Og/Cars/%s/"), *Id);
 	if (USkeletalMesh* Body = LoadObject<USkeletalMesh>(nullptr, *FString::Printf(TEXT("%sSK_%s.SK_%s"), *Base, *Id, *Id))) Mesh->SetSkeletalMesh(Body);
 	else UE_LOG(LogTemp, Error, TEXT("OG car mesh missing for %s"), *Id);
@@ -474,11 +493,13 @@ void AOgCar::ReadInputs(float Dt)
 			St = FMath::Clamp((Down(EKeys::D) + Down(EKeys::Right)) - (Down(EKeys::A) + Down(EKeys::Left)), -1.f, 1.f);
 		}
 		Hand = FMath::Max(Down(EKeys::SpaceBar), Down(EKeys::Gamepad_FaceButton_Right));
+		if (bFrozen) T = FMath::Max(PadT, Down(EKeys::W));   // menu: arrows move the selection, W / right trigger revs
 		bHorn = PC->IsInputKeyDown(EKeys::H) || PC->IsInputKeyDown(EKeys::Gamepad_LeftThumbstick);
 		// Look around: hold 1 (left), 3 (right), 2 (behind).
 		LookTarget = PC->IsInputKeyDown(EKeys::Two) ? 180.f : PC->IsInputKeyDown(EKeys::One) ? -90.f : PC->IsInputKeyDown(EKeys::Three) ? 90.f : 0.f;
 	}
 
+	if (bFrozen) { B = 0.f; St = 0.f; Hand = 1.f; LookTarget = 0.f; }
 	if (!bManual || ManualS >= 5.f) bKeys = !bAnalog;
 	// Keys ramp like pedal travel; pads and scripts pass straight through.
 	if (bAnalog) { InThrottle = T; InBrake = B; }
@@ -523,6 +544,16 @@ void AOgCar::TyreForce(const FOgTyre& T, float Load, float Kappa, float Alpha, f
 void AOgCar::Step(float Dt)
 {
 	const FOgCarSpec& S = Spec;
+	if (bFrozen)
+	{
+		// Neutral: the engine revs freely against its own inertia, the car does not move.
+		const float Want = S.IdleRPM + InThrottle * (S.MaxRPM * 0.93f - S.IdleRPM);
+		Rpm += (Want - Rpm) * FMath::Min(1.f, Dt * (Want > Rpm ? 5.5f : 2.6f));
+		Boost += ((InThrottle > 0.05f ? InThrottle * 0.5f : 0.f) - Boost) * FMath::Min(1.f, Dt * 3.f);
+		Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; LastDelta = 0.f; Slide = Spin = Lock = 0.f;
+		for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; WheelSlip[i] = 0.f; }
+		return;
+	}
 	float Thr = InThrottle, Brk = InBrake;
 	// Brake pedal at a standstill selects reverse; throttle while rolling backwards brakes first.
 	if (Brk > 0.1f && Thr < 0.05f && Vx < 0.8f) { bReverse = true; Thr = Brk; Brk = 0.f; }
@@ -839,14 +870,15 @@ void AOgCar::UpdateVisuals(float Dt)
 	}
 	// Look left / right / behind.
 	LookYaw = FMath::FInterpTo(LookYaw, LookTarget, Dt, 11.f);
-	if (CamMode <= 1) Arm->SetRelativeRotation(FRotator(-7.f, LookYaw, 0.f));
+	if (CamMode == 6) { OrbitYaw = FMath::Fmod(OrbitYaw + 11.f * Dt, 360.f); Arm->SetRelativeRotation(FRotator(-9.f, OrbitYaw, 0.f)); }
+	else if (CamMode <= 1) Arm->SetRelativeRotation(FRotator(-7.f, LookYaw, 0.f));
 	else if (CamMode == 2) CockpitCam->SetRelativeRotation(FRotator(0.f, FMath::Clamp(LookYaw, -150.f, 150.f), 0.f));
 	else if (CamMode == 3) BumperCam->SetRelativeRotation(FRotator(0.f, LookYaw, 0.f));
 	UpdateFx(Dt);
 
 	// Camera: field of view opens with speed, and the picture gets busy above 200 km/h.
 	const float Kmh = FMath::Abs(SpeedKmh());
-	ChaseCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(74.f, 98.f), Kmh));
+	if (CamMode != 6) ChaseCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(74.f, 98.f), Kmh));
 	BumperCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(82.f, 100.f), Kmh));
 	CockpitCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(68.f, 80.f), Kmh));
 	ShakeT += Dt;
@@ -952,12 +984,14 @@ void AOgCar::ResetTo(const FTransform& T)
 
 void AOgCar::RequestReset()
 {
+	if (bFrozen) return;
 	// The game mode owns the road, so it decides where "back on the road" is. ImpactKmh < 0 means "reset request".
 	OnCrash.Broadcast(nullptr, -1.f);
 }
 
 void AOgCar::CycleCamera()
 {
+	if (bFrozen) return;
 	CamMode = (CamMode + 1) % 4;
 	ApplyCamera();
 }
@@ -967,17 +1001,19 @@ void AOgCar::ApplyCamera()
 	CockpitCam->SetActive(CamMode == 2);
 	BumperCam->SetActive(CamMode == 3);
 	ChaseCam->SetActive(CamMode <= 1 || CamMode >= 4);
-	Arm->TargetArmLength = CamMode == 1 ? 820.f : CamMode == 4 ? 400.f : CamMode == 5 ? 3200.f : 570.f;
-	Arm->SocketOffset = FVector(0, 0, CamMode == 1 ? 120.f : CamMode == 4 ? 0.f : CamMode == 5 ? 400.f : 60.f);
+	if (CamMode == 6) ChaseCam->SetFieldOfView(62.f);
+	Arm->TargetArmLength = CamMode == 1 ? 820.f : CamMode == 4 ? 400.f : CamMode == 5 ? 3200.f : CamMode == 6 ? 640.f : 570.f;
+	Arm->SocketOffset = FVector(0, 0, CamMode == 1 ? 120.f : CamMode == 4 ? 0.f : CamMode == 5 ? 400.f : CamMode == 6 ? 30.f : 60.f);
 	Arm->SetRelativeLocation(FVector(CamMode == 4 ? -60.f : 0.f, 0, CamMode == 4 ? 42.f : 95.f));   // side view sits at wheel height, on the rear axle
 	Arm->SetRelativeRotation(CamMode == 4 ? FRotator(-3, 90, 0) : CamMode == 5 ? FRotator(-14, 0, 0) : FRotator(-7, 0, 0));
-	Arm->bEnableCameraRotationLag = CamMode != 4;
+	Arm->bEnableCameraRotationLag = CamMode != 4 && CamMode != 6;
+	Arm->bEnableCameraLag = CamMode != 6;
 	Arm->bInheritYaw = true;
 }
 
 FName AOgCar::CameraName() const
 {
-	static const FName Names[6] = {TEXT("CHASE"), TEXT("CHASE FAR"), TEXT("COCKPIT"), TEXT("BUMPER"), TEXT("SIDE"), TEXT("DRONE")};
+	static const FName Names[7] = {TEXT("CHASE"), TEXT("CHASE FAR"), TEXT("COCKPIT"), TEXT("BUMPER"), TEXT("SIDE"), TEXT("DRONE"), TEXT("SHOWCASE")};
 	return Names[CamMode];
 }
 
