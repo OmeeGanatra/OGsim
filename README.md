@@ -2,18 +2,19 @@
 
 A driving simulator in two parts.
 
-## OGSIM (browser)
+## OGsimBrowser
 
-A circuit racer built with three.js: one track (Boson Ring, 3.6 km), AI rivals, and a custom car physics model.
+Lives in `OGsimBrowser/`. A circuit racer built with three.js: one track (Boson Ring, 3.6 km), AI rivals, and a custom car physics model.
 
 ```
+cd OGsimBrowser
 npm install
 npm run dev      # http://localhost:5173
 ```
 
 Controls: W/S or arrows to drive, Space handbrake, C camera, R reset, Q/E shift.
 
-Sky, ground and tree textures in `public/assets/ph` are CC0 assets from Poly Haven.
+Sky, ground and tree textures in `OGsimBrowser/public/assets/ph` are CC0 assets from Poly Haven.
 
 ## OGSIM Drive (Unreal Engine 5.8)
 
