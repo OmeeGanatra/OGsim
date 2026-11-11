@@ -31,3 +31,4 @@ ue/archive/
 
 # Secrets
 **/google_tiles_key.txt
+.vite/
