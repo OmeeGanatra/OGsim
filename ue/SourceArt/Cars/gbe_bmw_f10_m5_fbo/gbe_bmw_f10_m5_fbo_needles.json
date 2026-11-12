@@ -1,0 +1,126 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    54.962,
+    53.737,
+    87.779
+   ],
+   "axis": [
+    0.93458,
+    0.06008,
+    -0.35063
+   ],
+   "tip_cm": [
+    0.09,
+    1.47,
+    1.45
+   ],
+   "materials": [
+    "gbe_bmw_f10_m5_fbo__gauge_needle",
+    "gbe_bmw_f10_m5_fbo__plastica_interior"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    55.916,
+    33.216,
+    91.221
+   ],
+   "axis": [
+    0.96952,
+    -0.00872,
+    -0.24485
+   ],
+   "tip_cm": [
+    -0.84,
+    3.66,
+    -1.76
+   ],
+   "materials": [
+    "gbe_bmw_f10_m5_fbo__gauge_needle",
+    "gbe_bmw_f10_m5_fbo__plastica_interior"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    55.9,
+    46.364,
+    91.227
+   ],
+   "axis": [
+    0.96421,
+    -0.0601,
+    -0.25823
+   ],
+   "tip_cm": [
+    -0.74,
+    3.72,
+    -1.67
+   ],
+   "materials": [
+    "gbe_bmw_f10_m5_fbo__gauge_needle",
+    "gbe_bmw_f10_m5_fbo__plastica_interior"
+   ]
+  },
+  {
+   "node": "ARROW_TEMP",
+   "type": "WATER",
+   "part": "needle_water",
+   "pos_cm": [
+    54.859,
+    25.847,
+    87.815
+   ],
+   "axis": [
+    0.97068,
+    -0.03461,
+    -0.23789
+   ],
+   "tip_cm": [
+    0.19,
+    1.5,
+    1.36
+   ],
+   "materials": [
+    "gbe_bmw_f10_m5_fbo__gauge_needle",
+    "gbe_bmw_f10_m5_fbo__plastica_interior"
+   ]
+  }
+ ],
+ "hide": [
+  "gbe_bmw_f10_m5_fbo__gauge_needle",
+  "gbe_bmw_f10_m5_fbo__plastica_interior"
+ ],
+ "displays": {
+  "DISPLAY_DATA": [
+   53.984,
+   40.495,
+   84.415
+  ],
+  "DISPLAY_DATA_C": [
+   54.867,
+   39.6,
+   88.24
+  ],
+  "DISPLAY_DATA_HUD": [
+   64.648,
+   38.667,
+   105.553
+  ],
+  "DISPLAY_DATA_S": [
+   62.963,
+   39.742,
+   87.088
+  ]
+ }
+}

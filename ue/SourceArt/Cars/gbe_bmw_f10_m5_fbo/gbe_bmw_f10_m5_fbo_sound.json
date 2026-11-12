@@ -1,0 +1,97 @@
+{
+ "note": "S63 V8 loops cut from the mod sound bank; rpm from firing pitch.",
+ "on": [
+  [
+   {
+    "rpm": 790,
+    "asset": "m5_on_790"
+   },
+   {
+    "rpm": 1785,
+    "asset": "m5_on_1785"
+   },
+   {
+    "rpm": 2340,
+    "asset": "m5_on_2340"
+   },
+   {
+    "rpm": 2934,
+    "asset": "m5_on_2934"
+   },
+   {
+    "rpm": 3966,
+    "asset": "m5_on_3966"
+   },
+   {
+    "rpm": 4505,
+    "asset": "m5_on_4505"
+   },
+   {
+    "rpm": 5086,
+    "asset": "m5_on_5086"
+   },
+   {
+    "rpm": 5823,
+    "asset": "m5_on_5823"
+   },
+   {
+    "rpm": 6415,
+    "asset": "m5_on_6415"
+   },
+   {
+    "rpm": 6867,
+    "asset": "m5_on_6867"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 3252,
+   "asset": "m5_off_3252"
+  },
+  {
+   "rpm": 4000,
+   "asset": "m5_off_4000"
+  },
+  {
+   "rpm": 4944,
+   "asset": "m5_off_4944"
+  },
+  {
+   "rpm": 5427,
+   "asset": "m5_off_5427"
+  },
+  {
+   "rpm": 6240,
+   "asset": "m5_off_6240"
+  },
+  {
+   "rpm": 6790,
+   "asset": "m5_off_6790"
+  }
+ ],
+ "wind": "m5_wind",
+ "skid": "m5_skid",
+ "turbo": "m5_turbo",
+ "pops": [
+  "m5_pop_0",
+  "m5_pop_1",
+  "m5_pop_2",
+  "m5_pop_3",
+  "m5_pop_4",
+  "m5_pop_5",
+  "m5_pop_6",
+  "m5_pop_7",
+  "m5_pop_8"
+ ],
+ "bov": [
+  "m5_bov_0",
+  "m5_bov_1",
+  "m5_bov_2"
+ ],
+ "shift": [
+  "m5_shift_0",
+  "m5_shift_1",
+  "m5_shift_2"
+ ]
+}

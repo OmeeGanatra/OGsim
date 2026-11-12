@@ -1,0 +1,111 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    54.469,
+    43.205,
+    83.2
+   ],
+   "axis": [
+    0.95372,
+    -0.0,
+    -0.30071
+   ],
+   "tip_cm": [
+    -1.52,
+    2.05,
+    -1.38
+   ],
+   "materials": [
+    "bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    55.048,
+    28.54,
+    85.131
+   ],
+   "axis": [
+    0.95372,
+    -0.0,
+    -0.30071
+   ],
+   "tip_cm": [
+    -1.79,
+    3.15,
+    -2.31
+   ],
+   "materials": [
+    "bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    55.052,
+    43.185,
+    85.124
+   ],
+   "axis": [
+    0.95372,
+    -0.0,
+    -0.30071
+   ],
+   "tip_cm": [
+    -1.79,
+    3.16,
+    -2.3
+   ],
+   "materials": [
+    "bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+   ]
+  },
+  {
+   "node": "ARROW_TEMP",
+   "type": "WATER",
+   "part": "needle_water",
+   "pos_cm": [
+    54.47,
+    28.56,
+    83.202
+   ],
+   "axis": [
+    0.95372,
+    -0.0,
+    -0.30071
+   ],
+   "tip_cm": [
+    -1.53,
+    2.04,
+    -1.38
+   ],
+   "materials": [
+    "bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+   ]
+  }
+ ],
+ "hide": [
+  "bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+ ],
+ "displays": {
+  "DISPLAY_DATA_0": [
+   53.498,
+   35.87,
+   80.508
+  ],
+  "DISPLAY_DATA_1": [
+   55.299,
+   35.87,
+   86.223
+  ]
+ }
+}

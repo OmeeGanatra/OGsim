@@ -1,0 +1,82 @@
+{
+  "car": "dsr_bmw_m135i",
+  "name": "BMW M135i DSR",
+  "author": "Dream Street Rides",
+  "url": null,
+  "specs": {
+    "bhp": "408 bhp",
+    "torque": "614 Nm",
+    "weight": "1430kg",
+    "topspeed": "250+km/h",
+    "acceleration": "-- 0-100",
+    "pwratio": "3.5 kg/hp",
+    "range": 80
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.3528,
+        0.744,
+        0.3246
+      ],
+      "radius_m": 0.3128,
+      "width_m": 0.2797,
+      "roll_deg": 0.895
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.3528,
+        -0.744,
+        0.3246
+      ],
+      "radius_m": 0.3128,
+      "width_m": 0.2797,
+      "roll_deg": -0.902
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.3522,
+        0.743,
+        0.3388
+      ],
+      "radius_m": 0.3128,
+      "width_m": 0.2784,
+      "roll_deg": -0.626
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.3522,
+        -0.743,
+        0.3388
+      ],
+      "radius_m": 0.3128,
+      "width_m": 0.2787,
+      "roll_deg": 0.629
+    }
+  },
+  "wheelbase_m": 2.705,
+  "triangles": 237963,
+  "steer": {
+    "pos_cm": [
+      25.407,
+      36.205,
+      83.392
+    ],
+    "axis": [
+      0.937,
+      -0.0,
+      -0.34933
+    ]
+  },
+  "displays": {
+    "DISPLAY_DATA": [
+      48.489,
+      36.452,
+      84.327
+    ]
+  },
+  "parts": [
+    "brake",
+    "steer"
+  ]
+}

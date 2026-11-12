@@ -1,0 +1,82 @@
+{
+ "body_slots": {
+  "bmw_x5_e53__Front": "MI_bmw_x5_e53__Front",
+  "bmw_x5_e53__chrome_ao": "MI_bmw_x5_e53__chrome_ao",
+  "bmw_x5_e53__chrome_lights": "MI_bmw_x5_e53__chrome_lights",
+  "bmw_x5_e53___1": "MI_bmw_x5_e53___1",
+  "bmw_x5_e53__red_lights": "MI_bmw_x5_e53__red_lights",
+  "bmw_x5_e53__glass_light": "MI_bmw_x5_e53__glass_light",
+  "bmw_x5_e53__pribors2": "MI_bmw_x5_e53__pribors2",
+  "bmw_x5_e53__black_int": "MI_bmw_x5_e53__black_int",
+  "bmw_x5_e53__fara_pered": "MI_bmw_x5_e53__fara_pered",
+  "bmw_x5_e53__Material #36": "MI_bmw_x5_e53__Material__36",
+  "bmw_x5_e53__mirror": "MI_bmw_x5_e53__mirror",
+  "bmw_x5_e53__license": "MI_bmw_x5_e53__license",
+  "bmw_x5_e53__CAR_mechanics": "MI_bmw_x5_e53__CAR_mechanics",
+  "bmw_x5_e53__CAR_brakes": "MI_bmw_x5_e53__CAR_brakes",
+  "bmw_x5_e53__plastic": "M_CarHidden",
+  "bmw_x5_e53__Needles_Color": "M_CarHidden",
+  "bmw_x5_e53__Needles_Glass": "M_CarHidden",
+  "bmw_x5_e53__gauge_needle": "M_CarHidden",
+  "bmw_x5_e53__INT_seam": "MI_bmw_x5_e53__INT_seam",
+  "bmw_x5_e53__INT_plastic_black": "MI_bmw_x5_e53__INT_plastic_black",
+  "bmw_x5_e53__INT_red_indicator": "MI_bmw_x5_e53__INT_red_indicator",
+  "bmw_x5_e53__leather_seat": "MI_bmw_x5_e53__leather_seat",
+  "bmw_x5_e53__INT_chrome": "MI_bmw_x5_e53__INT_chrome",
+  "bmw_x5_e53__fabric": "MI_bmw_x5_e53__fabric",
+  "bmw_x5_e53__grey_cluster": "MI_bmw_x5_e53__grey_cluster",
+  "bmw_x5_e53__chrome_int": "MI_bmw_x5_e53__chrome_int",
+  "bmw_x5_e53__Material #27": "MI_bmw_x5_e53__Material__27",
+  "bmw_x5_e53__yellow": "MI_bmw_x5_e53__yellow",
+  "bmw_x5_e53__interior_deteil": "MI_bmw_x5_e53__interior_deteil",
+  "bmw_x5_e53__leather_dash": "MI_bmw_x5_e53__leather_dash",
+  "bmw_x5_e53__WHITE": "MI_bmw_x5_e53__WHITE",
+  "bmw_x5_e53__aluminio_int": "MI_bmw_x5_e53__aluminio_int",
+  "bmw_x5_e53__black_ext": "MI_bmw_x5_e53__black_ext",
+  "bmw_x5_e53__motor_suspension": "MI_bmw_x5_e53__motor_suspension",
+  "bmw_x5_e53__black_light": "MI_bmw_x5_e53__black_light",
+  "bmw_x5_e53__logo_1": "MI_bmw_x5_e53__logo_1",
+  "bmw_x5_e53__metal_3": "MI_bmw_x5_e53__metal_3",
+  "bmw_x5_e53__black_downj": "MI_bmw_x5_e53__black_downj",
+  "bmw_x5_e53__paint": "MI_bmw_x5_e53__paint",
+  "bmw_x5_e53__rear_light_glass": "MI_bmw_x5_e53__rear_light_glass",
+  "bmw_x5_e53__int_glass": "MI_bmw_x5_e53__int_glass",
+  "bmw_x5_e53__glass": "MI_bmw_x5_e53__glass"
+ },
+ "parts": {
+  "steer": [
+   "MI_bmw_x5_e53__INT_stencil",
+   "MI_bmw_x5_e53__INT_aluminum",
+   "MI_bmw_x5_e53__INT_plastic_black",
+   "MI_bmw_x5_e53__INT_skin",
+   "MI_bmw_x5_e53__INT_steering_seam",
+   "MI_bmw_x5_e53__INT_logo_BMW",
+   "MI_bmw_x5_e53__INT_plastic_bump"
+  ],
+  "brake": [
+   "MI_bmw_x5_e53__red_lights"
+  ],
+  "needle_fuel": [
+   "MI_bmw_x5_e53__plastic",
+   "MI_bmw_x5_e53__Needles_Color",
+   "MI_bmw_x5_e53__Needles_Glass"
+  ],
+  "needle_oil": [
+   "MI_bmw_x5_e53__plastic",
+   "MI_bmw_x5_e53__Needles_Color",
+   "MI_bmw_x5_e53__Needles_Glass"
+  ],
+  "needle_rpm": [
+   "MI_bmw_x5_e53__plastic",
+   "MI_bmw_x5_e53__gauge_needle",
+   "MI_bmw_x5_e53__Needles_Color",
+   "MI_bmw_x5_e53__Needles_Glass"
+  ],
+  "needle_speed": [
+   "MI_bmw_x5_e53__plastic",
+   "MI_bmw_x5_e53__gauge_needle",
+   "MI_bmw_x5_e53__Needles_Color",
+   "MI_bmw_x5_e53__Needles_Glass"
+  ]
+ }
+}

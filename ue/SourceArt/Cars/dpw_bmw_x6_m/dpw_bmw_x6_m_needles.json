@@ -1,0 +1,131 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    56.141,
+    53.078,
+    105.176
+   ],
+   "axis": [
+    0.89358,
+    0.001,
+    -0.44891
+   ],
+   "tip_cm": [
+    0.72,
+    1.46,
+    1.23
+   ],
+   "materials": [
+    "dpw_bmw_x6_m__gauge_needle_gradient_012_diff",
+    "dpw_bmw_x6_m__plastic_#010101FF"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    57.607,
+    33.121,
+    108.693
+   ],
+   "axis": [
+    0.89358,
+    0.001,
+    -0.44891
+   ],
+   "tip_cm": [
+    -0.91,
+    3.61,
+    -1.88
+   ],
+   "materials": [
+    "dpw_bmw_x6_m__gauge_needle_gradient_012_diff",
+    "dpw_bmw_x6_m__plastic_#010101FF"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    57.592,
+    45.739,
+    108.691
+   ],
+   "axis": [
+    0.89358,
+    0.00099,
+    -0.44891
+   ],
+   "tip_cm": [
+    -0.9,
+    3.61,
+    -1.88
+   ],
+   "materials": [
+    "dpw_bmw_x6_m__gauge_needle_gradient_012_diff",
+    "dpw_bmw_x6_m__plastic_#010101FF"
+   ]
+  },
+  {
+   "node": "ARROW_TEMP",
+   "type": "WATER",
+   "part": "needle_water",
+   "pos_cm": [
+    56.161,
+    25.944,
+    105.144
+   ],
+   "axis": [
+    0.89358,
+    0.00099,
+    -0.44891
+   ],
+   "tip_cm": [
+    1.02,
+    -0.04,
+    1.81
+   ],
+   "materials": [
+    "dpw_bmw_x6_m__gauge_needle_gradient_012_diff",
+    "dpw_bmw_x6_m__plastic_#010101FF"
+   ]
+  }
+ ],
+ "hide": [
+  "dpw_bmw_x6_m__gauge_needle_gradient_012_diff",
+  "dpw_bmw_x6_m__plastic_#010101FF"
+ ],
+ "displays": {
+  "DISPLAY_DATA": [
+   55.855,
+   39.263,
+   101.482
+  ],
+  "DISPLAY_DATA_002_001": [
+   54.625,
+   39.484,
+   102.819
+  ],
+  "DISPLAY_DATA_HUD": [
+   68.38,
+   39.7,
+   122.311
+  ],
+  "DISPLAY_GEAR": [
+   56.208,
+   33.22,
+   105.406
+  ],
+  "DISPLAY_SPEED": [
+   56.2,
+   39.75,
+   105.405
+  ]
+ }
+}

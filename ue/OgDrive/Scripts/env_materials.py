@@ -266,7 +266,7 @@ float bump = nearK * (1 - saturate(paint + yel) * 0.7) * (1 - puddle);
 float sn = vn(w * 1.7) * 0.5 + vn(w * 7.0) * 0.3 + 0.2 * lum * 3.0;
 float cover = smoothstep(0.95 - Snow * 1.25, 1.2 - Snow * 1.1, sn + (1 - track) * 0.35 + (1 - inLanes) * 0.3);
 cover *= saturate(Snow * 4.0) * (1 - 0.6 * track);            // tyres keep two dark, slushy lines open in every lane
-col = lerp(col, float3(0.60, 0.62, 0.66) * (0.88 + 0.12 * vn(w * 2.3)), cover);
+col = lerp(col, float3(0.60, 0.62, 0.66) * (0.88 + 0.12 * vn(w * 2.3)) * lerp(1.0, 0.5, Night), cover);   // under street lamps full-white snow burns out
 Rough = lerp(Rough, 0.82, cover);
 bump *= 1 - cover * 0.8;
 Nrm = normalize(float3(tn.xy * 1.25 * bump, 1.0));
@@ -322,7 +322,7 @@ col *= lerp(1.0, 0.62, Wet * (0.6 + 0.4 * n));                          // rain 
 // Snow lies on anything that faces up: barrier tops, pier caps, the deck edge.
 float up = smoothstep(0.45, 0.8, N.z);
 float cover = up * smoothstep(0.75 - Snow * 0.9, 1.05 - Snow * 0.8, n + 0.25) * saturate(Snow * 4.0);
-col = lerp(col, float3(0.62, 0.64, 0.68), cover);
+col = lerp(col, float3(0.62, 0.64, 0.68) * lerp(1.0, 0.5, Night), cover);
 Rough = lerp(Rough, 0.85, cover);
 Emi = float3(1.0, 0.72, 0.38) * {glow} * Night * saturate(1 - a.z) * (0.6 + 0.4 * n);
 return col;

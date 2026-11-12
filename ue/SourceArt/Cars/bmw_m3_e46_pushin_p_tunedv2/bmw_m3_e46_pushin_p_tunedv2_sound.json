@@ -1,0 +1,71 @@
+{
+ "note": "Loops from the mod's own sound bank (a straight-six set: 1JZ recordings). rpm from the sample names, checked against firing pitch (3 pulses per rev). Horn and crash borrowed from the M4 GT3 set.",
+ "on": [
+  [
+   {
+    "rpm": 820,
+    "asset": "eng_on_820"
+   },
+   {
+    "rpm": 2775,
+    "asset": "eng_on_2775"
+   },
+   {
+    "rpm": 4195,
+    "asset": "eng_on_4195"
+   },
+   {
+    "rpm": 4717,
+    "asset": "eng_on_4717"
+   },
+   {
+    "rpm": 5836,
+    "asset": "eng_on_5836"
+   },
+   {
+    "rpm": 6344,
+    "asset": "eng_on_6344"
+   },
+   {
+    "rpm": 7024,
+    "asset": "eng_on_7024"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 3730,
+   "asset": "eng_off_3730"
+  },
+  {
+   "rpm": 4514,
+   "asset": "eng_off_4514"
+  }
+ ],
+ "skid": "fx_skid",
+ "wind": "fx_wind",
+ "turbo": "fx_turbo",
+ "horn": "fx_horn",
+ "crash": "fx_crash",
+ "pops": [
+  "fx_pop_0",
+  "fx_pop_1",
+  "fx_pop_2",
+  "fx_pop_3",
+  "fx_pop_4",
+  "fx_pop_5",
+  "fx_pop_6",
+  "fx_pop_7",
+  "fx_pop_8"
+ ],
+ "bov": [
+  "fx_bov_0",
+  "fx_bov_1",
+  "fx_bov_2"
+ ],
+ "shift": [
+  "fx_shift_0",
+  "fx_shift_1",
+  "fx_shift_2"
+ ]
+}

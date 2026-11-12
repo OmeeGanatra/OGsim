@@ -1,0 +1,578 @@
+{
+"BBS_LM_CM.png": [
+0.497,
+1.0,
+0.497,
+1.0
+],
+"BBS_LM_D.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"BBS_detail.png": [
+0.064,
+0.064,
+0.064,
+0.301
+],
+"Blur_CM.png": [
+0.441,
+1.0,
+0.441,
+1.0
+],
+"Brabus_stars.png": [
+0.026,
+0.026,
+0.026,
+0.004
+],
+"Brake_Disc_Blur_DIF.png": [
+0.101,
+0.101,
+0.101,
+1.0
+],
+"Brake_Disc_Blur_NM.png": [
+0.511,
+0.509,
+0.979,
+1.0
+],
+"Brake_Disc_DIF.png": [
+0.101,
+0.101,
+0.101,
+1.0
+],
+"Brake_Disc_NM.png": [
+0.51,
+0.508,
+0.979,
+1.0
+],
+"Brake_Disk_WARM.png": [
+0.378,
+0.116,
+0.001,
+0.999
+],
+"Bulloni_D.png": [
+0.169,
+0.145,
+0.124,
+1.0
+],
+"Bulloni_NM.png": [
+0.376,
+0.379,
+0.715,
+0.394
+],
+"Bulloni_map.png": [
+0.142,
+0.127,
+0.128,
+1.0
+],
+"CAR_Light2.png": [
+0.328,
+0.165,
+0.162,
+1.0
+],
+"CAR_black.png": [
+0.165,
+0.165,
+0.165,
+1.0
+],
+"CAR_chassis.png": [
+0.02,
+0.019,
+0.021,
+0.216
+],
+"CAR_chassis_map.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"CAR_glass_D.png": [
+0.0,
+0.0,
+0.0,
+0.902
+],
+"CAR_grid_exagon_D.png": [
+0.042,
+0.042,
+0.042,
+0.297
+],
+"CAR_grid_exagon_stretch_D.png": [
+0.086,
+0.086,
+0.086,
+0.267
+],
+"CAR_light_D_map.png": [
+0.414,
+0.583,
+0.552,
+1.0
+],
+"CAR_light_N.png": [
+0.486,
+0.477,
+0.902,
+0.716
+],
+"CAR_screw cover.png": [
+0.27,
+0.269,
+0.497,
+0.213
+],
+"COCKPIT_HR_mesh_SUB15Ambien31.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB1Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB2Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB3Ambient678.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB5Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB6Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB7Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"COCKPIT_HR_mesh_SUB8Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"Calpers.png": [
+0.143,
+0.145,
+0.143,
+0.345
+],
+"Calpers_CM.png": [
+0.163,
+1.0,
+0.163,
+1.0
+],
+"Calpers_detail.png": [
+0.0,
+0.429,
+0.922,
+0.461
+],
+"Carbon.png": [
+0.05,
+0.049,
+0.05,
+0.481
+],
+"Cockpit_Belt.png": [
+0.605,
+0.605,
+0.605,
+1.0
+],
+"Cockpit_Belt_NM.png": [
+0.499,
+0.501,
+0.992,
+1.0
+],
+"Detal_ch.png": [
+0.049,
+0.049,
+0.049,
+1.0
+],
+"Detal_ch_CM.png": [
+0.123,
+0.954,
+0.123,
+1.0
+],
+"Flat-NM.png": [
+0.506,
+0.502,
+1.0,
+1.0
+],
+"GT4 Lip_SUB0Ambient1.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"INT_Col_Gray_D.png": [
+0.561,
+0.561,
+0.561,
+1.0
+],
+"INT_Red_D.png": [
+0.871,
+0.063,
+0.0,
+1.0
+],
+"INT_Transp_D.png": [
+0.0,
+0.0,
+0.0,
+0.194
+],
+"INT_display.png": [
+0.369,
+0.36,
+0.367,
+0.489
+],
+"INT_logo_D.png": [
+0.08,
+0.079,
+0.081,
+1.0
+],
+"INT_steering_seam.png": [
+0.186,
+0.177,
+0.216,
+0.511
+],
+"INT_textured_D.png": [
+0.157,
+0.156,
+0.155,
+1.0
+],
+"INT_textured_N.png": [
+0.499,
+0.499,
+0.983,
+1.0
+],
+"L_DOOR_HR_mesh1_SUB3Ambien567.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"L_DOOR_HR_mesh_SUB3Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"MT knob_SUB0Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"Mirror.png": [
+0.591,
+0.577,
+0.556,
+1.0
+],
+"PlasticDetail.png": [
+0.362,
+0.362,
+0.362,
+0.389
+],
+"Plate_D.png": [
+0.744,
+0.762,
+0.775,
+1.0
+],
+"Plate_NM.png": [
+0.503,
+0.495,
+0.939,
+1.0
+],
+"STEER_HR_mesh_SUB0Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"STEER_HR_mesh_SUB5Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"Salon_CM.png": [
+0.172,
+1.0,
+0.172,
+1.0
+],
+"Salon_D.png": [
+0.172,
+0.179,
+0.169,
+0.008
+],
+"Seat_Carbon.png": [
+0.135,
+0.136,
+0.135,
+0.27
+],
+"Seat_Carbon_NM.png": [
+0.5,
+0.501,
+0.989,
+1.0
+],
+"Seat_det.png": [
+0.225,
+0.225,
+0.225,
+1.0
+],
+"Seat_det_NM.png": [
+0.501,
+0.501,
+0.921,
+0.785
+],
+"TEssuto.png": [
+0.459,
+0.459,
+0.459,
+1.0
+],
+"TEssuto_NM.png": [
+0.502,
+0.501,
+0.955,
+1.0
+],
+"VETRO_INTERO_border-test2.png": [
+0.776,
+0.776,
+0.776,
+0.189
+],
+"alcnt.png": [
+0.524,
+0.524,
+0.524,
+0.689
+],
+"alcnt_nm.png": [
+0.5,
+0.5,
+0.996,
+1.0
+],
+"bolt6_cm.png": [
+0.481,
+1.0,
+0.481,
+1.0
+],
+"bolt6_nm.png": [
+0.305,
+0.304,
+0.575,
+0.41
+],
+"carbon_fiber.png": [
+0.049,
+0.049,
+0.049,
+0.481
+],
+"carbon_fiber_NM.png": [
+0.501,
+0.501,
+0.975,
+1.0
+],
+"flat_nm.png": [
+0.501,
+0.501,
+0.975,
+1.0
+],
+"grill_n.png": [
+0.32,
+0.323,
+0.602,
+0.404
+],
+"grille01.png": [
+0.171,
+0.167,
+0.171,
+0.396
+],
+"hon_civictypermugen_10_lod0_bumperRa_body___2910_vertices_6165_facesAmbient6.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"int_lcd.png": [
+0.228,
+0.186,
+0.173,
+1.0
+],
+"leather.png": [
+0.301,
+0.301,
+0.301,
+0.382
+],
+"leather_nm.png": [
+0.498,
+0.5,
+0.969,
+1.0
+],
+"logos.png": [
+0.0,
+0.0,
+0.0,
+0.199
+],
+"mat_plastic_black.png": [
+0.075,
+0.078,
+0.075,
+1.0
+],
+"metal_detail.png": [
+1.0,
+1.0,
+1.0,
+0.301
+],
+"rollcage_detail.png": [
+0.0,
+0.373,
+0.801,
+0.142
+],
+"rollcage_detail_NM.png": [
+0.501,
+0.499,
+0.986,
+0.142
+],
+"rpm_lights.png": [
+0.33,
+0.158,
+0.899,
+0.161
+],
+"seams_D.png": [
+0.027,
+0.016,
+0.008,
+0.396
+],
+"seats_SUB0Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"seats_SUB1Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"seats_SUB2Ambient Occlusion _MR_.png": [
+0.0,
+0.0,
+0.0,
+0.0
+],
+"seats_base.png": [
+1.0,
+1.0,
+1.0,
+0.004
+],
+"tyre_d.png": [
+0.111,
+0.111,
+0.111,
+0.173
+],
+"tyre_d_blur.png": [
+0.11,
+0.11,
+0.11,
+0.171
+],
+"tyre_dirt.png": [
+0.402,
+0.387,
+0.349,
+0.147
+],
+"tyre_nm.png": [
+0.503,
+0.497,
+0.992,
+1.0
+],
+"tyre_nm_blur.png": [
+0.503,
+0.497,
+0.99,
+1.0
+]
+}

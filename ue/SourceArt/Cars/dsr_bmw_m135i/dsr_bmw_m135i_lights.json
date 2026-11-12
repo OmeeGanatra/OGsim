@@ -1,0 +1,22 @@
+{
+ "brake": [],
+ "head": [
+  "dsr_bmw_m135i__xenonhead",
+  "dsr_bmw_m135i__drlwhite"
+ ],
+ "paint": [],
+ "paint_exclude": [],
+ "brake_part": true,
+ "head_part": false,
+ "brake_tint": [
+  1.0,
+  0.05,
+  0.03
+ ],
+ "head_tint": [
+  1.0,
+  0.96,
+  0.9
+ ],
+ "note": "brake/head: body-mesh material slot names to light (make a dynamic instance, set scalar Emissive and vector EmissiveTint). brake_part/head_part: the lamp is the separate Parts/SM_<car>_brake|head mesh: light its materials the same way. paint_exclude: slots the name rule matches that are not body colour."
+}

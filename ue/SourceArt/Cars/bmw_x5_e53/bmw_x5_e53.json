@@ -1,0 +1,75 @@
+{
+  "car": "bmw_x5_e53",
+  "name": "BMW X5 E53",
+  "author": "DJP",
+  "url": null,
+  "specs": {
+    "bhp": "360 bhp",
+    "torque": "500 Nm",
+    "weight": "2277 kg",
+    "topspeed": "260+ km/h (limiter removed)",
+    "acceleration": "5.7s 0-100",
+    "pwratio": "6.32 kg/hp"
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.421,
+        0.7767,
+        0.3708
+      ],
+      "radius_m": 0.3572,
+      "width_m": 0.2863,
+      "roll_deg": 0.338
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.4228,
+        -0.7767,
+        0.3708
+      ],
+      "radius_m": 0.3572,
+      "width_m": 0.2862,
+      "roll_deg": -0.333
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.4228,
+        0.7677,
+        0.3765
+      ],
+      "radius_m": 0.3653,
+      "width_m": 0.309,
+      "roll_deg": 0.376
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.4209,
+        -0.7677,
+        0.3765
+      ],
+      "radius_m": 0.3653,
+      "width_m": 0.309,
+      "roll_deg": -0.376
+    }
+  },
+  "wheelbase_m": 2.8438,
+  "triangles": 198916,
+  "steer": {
+    "pos_cm": [
+      36.866,
+      37.064,
+      104.769
+    ],
+    "axis": [
+      0.96681,
+      -0.0,
+      -0.25549
+    ]
+  },
+  "displays": {},
+  "parts": [
+    "brake",
+    "steer"
+  ]
+}

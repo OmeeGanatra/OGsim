@@ -1,0 +1,71 @@
+{
+ "note": "V8 exterior loops from the mod's sound bank (it ships SLS V8 recordings). rpm from the sample names, checked against pitch; idle measured at 665. Turbo whistle borrowed from the F10 M5 set, crash from the M4 GT3 set.",
+ "on": [
+  [
+   {
+    "rpm": 665,
+    "asset": "eng_on_665"
+   },
+   {
+    "rpm": 2400,
+    "asset": "eng_on_2400"
+   },
+   {
+    "rpm": 3000,
+    "asset": "eng_on_3000"
+   },
+   {
+    "rpm": 4400,
+    "asset": "eng_on_4400"
+   },
+   {
+    "rpm": 6000,
+    "asset": "eng_on_6000"
+   },
+   {
+    "rpm": 7250,
+    "asset": "eng_on_7250"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 2250,
+   "asset": "eng_off_2250"
+  },
+  {
+   "rpm": 3500,
+   "asset": "eng_off_3500"
+  },
+  {
+   "rpm": 4750,
+   "asset": "eng_off_4750"
+  },
+  {
+   "rpm": 6000,
+   "asset": "eng_off_6000"
+  },
+  {
+   "rpm": 7250,
+   "asset": "eng_off_7250"
+  }
+ ],
+ "skid": "fx_skid",
+ "wind": "fx_wind",
+ "horn": "fx_horn",
+ "turbo": "fx_turbo",
+ "crash": "fx_crash",
+ "pops": [
+  "fx_pop_0",
+  "fx_pop_1",
+  "fx_pop_2",
+  "fx_pop_3",
+  "fx_pop_4",
+  "fx_pop_5"
+ ],
+ "bov": [],
+ "shift": [
+  "fx_shift_0",
+  "fx_shift_1"
+ ]
+}

@@ -1,0 +1,101 @@
+{
+  "car": "dpw_bmw_x6_m",
+  "name": "BMW X6M",
+  "author": "DPWerkz",
+  "url": "https://www.facebook.com/dpwerkz/",
+  "specs": {
+    "bhp": "647 bhp",
+    "torque": "739 Nm",
+    "weight": "2277 kg",
+    "topspeed": "280+ km/h (limiter removed)",
+    "acceleration": "4.0s 0-100",
+    "pwratio": "3.52 kg/hp"
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.4799,
+        0.872,
+        0.3829
+      ],
+      "radius_m": 0.3617,
+      "width_m": 0.3461,
+      "roll_deg": 0.798
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.4799,
+        -0.872,
+        0.3829
+      ],
+      "radius_m": 0.3617,
+      "width_m": 0.3461,
+      "roll_deg": -0.798
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.4801,
+        0.878,
+        0.3738
+      ],
+      "radius_m": 0.3617,
+      "width_m": 0.3461,
+      "roll_deg": 2.601
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.4801,
+        -0.878,
+        0.3738
+      ],
+      "radius_m": 0.3617,
+      "width_m": 0.3461,
+      "roll_deg": -2.601
+    }
+  },
+  "wheelbase_m": 2.96,
+  "triangles": 422782,
+  "steer": {
+    "pos_cm": [
+      38.38,
+      39.0,
+      101.311
+    ],
+    "axis": [
+      0.94609,
+      -0.0,
+      -0.32392
+    ]
+  },
+  "displays": {
+    "DISPLAY_DATA": [
+      55.855,
+      39.263,
+      101.482
+    ],
+    "DISPLAY_DATA_002_001": [
+      54.625,
+      39.484,
+      102.819
+    ],
+    "DISPLAY_DATA_HUD": [
+      68.38,
+      39.7,
+      122.311
+    ],
+    "DISPLAY_GEAR": [
+      56.208,
+      33.22,
+      105.406
+    ],
+    "DISPLAY_SPEED": [
+      56.2,
+      39.75,
+      105.405
+    ]
+  },
+  "parts": [
+    "brake",
+    "steer"
+  ]
+}

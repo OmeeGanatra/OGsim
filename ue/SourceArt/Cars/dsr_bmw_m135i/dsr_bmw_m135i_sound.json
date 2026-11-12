@@ -1,0 +1,66 @@
+{
+ "note": "Turbo straight-six loops from the mod's sound bank (M235i recordings, interior set: the exterior set has no idle or high-rpm loop). rpm measured from firing pitch (3 pulses per rev); the sample names run 5-15 % low. Crash borrowed from the M4 GT3 set.",
+ "on": [
+  [
+   {
+    "rpm": 760,
+    "asset": "eng_on_760"
+   },
+   {
+    "rpm": 1204,
+    "asset": "eng_on_1204"
+   },
+   {
+    "rpm": 2856,
+    "asset": "eng_on_2856"
+   },
+   {
+    "rpm": 3480,
+    "asset": "eng_on_3480"
+   },
+   {
+    "rpm": 4848,
+    "asset": "eng_on_4848"
+   },
+   {
+    "rpm": 6126,
+    "asset": "eng_on_6126"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 4384,
+   "asset": "eng_off_4384"
+  },
+  {
+   "rpm": 6364,
+   "asset": "eng_off_6364"
+  },
+  {
+   "rpm": 6768,
+   "asset": "eng_off_6768"
+  }
+ ],
+ "skid": "fx_skid",
+ "wind": "fx_wind",
+ "turbo": "fx_turbo",
+ "horn": "fx_horn",
+ "crash": "fx_crash",
+ "pops": [
+  "fx_pop_0",
+  "fx_pop_1",
+  "fx_pop_2",
+  "fx_pop_3",
+  "fx_pop_4",
+  "fx_pop_5",
+  "fx_pop_6",
+  "fx_pop_7",
+  "fx_pop_8"
+ ],
+ "bov": [],
+ "shift": [
+  "fx_shift_0",
+  "fx_shift_1"
+ ]
+}

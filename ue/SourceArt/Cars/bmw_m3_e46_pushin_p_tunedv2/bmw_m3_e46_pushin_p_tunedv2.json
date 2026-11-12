@@ -1,0 +1,87 @@
+{
+  "car": "bmw_m3_e46_pushin_p_tunedv2",
+  "name": "BMW E46 M3 | Pushin P Tuned",
+  "author": "Edited By Prvvy - Damien",
+  "url": null,
+  "specs": {
+    "bhp": "574 whp",
+    "torque": "621 Nm*",
+    "weight": "1330 kg",
+    "topspeed": "308<km/h",
+    "acceleration": "IDFK",
+    "pwratio": "2.32 kg/hp",
+    "range": 105
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.3549,
+        0.757,
+        0.3525
+      ],
+      "radius_m": 0.3115,
+      "width_m": 0.264,
+      "roll_deg": -0.158
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.357,
+        -0.757,
+        0.365
+      ],
+      "radius_m": 0.3115,
+      "width_m": 0.264,
+      "roll_deg": -0.158
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.3601,
+        0.7534,
+        0.3225
+      ],
+      "radius_m": 0.3115,
+      "width_m": 0.264,
+      "roll_deg": -0.158
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.3579,
+        -0.7534,
+        0.3344
+      ],
+      "radius_m": 0.3116,
+      "width_m": 0.2998,
+      "roll_deg": -0.216
+    }
+  },
+  "wheelbase_m": 2.7152,
+  "triangles": 310022,
+  "steer": {
+    "pos_cm": [
+      21.703,
+      32.719,
+      82.305
+    ],
+    "axis": [
+      0.93739,
+      0.00123,
+      -0.34827
+    ]
+  },
+  "displays": {
+    "DISPLAY_DATA": [
+      47.057,
+      31.838,
+      90.011
+    ],
+    "DISPLAY_HR": [
+      47.057,
+      31.838,
+      90.011
+    ]
+  },
+  "parts": [
+    "brake",
+    "steer"
+  ]
+}

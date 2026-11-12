@@ -1,0 +1,63 @@
+{
+ "note": "GT3 loops from the mod sound bank. rpm = lowest harmonic x 40 (even-firing V6, 1.5 pulses per rev per bank); the idle loop lands on the car's 1440 rpm idle with that rule.",
+ "on": [
+  [
+   {
+    "rpm": 1440,
+    "asset": "eng_on_1440"
+   },
+   {
+    "rpm": 3120,
+    "asset": "eng_on_3120"
+   },
+   {
+    "rpm": 4200,
+    "asset": "eng_on_4200"
+   },
+   {
+    "rpm": 5200,
+    "asset": "eng_on_5200"
+   },
+   {
+    "rpm": 7440,
+    "asset": "eng_on_7440"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 3250,
+   "asset": "eng_off_3250"
+  },
+  {
+   "rpm": 5880,
+   "asset": "eng_off_5880"
+  },
+  {
+   "rpm": 6600,
+   "asset": "eng_off_6600"
+  }
+ ],
+ "skid": "fx_skid",
+ "whine": "fx_whine",
+ "wind": "fx_wind",
+ "turbo": "fx_turbo",
+ "pops": [
+  "fx_pop_0",
+  "fx_pop_1",
+  "fx_pop_2",
+  "fx_pop_3",
+  "fx_pop_4",
+  "fx_pop_5",
+  "fx_pop_6",
+  "fx_pop_7",
+  "fx_pop_8"
+ ],
+ "bov": [],
+ "shift": [
+  "fx_shift_0",
+  "fx_shift_1"
+ ],
+ "horn": "fx_horn",
+ "crash": "fx_crash"
+}

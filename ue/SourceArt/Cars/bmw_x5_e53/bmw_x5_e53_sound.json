@@ -1,0 +1,51 @@
+{
+ "note": "V8 exterior loops from the mod's sound bank (it ships E92 M3 V8 recordings). rpm from the sample names, checked against pitch; idle loop measured at 1160. Crash borrowed from the M4 GT3 set; no pops (naturally aspirated road SUV).",
+ "on": [
+  [
+   {
+    "rpm": 1160,
+    "asset": "eng_on_1160"
+   },
+   {
+    "rpm": 2800,
+    "asset": "eng_on_2800"
+   },
+   {
+    "rpm": 4000,
+    "asset": "eng_on_4000"
+   },
+   {
+    "rpm": 5800,
+    "asset": "eng_on_5800"
+   },
+   {
+    "rpm": 8500,
+    "asset": "eng_on_8500"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 4000,
+   "asset": "eng_off_4000"
+  },
+  {
+   "rpm": 6000,
+   "asset": "eng_off_6000"
+  },
+  {
+   "rpm": 8500,
+   "asset": "eng_off_8500"
+  }
+ ],
+ "skid": "fx_skid",
+ "wind": "fx_wind",
+ "horn": "fx_horn",
+ "crash": "fx_crash",
+ "pops": [],
+ "bov": [],
+ "shift": [
+  "fx_shift_0",
+  "fx_shift_1"
+ ]
+}

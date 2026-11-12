@@ -1,0 +1,143 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    47.185,
+    44.044,
+    86.867
+   ],
+   "axis": [
+    0.96344,
+    -0.01458,
+    -0.26752
+   ],
+   "tip_cm": [
+    0.7,
+    1.95,
+    2.03
+   ],
+   "materials": [
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass"
+   ]
+  },
+  {
+   "node": "ARROW_OIL_TEMP",
+   "type": "OIL",
+   "part": "needle_oil",
+   "pos_cm": [
+    46.046,
+    26.924,
+    86.775
+   ],
+   "axis": [
+    0.96344,
+    -0.01458,
+    -0.26752
+   ],
+   "tip_cm": [
+    0.23,
+    1.68,
+    0.49
+   ],
+   "materials": [
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    46.799,
+    26.978,
+    89.718
+   ],
+   "axis": [
+    0.96344,
+    -0.01458,
+    -0.26752
+   ],
+   "tip_cm": [
+    -0.44,
+    3.53,
+    -2.07
+   ],
+   "materials": [
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass",
+    "bmw_m3_e46_pushin_p_tunedv2__gauge_needle"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    47.395,
+    36.64,
+    89.72
+   ],
+   "axis": [
+    0.96344,
+    -0.01458,
+    -0.26752
+   ],
+   "tip_cm": [
+    -0.63,
+    3.01,
+    -2.72
+   ],
+   "materials": [
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass",
+    "bmw_m3_e46_pushin_p_tunedv2__gauge_needle"
+   ]
+  },
+  {
+   "node": "ARROW_WATER",
+   "type": "WATER",
+   "part": "needle_water",
+   "pos_cm": [
+    45.289,
+    19.735,
+    86.842
+   ],
+   "axis": [
+    0.96344,
+    -0.01458,
+    -0.26752
+   ],
+   "tip_cm": [
+    0.66,
+    2.1,
+    1.89
+   ],
+   "materials": [
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+    "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass"
+   ]
+  }
+ ],
+ "hide": [
+  "bmw_m3_e46_pushin_p_tunedv2__Needles_Color",
+  "bmw_m3_e46_pushin_p_tunedv2__Needles_Glass",
+  "bmw_m3_e46_pushin_p_tunedv2__gauge_needle"
+ ],
+ "displays": {
+  "DISPLAY_DATA": [
+   47.057,
+   31.838,
+   90.011
+  ],
+  "DISPLAY_HR": [
+   47.057,
+   31.838,
+   90.011
+  ]
+ }
+}

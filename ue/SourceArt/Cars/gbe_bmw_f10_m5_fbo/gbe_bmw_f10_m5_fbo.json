@@ -1,0 +1,58 @@
+{
+  "car": "gbe_bmw_f10_m5_fbo",
+  "name": "BMW F10 M5 FBO",
+  "author": "GabeIS300 (Original Jerry Wei)",
+  "url": null,
+  "specs": {
+    "bhp": "809 whp",
+    "torque": "975 Nm*",
+    "weight": "1870 kg",
+    "topspeed": "303 km/h",
+    "acceleration": "3.4 s 0\u2013100",
+    "pwratio": "2.31 kg/hp"
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.482,
+        0.912,
+        0.3565
+      ],
+      "radius_m": 0.3509,
+      "width_m": 0.271,
+      "roll_deg": 1.5
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.482,
+        -0.912,
+        0.3565
+      ],
+      "radius_m": 0.3505,
+      "width_m": 0.271,
+      "roll_deg": -1.5
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.482,
+        0.8935,
+        0.351
+      ],
+      "radius_m": 0.3477,
+      "width_m": 0.3024,
+      "roll_deg": 1.5
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.482,
+        -0.8935,
+        0.351
+      ],
+      "radius_m": 0.351,
+      "width_m": 0.3053,
+      "roll_deg": -1.5
+    }
+  },
+  "wheelbase_m": 2.964,
+  "triangles": 1079522
+}

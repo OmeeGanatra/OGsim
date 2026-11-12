@@ -1,0 +1,74 @@
+{
+ "note": "S65 V8 loops from the mod's sound bank ('straight' set on throttle, 'strev' set off throttle). The samples carry no rpm; rpm measured from the crank-order pitch of each loop. Crash borrowed from the M4 GT3 set.",
+ "on": [
+  [
+   {
+    "rpm": 1220,
+    "asset": "eng_on_1220"
+   },
+   {
+    "rpm": 1840,
+    "asset": "eng_on_1840"
+   },
+   {
+    "rpm": 2710,
+    "asset": "eng_on_2710"
+   },
+   {
+    "rpm": 3780,
+    "asset": "eng_on_3780"
+   },
+   {
+    "rpm": 5200,
+    "asset": "eng_on_5200"
+   },
+   {
+    "rpm": 6860,
+    "asset": "eng_on_6860"
+   },
+   {
+    "rpm": 8490,
+    "asset": "eng_on_8490"
+   }
+  ]
+ ],
+ "off": [
+  {
+   "rpm": 2250,
+   "asset": "eng_off_2250"
+  },
+  {
+   "rpm": 3780,
+   "asset": "eng_off_3780"
+  },
+  {
+   "rpm": 5980,
+   "asset": "eng_off_5980"
+  },
+  {
+   "rpm": 8490,
+   "asset": "eng_off_8490"
+  }
+ ],
+ "skid": "fx_skid",
+ "wind": "fx_wind",
+ "turbo": "fx_turbo",
+ "horn": "fx_horn",
+ "crash": "fx_crash",
+ "pops": [
+  "fx_pop_0",
+  "fx_pop_1",
+  "fx_pop_2",
+  "fx_pop_3",
+  "fx_pop_4",
+  "fx_pop_5",
+  "fx_pop_6",
+  "fx_pop_7",
+  "fx_pop_8"
+ ],
+ "bov": [],
+ "shift": [
+  "fx_shift_0"
+ ],
+ "supercharger": true
+}

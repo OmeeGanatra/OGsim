@@ -1,0 +1,7634 @@
+{
+ "dsr_bmw_m135i__gauge_emissive": {
+  "name": "gauge_emissive",
+  "shader": "ksPerPixel",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod02.png"
+  }
+ },
+ "dsr_bmw_m135i__plastic": {
+  "name": "plastic",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png",
+   "txNormal": "interior_lod0_n.png"
+  }
+ },
+ "dsr_bmw_m135i__black": {
+  "name": "black",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png"
+  }
+ },
+ "dsr_bmw_m135i__Material #4": {
+  "name": "Material #4",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 450.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.799999952316284,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png"
+  }
+ },
+ "dsr_bmw_m135i__body": {
+  "name": "body",
+  "shader": "ksPerPixelMultiMap_damage_dirt",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 15.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 1500.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "body.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "map.png",
+   "txDetail": "metal_detail.png",
+   "txDamage": "damage_lod0.png",
+   "txDust": "nodamage_lod0.png",
+   "txDamageMask": "damage_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__emblem": {
+  "name": "emblem",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 160.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__frame": {
+  "name": "frame",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__plastic2": {
+  "name": "plastic2",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__rubber_trim": {
+  "name": "rubber_trim",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png"
+  }
+ },
+ "dsr_bmw_m135i__textured_reflector": {
+  "name": "textured_reflector",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 250.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ },
+ "dsr_bmw_m135i__chrome_3": {
+  "name": "chrome_3",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "gray.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Alum_map.png",
+   "txDetail": "metal_detail _rim.png"
+  }
+ },
+ "dsr_bmw_m135i__matte_colors": {
+  "name": "matte_colors",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__misc": {
+  "name": "misc",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__lipcarbon": {
+  "name": "lipcarbon",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 150.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": null,
+   "txNormal": "flat_N.png",
+   "txMaps": null,
+   "txDetail": "Carbon.png",
+   "txNormalDetail": "Carbon_nm.png"
+  }
+ },
+ "dsr_bmw_m135i__chrome_1": {
+  "name": "chrome_1",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.07999999821186066,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.07999999821186066,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "gray.png",
+   "txNormal": "flat_nm.png",
+   "txMaps": "Alum_map.png",
+   "txDetail": "metal_detail _rim.png"
+  }
+ },
+ "dsr_bmw_m135i__Metal_m": {
+  "name": "Metal_m",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Metal_D.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Metal_MAP.png",
+   "txDetail": "black2.png"
+  }
+ },
+ "dsr_bmw_m135i__Mechanicals": {
+  "name": "Mechanicals",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 200.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Mechanicals_D.png",
+   "txNormal": "Mechanicals_N.png",
+   "txMaps": "Mechanicals_MAP.png",
+   "txDetail": "Mirror.png"
+  }
+ },
+ "dsr_bmw_m135i__plastic_grey": {
+  "name": "plastic_grey",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "mat_plastic_grey.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Decals_METAL_Std": {
+  "name": "INT_Decals_METAL_Std",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.800000011920929,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 256.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "INT_Decals.png",
+   "txNormal": "INT_Decals_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Decals_PLASTIC_Pedals": {
+  "name": "INT_Decals_PLASTIC_Pedals",
+  "shader": "ksPerPixelAT_NM",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.8999999761581421,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 100.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "INT_Decals.png",
+   "txNormal": "INT_Decals_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Plastic_Black": {
+  "name": "INT_Plastic_Black",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.699999988079071,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 100.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "mat_plastic_black.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Carbon": {
+  "name": "INT_Carbon",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.8999999761581421,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 100.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 900.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 0.699999988079071,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "cabin_ao.png",
+   "txNormal": "flat_nm.png",
+   "txMaps": "cabin_map.png",
+   "txDetail": "MAT_Carbon.png",
+   "txNormalDetail": "MAT_Carbon_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Aluminium": {
+  "name": "INT_Aluminium",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "mat_stainless.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Display": {
+  "name": "INT_Display",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     1.0,
+     1.0,
+     1.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "decals.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Decals_alfa": {
+  "name": "INT_Decals_alfa",
+  "shader": "ksPerPixel",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "decals.png"
+  }
+ },
+ "dsr_bmw_m135i__black_glass": {
+  "name": "black_glass",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.200000047683716,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__window": {
+  "name": "window",
+  "shader": "ksPerPixelReflection",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 650.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "glass.png"
+  }
+ },
+ "dsr_bmw_m135i__detail_glass_red": {
+  "name": "detail_glass_red",
+  "shader": "ksPerPixelNM",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 650.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ },
+ "dsr_bmw_m135i__detail_glass_clear": {
+  "name": "detail_glass_clear",
+  "shader": "ksPerPixelNM",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 650.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ },
+ "dsr_bmw_m135i__glass": {
+  "name": "glass",
+  "shader": "ksPerPixelReflection",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 650.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "glass.png"
+  }
+ },
+ "dsr_bmw_m135i__defrost_lines": {
+  "name": "defrost_lines",
+  "shader": "ksPerPixel",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__drlwhite": {
+  "name": "drlwhite",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "white.png"
+  }
+ },
+ "dsr_bmw_m135i__reflector": {
+  "name": "reflector",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 250.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ },
+ "dsr_bmw_m135i__xenonhead": {
+  "name": "xenonhead",
+  "shader": "ksPerPixelNM",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ },
+ "dsr_bmw_m135i__badge": {
+  "name": "badge",
+  "shader": "ksPerPixelAT",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__bump_plastic": {
+  "name": "bump_plastic",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.25,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.15000000596046448,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 35.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.799999952316284,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "NEW_Cockpit_OCC.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "NEW_Cockpit_OCC_MAP.png",
+   "txDetail": "leather_sw.png",
+   "txNormalDetail": "leather_sw_nm.png"
+  }
+ },
+ "dsr_bmw_m135i__cloth": {
+  "name": "cloth",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 30.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png",
+   "txNormal": "interior_lod0_n.png"
+  }
+ },
+ "dsr_bmw_m135i__headliner": {
+  "name": "headliner",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__leather": {
+  "name": "leather",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__mirrorMiddle": {
+  "name": "mirrorMiddle",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Mirror.png"
+  }
+ },
+ "dsr_bmw_m135i__mottled": {
+  "name": "mottled",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 5.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "NEW_Cockpit_OCC.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "NEW_Cockpit_OCC_MAP.png",
+   "txDetail": "alcnt.png",
+   "txNormalDetail": "alcnt_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__rubber": {
+  "name": "rubber",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png"
+  }
+ },
+ "dsr_bmw_m135i__solid": {
+  "name": "solid",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "black2.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__stitching": {
+  "name": "stitching",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__z_gauge_emissive_alpha": {
+  "name": "z_gauge_emissive_alpha",
+  "shader": "ksPerPixelAT",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "interior_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__LCD": {
+  "name": "LCD",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     5.0,
+     5.0,
+     5.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "LCD.png"
+  }
+ },
+ "dsr_bmw_m135i__LicensePlate_1": {
+  "name": "LicensePlate_1",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "licenseplate_1.png"
+  }
+ },
+ "dsr_bmw_m135i__LicensePlate": {
+  "name": "LicensePlate",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "licenseplate.png"
+  }
+ },
+ "dsr_bmw_m135i__Rollcage": {
+  "name": "Rollcage",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 43.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": -2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 0.8999999761581421,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Salon_D.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Salon_CM.png",
+   "txDetail": "rollcage_detail.png",
+   "txNormalDetail": "rollcage_detail_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__bolt black": {
+  "name": "bolt black",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.8999999761581421,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 14.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": null
+  }
+ },
+ "dsr_bmw_m135i__INT_Belts": {
+  "name": "INT_Belts",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 30.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 6.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Cockpit_Belt.png",
+   "txNormal": "Cockpit_Belt_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__badges_no_op": {
+  "name": "badges_no_op",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "logos.png"
+  }
+ },
+ "dsr_bmw_m135i__badges": {
+  "name": "badges",
+  "shader": "ksPerPixelReflection",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "logos.png"
+  }
+ },
+ "dsr_bmw_m135i__Dop_seat_tkan": {
+  "name": "Dop_seat_tkan",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": -1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Salon_D.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Salon_CM.png",
+   "txDetail": "Seat_det.png",
+   "txNormalDetail": "Seat_det_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__Dop_seat_tkan_2": {
+  "name": "Dop_seat_tkan_2",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": -1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Salon_D.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Salon_CM.png",
+   "txDetail": "Seat_det2.png",
+   "txNormalDetail": "Seat_det_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__Dop_plast": {
+  "name": "Dop_plast",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 1.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "seats_base.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "seats_base.png",
+   "txDetail": "leather.png"
+  }
+ },
+ "dsr_bmw_m135i__Dop_black_metal": {
+  "name": "Dop_black_metal",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 5.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": null
+  }
+ },
+ "dsr_bmw_m135i__Dop_seat": {
+  "name": "Dop_seat",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 80.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Salon_D.png",
+   "txNormal": "Flat-NM.png",
+   "txMaps": "Salon_CM.png",
+   "txDetail": "Seat_Carbon.png",
+   "txNormalDetail": "Seat_Carbon_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__Material #5": {
+  "name": "Material #5",
+  "shader": "ksPerPixelAT",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "nodamage_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__caliper": {
+  "name": "caliper",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "clip.png",
+   "txNormal": "Flat-NM.png"
+  }
+ },
+ "dsr_bmw_m135i__taillightst": {
+  "name": "taillightst",
+  "shader": "ksPerPixel",
+  "blend": 1,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 40.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png"
+  }
+ },
+ "dsr_bmw_m135i__undercarriage": {
+  "name": "undercarriage",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "undercarriage.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Dop_EMISSIVE": {
+  "name": "INT_Dop_EMISSIVE",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "doooops.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Decals_METAL_ALuminium": {
+  "name": "INT_Decals_METAL_ALuminium",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.800000011920929,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "INT_Decals.png",
+   "txNormal": "INT_Decals_NM.png",
+   "txMaps": "INT_Decals_MAP.png",
+   "txDetail": "INT_Decals_MAP.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_Decals_PLASTIC_Std": {
+  "name": "INT_Decals_PLASTIC_Std",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 20.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "INT_Decals.png",
+   "txNormal": "INT_Decals_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__EXT_Disc": {
+  "name": "EXT_Disc",
+  "shader": "ksBrakeDisc",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 120.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "blurLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "glowLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "brake_disc_dif.png",
+   "txNormal": "brake_disc_nm.png",
+   "txGlow": "brake_disk_warm.png",
+   "txBlur": "brake_disc_blur_dif.png",
+   "txNormalBlur": "brake_disc_blur_nm.png"
+  }
+ },
+ "dsr_bmw_m135i__Material #29": {
+  "name": "Material #29",
+  "shader": "ksPerPixelMultiMap",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 50.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "damageZones": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirt": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "sunSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "RimRear.png",
+   "txNormal": "RimRear_NM.png",
+   "txMaps": "RimRear_Map.png",
+   "txDetail": "metal_detail.png"
+  }
+ },
+ "dsr_bmw_m135i__Material #12341": {
+  "name": "Material #12341",
+  "shader": "ksTyres",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 5.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "blurLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "dirtyLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Tyre.png",
+   "txNormal": "Tyre_NM.png",
+   "txDirty": "Tyre_DIRT.png",
+   "txBlur": "Tyre_BLUR.png",
+   "txNormalBlur": "Tyre_BLUR_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__Rotor": {
+  "name": "Rotor",
+  "shader": "ksBrakeDisc",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 120.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "blurLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "glowLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "brake_disc_dif.png",
+   "txNormal": "brake_disc_nm.png",
+   "txGlow": "brake_disk_warm.png",
+   "txBlur": "brake_disc_blur_dif.png",
+   "txNormalBlur": "brake_disc_blur_nm.png"
+  }
+ },
+ "dsr_bmw_m135i__EXT_Black": {
+  "name": "EXT_Black",
+  "shader": "ksPerPixel",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.6000000238418579,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": null
+  }
+ },
+ "dsr_bmw_m135i__rpm_lights": {
+  "name": "rpm_lights",
+  "shader": "ksPerPixelAlpha",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     3.0,
+     3.0,
+     3.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "alpha": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "rpm_lights.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_clacantara": {
+  "name": "INT_clacantara",
+  "shader": "ksPerPixelMultiMap_NMDetail",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 2.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 120.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailNormalBlend": {
+    "v": 12.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "cabin_ao.png",
+   "txNormal": "flat_nm.png",
+   "txMaps": "cabin_map.png",
+   "txDetail": "leather2.png",
+   "txNormalDetail": "leather2_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__INT_steer_Skin": {
+  "name": "INT_steer_Skin",
+  "shader": "ksPerPixelNM_UVMult",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 5.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "diffuseMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "normalMult": {
+    "v": 150.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "bo": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 3.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "cabin_ao.png",
+   "txNormal": "alcnt_NM.png"
+  }
+ },
+ "dsr_bmw_m135i__stiches": {
+  "name": "stiches",
+  "shader": "ksPerPixelAT",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 10.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "stiches.png"
+  }
+ },
+ "dsr_bmw_m135i__EXT_bulons": {
+  "name": "EXT_bulons",
+  "shader": "ksPerPixelMultiMap_AT",
+  "blend": 0,
+  "alpha_tested": true,
+  "props": {
+   "ksAmbient": {
+    "v": 0.699999988079071,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 100.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "useDetail": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "detailUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "shadowBiasMult": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "normalUVMultiplier": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "Bulloni_D.png",
+   "txNormal": "Bulloni_NM.png",
+   "txMaps": "Bulloni_map.png",
+   "txDetail": "grill_n.png"
+  }
+ },
+ "dsr_bmw_m135i__logo_bmw": {
+  "name": "logo_bmw",
+  "shader": "ksPerPixelReflection",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 1.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 200.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 1.5,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.20000000298023224,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "bmw_logo.png"
+  }
+ },
+ "dsr_bmw_m135i__tail_light_lod0": {
+  "name": "tail_light_lod0",
+  "shader": "ksPerPixelNM",
+  "blend": 0,
+  "alpha_tested": false,
+  "props": {
+   "ksAmbient": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksDiffuse": {
+    "v": 0.4000000059604645,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecular": {
+    "v": 0.10000000149011612,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksSpecularEXP": {
+    "v": 210.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksEmissive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "ksAlphaRef": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelC": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelEXP": {
+    "v": 4.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "nmObjectSpace": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "isAdditive": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "fresnelMaxLevel": {
+    "v": 0.30000001192092896,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "boh": {
+    "v": 0.0,
+    "v3": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  "textures": {
+   "txDiffuse": "lights_lod0.png",
+   "txNormal": "lights_lod0_N.png"
+  }
+ }
+}

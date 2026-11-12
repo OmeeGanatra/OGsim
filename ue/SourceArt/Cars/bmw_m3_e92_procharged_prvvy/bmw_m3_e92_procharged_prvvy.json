@@ -1,0 +1,87 @@
+{
+  "car": "bmw_m3_e92_procharged_prvvy",
+  "name": "BMW M3 E92 Procharged Tuned | Prvvy",
+  "author": "Edited By Prvvy",
+  "url": "https://discord.gg/prvvy",
+  "specs": {
+    "bhp": "715 whp",
+    "torque": "720 Nm*",
+    "weight": "1580kg",
+    "topspeed": "N/A",
+    "acceleration": "N/A",
+    "pwratio": "2.21 kg/hp",
+    "range": 105
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.3789,
+        0.755,
+        0.3357
+      ],
+      "radius_m": 0.3113,
+      "width_m": 0.2915,
+      "roll_deg": 3.37
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.3785,
+        -0.755,
+        0.3413
+      ],
+      "radius_m": 0.3111,
+      "width_m": 0.2926,
+      "roll_deg": -2.908
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.3819,
+        0.755,
+        0.3209
+      ],
+      "radius_m": 0.3114,
+      "width_m": 0.3048,
+      "roll_deg": 2.982
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.3825,
+        -0.755,
+        0.3267
+      ],
+      "radius_m": 0.3111,
+      "width_m": 0.3058,
+      "roll_deg": -2.506
+    }
+  },
+  "wheelbase_m": 2.761,
+  "triangles": 229715,
+  "steer": {
+    "pos_cm": [
+      25.852,
+      36.15,
+      83.256
+    ],
+    "axis": [
+      0.93996,
+      -0.0,
+      -0.34128
+    ]
+  },
+  "displays": {
+    "DISPLAY_DATA_0": [
+      53.498,
+      35.87,
+      80.508
+    ],
+    "DISPLAY_DATA_1": [
+      55.299,
+      35.87,
+      86.223
+    ]
+  },
+  "parts": [
+    "brake",
+    "steer"
+  ]
+}

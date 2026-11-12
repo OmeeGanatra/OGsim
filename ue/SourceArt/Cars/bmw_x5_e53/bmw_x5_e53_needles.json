@@ -1,0 +1,113 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    61.551,
+    50.427,
+    108.048
+   ],
+   "axis": [
+    0.96342,
+    -0.01584,
+    -0.26752
+   ],
+   "tip_cm": [
+    0.54,
+    1.49,
+    1.55
+   ],
+   "materials": [
+    "bmw_x5_e53__Needles_Color",
+    "bmw_x5_e53__Needles_Glass",
+    "bmw_x5_e53__plastic"
+   ]
+  },
+  {
+   "node": "ARROW_OIL_TEMP",
+   "type": "OIL",
+   "part": "needle_oil",
+   "pos_cm": [
+    61.587,
+    23.593,
+    107.969
+   ],
+   "axis": [
+    0.96342,
+    -0.01584,
+    -0.26752
+   ],
+   "tip_cm": [
+    0.44,
+    1.71,
+    1.18
+   ],
+   "materials": [
+    "bmw_x5_e53__Needles_Color",
+    "bmw_x5_e53__Needles_Glass",
+    "bmw_x5_e53__plastic"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    62.544,
+    31.518,
+    111.862
+   ],
+   "axis": [
+    0.96342,
+    -0.01584,
+    -0.26752
+   ],
+   "tip_cm": [
+    -0.43,
+    3.53,
+    -2.07
+   ],
+   "materials": [
+    "bmw_x5_e53__Needles_Color",
+    "bmw_x5_e53__Needles_Glass",
+    "bmw_x5_e53__gauge_needle",
+    "bmw_x5_e53__plastic"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    62.554,
+    42.52,
+    111.859
+   ],
+   "axis": [
+    0.96342,
+    -0.01584,
+    -0.26752
+   ],
+   "tip_cm": [
+    -0.62,
+    3.01,
+    -2.72
+   ],
+   "materials": [
+    "bmw_x5_e53__Needles_Color",
+    "bmw_x5_e53__Needles_Glass",
+    "bmw_x5_e53__gauge_needle",
+    "bmw_x5_e53__plastic"
+   ]
+  }
+ ],
+ "hide": [
+  "bmw_x5_e53__Needles_Color",
+  "bmw_x5_e53__Needles_Glass",
+  "bmw_x5_e53__gauge_needle",
+  "bmw_x5_e53__plastic"
+ ],
+ "displays": {}
+}

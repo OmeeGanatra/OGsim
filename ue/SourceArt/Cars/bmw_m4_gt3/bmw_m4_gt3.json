@@ -1,0 +1,162 @@
+{
+  "car": "bmw_m4_gt3",
+  "name": "BMW M4 GT3",
+  "author": "Unknown",
+  "url": null,
+  "specs": {
+    "bhp": "530bhp",
+    "torque": "520Nm",
+    "weight": "1265kg",
+    "topspeed": "280km/h",
+    "acceleration": "3.2s 0-100",
+    "pwratio": "2.38kg/hp"
+  },
+  "wheels": {
+    "wheel_fl": {
+      "pos_m": [
+        1.4449,
+        0.874,
+        0.3563
+      ],
+      "radius_m": 0.3372,
+      "width_m": 0.2932,
+      "roll_deg": 3.516
+    },
+    "wheel_fr": {
+      "pos_m": [
+        1.4449,
+        -0.874,
+        0.3563
+      ],
+      "radius_m": 0.3372,
+      "width_m": 0.2932,
+      "roll_deg": -3.516
+    },
+    "wheel_rl": {
+      "pos_m": [
+        -1.444,
+        0.874,
+        0.3748
+      ],
+      "radius_m": 0.3372,
+      "width_m": 0.2932,
+      "roll_deg": 2.516
+    },
+    "wheel_rr": {
+      "pos_m": [
+        -1.444,
+        -0.874,
+        0.3748
+      ],
+      "radius_m": 0.3372,
+      "width_m": 0.2932,
+      "roll_deg": -2.516
+    }
+  },
+  "wheelbase_m": 2.889,
+  "triangles": 144772,
+  "steer": {
+    "pos_cm": [
+      -4.464,
+      31.02,
+      81.18
+    ],
+    "axis": [
+      0.98675,
+      -0.0,
+      -0.16227
+    ]
+  },
+  "displays": {
+    "DISPLAY_ABS": [
+      25.752,
+      24.262,
+      90.312
+    ],
+    "DISPLAY_BALANCE": [
+      24.866,
+      24.738,
+      84.903
+    ],
+    "DISPLAY_FUEL": [
+      24.858,
+      36.866,
+      84.835
+    ],
+    "DISPLAY_FUEL_CONS": [
+      25.107,
+      36.866,
+      86.417
+    ],
+    "DISPLAY_GEAR": [
+      -8.382,
+      31.0,
+      87.212
+    ],
+    "DISPLAY_GEAR2": [
+      25.588,
+      31.0,
+      89.311
+    ],
+    "DISPLAY_LAPTIME": [
+      24.644,
+      26.845,
+      83.308
+    ],
+    "DISPLAY_LAST_LAP": [
+      25.162,
+      25.6,
+      86.735
+    ],
+    "DISPLAY_MAP": [
+      25.752,
+      29.062,
+      90.312
+    ],
+    "DISPLAY_PERF": [
+      25.451,
+      25.6,
+      88.469
+    ],
+    "DISPLAY_RPM": [
+      24.966,
+      31.0,
+      85.486
+    ],
+    "DISPLAY_SPEED": [
+      25.222,
+      31.009,
+      87.029
+    ],
+    "DISPLAY_TC": [
+      25.752,
+      25.88,
+      90.312
+    ],
+    "DISPLAY_TYRE_LF": [
+      25.668,
+      37.278,
+      89.816
+    ],
+    "DISPLAY_TYRE_LR": [
+      25.432,
+      37.276,
+      88.373
+    ],
+    "DISPLAY_TYRE_RF": [
+      25.668,
+      35.097,
+      89.816
+    ],
+    "DISPLAY_TYRE_RR": [
+      25.432,
+      35.095,
+      88.373
+    ]
+  },
+  "parts": [
+    "brake",
+    "head",
+    "steer"
+  ]
+}

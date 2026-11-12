@@ -79,3 +79,7 @@ Font License (licences in `branding/fonts`).
 - **Turbo**: boost follows Assetto Corsa's formula (`MAX_BOOST * rpm/REFERENCE_RPM * throttle^GAMMA`, wastegate cap); `ac_car_spec.py --engine <cars>` refreshes the curves. One steady whistle loop (`branding/make_turbo_sound.py`) replaces the looped spool-up recordings; the blow-off valve only sounds after a real pull; the E92 is flagged as supercharged.
 - **Direct steering (J off)** on keys: reduced lock at speed, straightens on release, holds its lane hands-off, eases off before a wall. `-OgNoLane` tests it.
 - **Test flags**: `-OgLaneDebug` (draws the game's lanes on the road), `-OgCam=<n>`.
+
+## Windows
+
+See [WINDOWS.md](WINDOWS.md): clone, then run `ue\\OgDrive\\play.bat`. The game content is in this repository so a fresh clone can build and run; the repository must stay private because the car models are converted from third-party mods.

@@ -10,12 +10,16 @@ ue/**/DerivedDataCache/
 ue/**/Saved/
 ue/**/*.sqlite
 
-# Unreal: binary game content (large, and partly converted from third-party car mods)
-ue/**/Content/*
-!ue/OgDrive/Content/Splash/
+# Unreal: the game's content IS in this (private) repository, so a clone on another machine can build and run.
+# It includes models converted from third-party car mods: keep the repository private, and do not ship them.
+ue/archive/**/Content/
 
 # Third-party car mods, downloads and large source art are not redistributed
-ue/SourceArt/Cars/
+ue/SourceArt/Cars/*
+!ue/SourceArt/Cars/*/
+ue/SourceArt/Cars/_raw/
+ue/SourceArt/Cars/*/*
+!ue/SourceArt/Cars/*/*.json
 ue/SourceArt/Audio/
 ue/SourceArt/PolyHaven/
 ue/SourceArt/OSM/

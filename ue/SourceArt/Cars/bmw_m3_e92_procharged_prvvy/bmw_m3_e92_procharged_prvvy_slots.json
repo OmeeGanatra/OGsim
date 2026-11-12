@@ -1,0 +1,91 @@
+{
+ "body_slots": {
+  "bmw_m3_e92_procharged_prvvy__Carbon_shitt": "MI_bmw_m3_e92_procharged_prvvy__Carbon_shitt",
+  "bmw_m3_e92_procharged_prvvy__CARBON_LIPPP": "MI_bmw_m3_e92_procharged_prvvy__CARBON_LIPPP",
+  "bmw_m3_e92_procharged_prvvy__CAR_chassis": "MI_bmw_m3_e92_procharged_prvvy__CAR_chassis",
+  "bmw_m3_e92_procharged_prvvy__CAR_matte": "MI_bmw_m3_e92_procharged_prvvy__CAR_matte",
+  "bmw_m3_e92_procharged_prvvy__CAR_mechanics": "MI_bmw_m3_e92_procharged_prvvy__CAR_mechanics",
+  "bmw_m3_e92_procharged_prvvy__CAR_glass_chassis": "MI_bmw_m3_e92_procharged_prvvy__CAR_glass_chassis",
+  "bmw_m3_e92_procharged_prvvy__CAR_LOGHI_BMW": "MI_bmw_m3_e92_procharged_prvvy__CAR_LOGHI_BMW",
+  "bmw_m3_e92_procharged_prvvy__INT_flat_black": "MI_bmw_m3_e92_procharged_prvvy__INT_flat_black",
+  "bmw_m3_e92_procharged_prvvy__INT_plastic_black": "MI_bmw_m3_e92_procharged_prvvy__INT_Plastic_Black",
+  "bmw_m3_e92_procharged_prvvy__INT_red_indicator": "M_CarHidden",
+  "bmw_m3_e92_procharged_prvvy__INT_seam": "MI_bmw_m3_e92_procharged_prvvy__INT_seam",
+  "bmw_m3_e92_procharged_prvvy__Material #81HJKH": "MI_bmw_m3_e92_procharged_prvvy__Material__81HJKH",
+  "bmw_m3_e92_procharged_prvvy__INT_stencil": "MI_bmw_m3_e92_procharged_prvvy__INT_stencil",
+  "bmw_m3_e92_procharged_prvvy__INT_glass": "MI_bmw_m3_e92_procharged_prvvy__INT_glass",
+  "bmw_m3_e92_procharged_prvvy__INT_display": "MI_bmw_m3_e92_procharged_prvvy__INT_display",
+  "bmw_m3_e92_procharged_prvvy__Material #95dfg": "MI_bmw_m3_e92_procharged_prvvy__Material__95dfg",
+  "bmw_m3_e92_procharged_prvvy__CAR_mirror": "MI_bmw_m3_e92_procharged_prvvy__CAR_mirror",
+  "bmw_m3_e92_procharged_prvvy__Material #78GHJ": "MI_bmw_m3_e92_procharged_prvvy__Material__78GHJ",
+  "bmw_m3_e92_procharged_prvvy__Material #72JH": "MI_bmw_m3_e92_procharged_prvvy__Material__72JH",
+  "bmw_m3_e92_procharged_prvvy__INT_chrome": "MI_bmw_m3_e92_procharged_prvvy__INT_chrome",
+  "bmw_m3_e92_procharged_prvvy__Material #94GHJ": "MI_bmw_m3_e92_procharged_prvvy__Material__94GHJ",
+  "bmw_m3_e92_procharged_prvvy__Material #466575": "MI_bmw_m3_e92_procharged_prvvy__Material__466575",
+  "bmw_m3_e92_procharged_prvvy__Material #75HGJ": "MI_bmw_m3_e92_procharged_prvvy__Material__75HGJ",
+  "bmw_m3_e92_procharged_prvvy__Material #55yui": "MI_bmw_m3_e92_procharged_prvvy__Material__55yui",
+  "bmw_m3_e92_procharged_prvvy__INT_textured": "MI_bmw_m3_e92_procharged_prvvy__INT_textured",
+  "bmw_m3_e92_procharged_prvvy__INT_carbon": "MI_bmw_m3_e92_procharged_prvvy__INT_carbon",
+  "bmw_m3_e92_procharged_prvvy__Material #88sdf": "MI_bmw_m3_e92_procharged_prvvy__Material__88sdf",
+  "bmw_m3_e92_procharged_prvvy__INT_plastic_bump": "MI_bmw_m3_e92_procharged_prvvy__INT_plastic_bump",
+  "bmw_m3_e92_procharged_prvvy__INT_plastic_black_lucid": "MI_bmw_m3_e92_procharged_prvvy__INT_plastic_black_lucid",
+  "bmw_m3_e92_procharged_prvvy__Material #48234": "MI_bmw_m3_e92_procharged_prvvy__Material__48234",
+  "bmw_m3_e92_procharged_prvvy__Material #54tuy": "MI_bmw_m3_e92_procharged_prvvy__Material__54tuy",
+  "bmw_m3_e92_procharged_prvvy__Dop_plast": "MI_bmw_m3_e92_procharged_prvvy__Dop_plast",
+  "bmw_m3_e92_procharged_prvvy__INT_Vetro_interno": "MI_bmw_m3_e92_procharged_prvvy__INT_Vetro_interno",
+  "bmw_m3_e92_procharged_prvvy__Material #46567": "MI_bmw_m3_e92_procharged_prvvy__Material__46567",
+  "bmw_m3_e92_procharged_prvvy__Dop_Grayplast": "MI_bmw_m3_e92_procharged_prvvy__Dop_Grayplast",
+  "bmw_m3_e92_procharged_prvvy__Rollcage": "MI_bmw_m3_e92_procharged_prvvy__Rollcage",
+  "bmw_m3_e92_procharged_prvvy__bolt black": "MI_bmw_m3_e92_procharged_prvvy__bolt_black",
+  "bmw_m3_e92_procharged_prvvy__INT_Belts": "MI_bmw_m3_e92_procharged_prvvy__INT_Belts",
+  "bmw_m3_e92_procharged_prvvy__badges_no_op": "MI_bmw_m3_e92_procharged_prvvy__badges_no_op",
+  "bmw_m3_e92_procharged_prvvy__badges": "MI_bmw_m3_e92_procharged_prvvy__badges",
+  "bmw_m3_e92_procharged_prvvy__Material #49566556": "MI_bmw_m3_e92_procharged_prvvy__Material__49566556",
+  "bmw_m3_e92_procharged_prvvy__Material #52hgh": "MI_bmw_m3_e92_procharged_prvvy__Material__52hgh",
+  "bmw_m3_e92_procharged_prvvy__Material #516757": "MI_bmw_m3_e92_procharged_prvvy__Material__516757",
+  "bmw_m3_e92_procharged_prvvy__Dop_black_metal": "MI_bmw_m3_e92_procharged_prvvy__Dop_black_metal",
+  "bmw_m3_e92_procharged_prvvy__Dop_seat": "MI_bmw_m3_e92_procharged_prvvy__Dop_seat",
+  "bmw_m3_e92_procharged_prvvy__CAR_front_grid": "MI_bmw_m3_e92_procharged_prvvy__CAR_front_grid",
+  "bmw_m3_e92_procharged_prvvy__CAR_stencil": "MI_bmw_m3_e92_procharged_prvvy__CAR_stencil",
+  "bmw_m3_e92_procharged_prvvy__Tupa_blek": "MI_bmw_m3_e92_procharged_prvvy__Tupa_blek",
+  "bmw_m3_e92_procharged_prvvy__Material #885H": "MI_bmw_m3_e92_procharged_prvvy__Material__885H",
+  "bmw_m3_e92_procharged_prvvy__Black_metal": "MI_bmw_m3_e92_procharged_prvvy__Black_metal",
+  "bmw_m3_e92_procharged_prvvy__CAR_lights": "MI_bmw_m3_e92_procharged_prvvy__CAR_lights",
+  "bmw_m3_e92_procharged_prvvy__Stars": "MI_bmw_m3_e92_procharged_prvvy__Stars",
+  "bmw_m3_e92_procharged_prvvy__CAR_grid": "MI_bmw_m3_e92_procharged_prvvy__CAR_grid",
+  "bmw_m3_e92_procharged_prvvy__CARBON_SKIRTS": "MI_bmw_m3_e92_procharged_prvvy__CARBON_SKIRTS",
+  "bmw_m3_e92_procharged_prvvy__Plate": "MI_bmw_m3_e92_procharged_prvvy__Plate",
+  "bmw_m3_e92_procharged_prvvy__bolt6_black": "MI_bmw_m3_e92_procharged_prvvy__bolt6_black",
+  "bmw_m3_e92_procharged_prvvy__Metal_ch": "MI_bmw_m3_e92_procharged_prvvy__Metal_ch",
+  "bmw_m3_e92_procharged_prvvy__Black": "MI_bmw_m3_e92_procharged_prvvy__Black",
+  "bmw_m3_e92_procharged_prvvy__caliper": "MI_bmw_m3_e92_procharged_prvvy__caliper"
+ },
+ "parts": {
+  "steer": [
+   "MI_bmw_m3_e92_procharged_prvvy__rpm_lights",
+   "MI_bmw_m3_e92_procharged_prvvy__INT_Plastic_Black",
+   "MI_bmw_m3_e92_procharged_prvvy__EXT_bulons",
+   "MI_bmw_m3_e92_procharged_prvvy__Material__833453",
+   "MI_bmw_m3_e92_procharged_prvvy__CARBON_WHEEL",
+   "MI_bmw_m3_e92_procharged_prvvy__INT_steering_seam",
+   "MI_bmw_m3_e92_procharged_prvvy__INT_stencil",
+   "MI_bmw_m3_e92_procharged_prvvy__INT_logo_BMW",
+   "MI_bmw_m3_e92_procharged_prvvy__Material__80g3"
+  ],
+  "brake": [
+   "MI_bmw_m3_e92_procharged_prvvy__CAR_lights"
+  ],
+  "needle_fuel": [
+   "MI_bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+  ],
+  "needle_rpm": [
+   "MI_bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+  ],
+  "needle_speed": [
+   "MI_bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+  ],
+  "needle_water": [
+   "MI_bmw_m3_e92_procharged_prvvy__INT_red_indicator"
+  ]
+ }
+}

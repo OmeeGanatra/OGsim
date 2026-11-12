@@ -1,0 +1,83 @@
+{
+ "needles": [
+  {
+   "node": "ARROW_FUEL",
+   "type": "FUEL",
+   "part": "needle_fuel",
+   "pos_cm": [
+    49.306,
+    42.963,
+    88.464
+   ],
+   "axis": [
+    0.99977,
+    -0.02117,
+    0.00155
+   ],
+   "tip_cm": [
+    -0.15,
+    1.56,
+    -1.15
+   ],
+   "materials": [
+    "dsr_bmw_m135i__gauge_emissive"
+   ]
+  },
+  {
+   "node": "ARROW_RPM",
+   "type": "RPM",
+   "part": "needle_rpm",
+   "pos_cm": [
+    49.625,
+    29.505,
+    90.064
+   ],
+   "axis": [
+    0.99978,
+    -0.01811,
+    0.01055
+   ],
+   "tip_cm": [
+    0.28,
+    4.12,
+    -0.71
+   ],
+   "materials": [
+    "dsr_bmw_m135i__gauge_emissive"
+   ]
+  },
+  {
+   "node": "ARROW_SPEED",
+   "type": "SPEED",
+   "part": "needle_speed",
+   "pos_cm": [
+    49.499,
+    42.963,
+    90.064
+   ],
+   "axis": [
+    0.99618,
+    0.08031,
+    -0.03435
+   ],
+   "tip_cm": [
+    -0.06,
+    3.28,
+    -2.61
+   ],
+   "materials": [
+    "dsr_bmw_m135i__gauge_emissive"
+   ]
+  }
+ ],
+ "hide": [
+  "dsr_bmw_m135i__gauge_emissive"
+ ],
+ "displays": {
+  "DISPLAY_DATA": [
+   48.489,
+   36.452,
+   84.327
+  ]
+ }
+}

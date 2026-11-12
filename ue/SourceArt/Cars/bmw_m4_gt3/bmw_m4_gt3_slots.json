@@ -1,0 +1,63 @@
+{
+ "body_slots": {
+  "bmw_m4_gt3__m4_details_ALPHA": "MI_bmw_m4_gt3__m4_details_ALPHA",
+  "bmw_m4_gt3__m4_interior_metal": "MI_bmw_m4_gt3__m4_interior_metal",
+  "bmw_m4_gt3__carbon": "MI_bmw_m4_gt3__carbon",
+  "bmw_m4_gt3__ALPHA_BADGES": "MI_bmw_m4_gt3__ALPHA_BADGES",
+  "bmw_m4_gt3__BUTTONS_CONSOLE": "MI_bmw_m4_gt3__BUTTONS_CONSOLE",
+  "bmw_m4_gt3__interior": "MI_bmw_m4_gt3__interior",
+  "bmw_m4_gt3__BLACK": "MI_bmw_m4_gt3__BLACK",
+  "bmw_m4_gt3__car_chassis": "MI_bmw_m4_gt3__car_chassis",
+  "bmw_m4_gt3__m4_details": "MI_bmw_m4_gt3__m4_details",
+  "bmw_m4_gt3__carbon_gold": "MI_bmw_m4_gt3__carbon_gold",
+  "bmw_m4_gt3__m4_gt3_carbon": "MI_bmw_m4_gt3__m4_gt3_carbon",
+  "bmw_m4_gt3__air_tube": "MI_bmw_m4_gt3__air_tube",
+  "bmw_m4_gt3__dash_plastic": "MI_bmw_m4_gt3__dash_plastic",
+  "bmw_m4_gt3__rollcage_soft": "MI_bmw_m4_gt3__rollcage_soft",
+  "bmw_m4_gt3__tow": "MI_bmw_m4_gt3__tow",
+  "bmw_m4_gt3__HGLOW3": "MI_bmw_m4_gt3__HGLOW3",
+  "bmw_m4_gt3__LCOVERS": "MI_bmw_m4_gt3__LCOVERS",
+  "bmw_m4_gt3__glass_clear": "MI_bmw_m4_gt3__glass_clear",
+  "bmw_m4_gt3__GLOW": "MI_bmw_m4_gt3__GLOW",
+  "bmw_m4_gt3__GLOW2": "MI_bmw_m4_gt3__GLOW2",
+  "bmw_m4_gt3__HGLOB": "MI_bmw_m4_gt3__HGLOB",
+  "bmw_m4_gt3__HGLOW": "MI_bmw_m4_gt3__HGLOW",
+  "bmw_m4_gt3__HGLOW2": "MI_bmw_m4_gt3__HGLOW2",
+  "bmw_m4_gt3__INTERNAL_GLASS": "MI_bmw_m4_gt3__INTERNAL_GLASS",
+  "bmw_m4_gt3__M4_GT3_LCD": "MI_bmw_m4_gt3__M4_GT3_LCD",
+  "bmw_m4_gt3__LCOVERS_REAR": "MI_bmw_m4_gt3__LCOVERS_REAR",
+  "bmw_m4_gt3__rollcage_stitches": "MI_bmw_m4_gt3__rollcage_stitches",
+  "bmw_m4_gt3__seatbelt": "MI_bmw_m4_gt3__seatbelt",
+  "bmw_m4_gt3__cap_fuel": "MI_bmw_m4_gt3__cap_fuel",
+  "bmw_m4_gt3__details2": "MI_bmw_m4_gt3__details2",
+  "bmw_m4_gt3__grille": "MI_bmw_m4_gt3__grille",
+  "bmw_m4_gt3__MIRROR": "MI_bmw_m4_gt3__MIRROR",
+  "bmw_m4_gt3__m4_plastic_ex": "MI_bmw_m4_gt3__m4_plastic_ex",
+  "bmw_m4_gt3__rollcage": "MI_bmw_m4_gt3__rollcage",
+  "bmw_m4_gt3__seat_alcantara": "MI_bmw_m4_gt3__seat_alcantara",
+  "bmw_m4_gt3__sw_texture": "MI_bmw_m4_gt3__sw_texture",
+  "bmw_m4_gt3__fanatec": "MI_bmw_m4_gt3__fanatec",
+  "bmw_m4_gt3__M4GT4_CALIPER": "MI_bmw_m4_gt3__M4GT4_CALIPER",
+  "bmw_m4_gt3__M4GT4_MECHANICS": "MI_bmw_m4_gt3__M4GT4_MECHANICS",
+  "bmw_m4_gt3__LED_WHITE": "MI_bmw_m4_gt3__LED_WHITE",
+  "bmw_m4_gt3__windows": "MI_bmw_m4_gt3__windows"
+ },
+ "parts": {
+  "steer": [
+   "MI_bmw_m4_gt3__sw_texture",
+   "MI_bmw_m4_gt3__interior",
+   "MI_bmw_m4_gt3__fanatec",
+   "MI_bmw_m4_gt3__BUTTONS_CONSOLE",
+   "MI_bmw_m4_gt3__m4_details_ALPHA"
+  ],
+  "brake": [
+   "MI_bmw_m4_gt3__GLOW"
+  ],
+  "head": [
+   "MI_bmw_m4_gt3__HGLOW3",
+   "MI_bmw_m4_gt3__HGLOB",
+   "MI_bmw_m4_gt3__HGLOW",
+   "MI_bmw_m4_gt3__HGLOW2"
+  ]
+ }
+}

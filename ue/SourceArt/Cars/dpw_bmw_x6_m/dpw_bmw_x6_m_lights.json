@@ -1,0 +1,24 @@
+{
+ "brake": [],
+ "head": [
+  "dpw_bmw_x6_m__lights_ch1bump_ch1lmask_#D3DEF8FF"
+ ],
+ "paint": [],
+ "paint_exclude": [
+  "dpw_bmw_x6_m__carpaint_#C3DCFFFF",
+  "dpw_bmw_x6_m__rivetpainted_007_#010101FF"
+ ],
+ "brake_part": true,
+ "head_part": false,
+ "brake_tint": [
+  1.0,
+  0.05,
+  0.03
+ ],
+ "head_tint": [
+  1.0,
+  0.96,
+  0.9
+ ],
+ "note": "brake/head: body-mesh material slot names to light (make a dynamic instance, set scalar Emissive and vector EmissiveTint). brake_part/head_part: the lamp is the separate Parts/SM_<car>_brake|head mesh: light its materials the same way. paint_exclude: slots the name rule matches that are not body colour."
+}
