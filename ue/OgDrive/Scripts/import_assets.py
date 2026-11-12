@@ -66,8 +66,8 @@ for car in CARS:
     tasks.append(fbx_task(f'{d}/SK_{car}.fbx', f'/Game/Og/Cars/{car}', skeletal=True, scale=1.0))
     for w in ('fl', 'fr', 'rl', 'rr'):
         tasks.append(fbx_task(f'{d}/SM_{car}_wheel_{w}.fbx', f'/Game/Og/Cars/{car}/Wheels', scale=1.0))
-    for part in ('steer', 'brake', 'head'):   # optional separately moving / lit parts
-        if os.path.exists(f'{d}/SM_{car}_{part}.fbx'): tasks.append(fbx_task(f'{d}/SM_{car}_{part}.fbx', f'/Game/Og/Cars/{car}/Parts', scale=1.0))
+    for fbx in sorted(x for x in os.listdir(d) if x.startswith(f'SM_{car}_') and x.endswith('.fbx') and '_wheel_' not in x and '_needle_' not in x):   # optional separately moving / lit parts: steer, brake, head (needle_* are imported by car_rematerial.py)
+        tasks.append(fbx_task(f'{d}/{fbx}', f'/Game/Og/Cars/{car}/Parts', scale=1.0))
 
 # Re-importing over an existing asset reuses its stored import settings (scale included): start clean.
 for t in tasks:

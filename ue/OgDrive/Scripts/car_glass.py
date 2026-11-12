@@ -1,4 +1,6 @@
-"""Make a car's glass clear enough to drive from the cockpit (the import default is tinted for exterior shots).
+"""OBSOLETE: M_CarGlass now clears by itself when the camera is inside the car (see car_masters.py). Running this makes the
+glass invisible from outside. Kept for reference only.
+Old purpose: make a car's glass clear enough to drive from the cockpit (the import default is tinted for exterior shots).
 OG_CAR=<car> UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/car_glass.py"""
 import os, unreal
 car = os.environ.get('OG_CAR', 'gbe_bmw_f10_m5_fbo')

@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
 #include "OgCar.generated.h"
 
 class USpringArmComponent;
@@ -29,6 +30,14 @@ struct FOgDash
 	FLinearColor Color = FLinearColor::White;
 };
 
+/** An analog gauge needle from the mod's analog_instruments.ini. */
+struct FOgNeedle
+{
+	FString Type, Part;   // RPM, SPEED, TURBO, FUEL, WATER; mesh name suffix under the car's Parts folder
+	FVector Pos = FVector::ZeroVector, Axis = FVector(1, 0, 0);
+	float DegPerUnit = 0.f, Min = 0.f, Max = 1.f, Rest = 0.f;
+};
+
 /**
  * Everything the driving model needs, loaded at start from SourceArt/Cars/<id>/<id>_spec.json, which
  * SourceArt/tools/ac_car_spec.py writes from the Assetto Corsa mod's data folder (car.ini, suspensions.ini,
@@ -54,6 +63,7 @@ struct FOgCarSpec
 	// Cockpit: steering wheel hub and column axis (car space, cm), steering wheel lock, dashboard readouts.
 	bool bSteer = false; FVector SteerPos = FVector::ZeroVector, SteerAxis = FVector(1, 0, 0); float SteerLockDeg = 450.f;
 	TArray<struct FOgDash> Dash;
+	TArray<FOgNeedle> Needles;
 };
 
 /** What the HUD and dashboard show. */
@@ -128,6 +138,10 @@ public:
 	float SlideNow() const { return Slide; }
 	float RoomLeft() const { return RoomL; }
 	float RoomRight() const { return RoomR; }
+	/** Aligning torque at the front wheels, Nm (+ = pulling the wheel to the right). What a force-feedback wheel should feel. */
+	float SteerTorqueNm() const { return SteerTorque; }
+	/** True while the last driving input came from a gamepad (the HUD shows pad buttons instead of keys). */
+	bool UsingPad() const { return bPad; }
 	const FOgCarSpec& GetSpec() const { return Spec; }
 
 	/** Which car to load (a folder name under SourceArt/Cars). Set before BeginPlay; empty = -OgCar= or the default. */
@@ -162,10 +176,15 @@ protected:
 	UPROPERTY() TArray<TObjectPtr<USoundWave>> ShiftWaves;
 	UPROPERTY() TObjectPtr<UAudioComponent> HornSnd;
 	UPROPERTY() TObjectPtr<USoundWave> CrashWave;
+	UPROPERTY() TArray<TObjectPtr<USoundWave>> HeavyHits;
+	UPROPERTY() TArray<TObjectPtr<USoundWave>> LightHits;
+	UPROPERTY() TArray<TObjectPtr<USoundWave>> WallHits;
+	UPROPERTY() TObjectPtr<UAudioComponent> ScrapeSnd;
 	// Separately moving / lit parts of the car model, when the mod has them.
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> SteerVis;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BrakeVis;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> HeadVis;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> NeedleVis;
 	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> BrakeMids;
 	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> HeadMids;
 	UPROPERTY() TArray<TObjectPtr<class UTextRenderComponent>> DashText;
@@ -176,6 +195,7 @@ protected:
 
 private:
 	void LoadSound();
+	void LoadLights();
 	void ReadInputs(float Dt);
 	void Step(float Dt);
 	void ResolveRoad(float Dt);
@@ -206,7 +226,9 @@ private:
 	float Heading = 0.f;
 	float Vx = 0.f, Vy = 0.f, YawRate = 0.f;
 	float Steer = 0.f, SteerCmd = 0.f;   // front-wheel travel (direct steering) and the smoothed sideways command (lane steering)
-	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f;
+	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f;
+	TArray<FString> ExtraPaint, NotPaint;
+	FDynamicForceFeedbackHandle RumbleBig = 0, RumbleSmall = 0;
 	int32 GearNum = 1, WantShift = 0;
 	float Rpm = 900.f, ShiftT = 0.f, Boost = 0.f, LimiterCut = 0.f;
 	float AxF = 0.f, AyF = 0.f;
@@ -219,7 +241,7 @@ private:
 
 	// ---- inputs and aids
 	float InThrottle = 0.f, InBrake = 0.f, InHand = 0.f, InSteerRaw = 0.f, LoadSm = 0.f;
-	bool bAnalog = false, bKeys = true;
+	bool bAnalog = false, bKeys = true, bPad = false;
 	bool bManual = false; float ManualT = 0.f, ManualB = 0.f, ManualS = 0.f;
 	bool bAuto = false; float AutoLateral = 0.f, AutoKmh = 0.f;
 	bool bTC = true, bSteerAssist = true, bAutoBox = true, bFrozen = false;

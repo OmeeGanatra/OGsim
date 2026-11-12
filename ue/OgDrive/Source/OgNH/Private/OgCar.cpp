@@ -23,6 +23,8 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "HAL/FileManager.h"
+#include "Components/PointLightComponent.h"
+#include "GameFramework/ForceFeedbackEffect.h"
 #include "Misc/PackageName.h"
 
 namespace
@@ -187,6 +189,20 @@ bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
 			D.SizeCm = O->GetNumberField(TEXT("size_cm")); D.Color = FLinearColor(C[0]->AsNumber(), C[1]->AsNumber(), C[2]->AsNumber());
 			S.Dash.Add(D);
 		}
+	const TArray<TSharedPtr<FJsonValue>>* Nd;
+	if (J->TryGetArrayField(TEXT("needles"), Nd))
+		for (const TSharedPtr<FJsonValue>& V : *Nd)
+		{
+			const TSharedPtr<FJsonObject> O = V->AsObject();
+			const auto& P = O->GetArrayField(TEXT("pos_cm")); const auto& Ax = O->GetArrayField(TEXT("axis"));
+			FOgNeedle Ne; Ne.Type = O->GetStringField(TEXT("type")); Ne.Part = O->GetStringField(TEXT("part"));
+			Ne.Pos = FVector(P[0]->AsNumber(), -P[1]->AsNumber(), P[2]->AsNumber());
+			Ne.Axis = FVector(Ax[0]->AsNumber(), -Ax[1]->AsNumber(), Ax[2]->AsNumber()).GetSafeNormal();
+			auto F = [&](const TCHAR* K, double D) { O->TryGetNumberField(K, D); return (float)D; };
+			Ne.DegPerUnit = F(TEXT("deg_per_unit"), 0.); Ne.Min = F(TEXT("min"), 0.); Ne.Max = F(TEXT("max"), 1e9); Ne.Rest = F(TEXT("rest_value"), 0.);
+			bool bStatic = false; O->TryGetBoolField(TEXT("static"), bStatic); if (bStatic) Ne.DegPerUnit = 0.f;
+			S.Needles.Add(Ne);
+		}
 	UE_LOG(LogTemp, Display, TEXT("OG CAR SPEC %s: %.0f kg, %.0f Nm, %d gears, tyre B=%.1f C=%.2f mu=%.2f, turbo=%d"), *S.DisplayName, S.MassKg, S.PeakTorqueNm, S.Gears.Num(), S.TyreF.B, S.TyreF.C, S.TyreF.MuY, S.bTurbo ? 1 : 0);
 	return S.Gears.Num() > 0 && S.Torque.Num() > 1;
 }
@@ -278,7 +294,61 @@ void AOgCar::BeginPlay()
 	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoTC"))) bTC = false;   // tests: wheelspin on demand
 	BuildParts();
 	LoadSound();
+	LoadLights();
+	// Impact sounds are shared by every car: heavy and light hits, a first thud against a wall, and a scrape that
+	// lasts as long as the contact does.
+	auto Ui = [](const FString& N) { return LoadObject<USoundWave>(nullptr, *FString::Printf(TEXT("/Game/Og/UI/%s.%s"), *N, *N), nullptr, LOAD_NoWarn | LOAD_Quiet); };
+	for (int32 i = 0; i < 3; ++i) { if (USoundWave* Wv = Ui(FString::Printf(TEXT("crash_heavy_%d"), i))) HeavyHits.Add(Wv); if (USoundWave* Wv = Ui(FString::Printf(TEXT("crash_light_%d"), i))) LightHits.Add(Wv); }
+	for (int32 i = 0; i < 2; ++i) if (USoundWave* Wv = Ui(FString::Printf(TEXT("wall_hit_%d"), i))) WallHits.Add(Wv);
+	if (USoundWave* Wv = Ui(TEXT("scrape_loop")))
+	{
+		Wv->bLooping = true;
+		ScrapeSnd = NewObject<UAudioComponent>(this);
+		ScrapeSnd->SetupAttachment(Mesh); ScrapeSnd->SetSound(Wv); ScrapeSnd->bAutoActivate = false; ScrapeSnd->bAllowSpatialization = false;
+		ScrapeSnd->RegisterComponent(); ScrapeSnd->SetVolumeMultiplier(0.001f); ScrapeSnd->Play();
+	}
+	UE_LOG(LogTemp, Display, TEXT("OG IMPACT SOUNDS heavy=%d light=%d wall=%d scrape=%d, brake lamps=%d head lamps=%d"), HeavyHits.Num(), LightHits.Num(), WallHits.Num(), ScrapeSnd ? 1 : 0, BrakeMids.Num(), HeadMids.Num());
 	ApplyCamera();
+}
+
+void AOgCar::LoadLights()
+{
+	// <car>_lights.json names the material slots that are the tail-lamp and headlamp lenses on this model.
+	const TSharedPtr<FJsonObject> J = LoadJson(CarDir(Spec.Id) / (Spec.Id + TEXT("_lights.json")));
+	auto Slots = [&](const TCHAR* Key, TArray<TObjectPtr<UMaterialInstanceDynamic>>& Out)
+	{
+		const TArray<TSharedPtr<FJsonValue>>* A;
+		if (!J.IsValid() || !J->TryGetArrayField(Key, A)) return;
+		for (const TSharedPtr<FJsonValue>& V : *A)
+		{
+			const int32 Idx = Mesh->GetMaterialIndex(FName(*V->AsString()));
+			if (Idx == INDEX_NONE) { UE_LOG(LogTemp, Warning, TEXT("OG LIGHTS %s: no slot %s"), *Spec.Id, *V->AsString()); continue; }
+			if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(Idx)) Out.Add(D);
+		}
+	};
+	Slots(TEXT("brake"), BrakeMids); Slots(TEXT("head"), HeadMids);
+	if (J.IsValid())
+	{
+		const TArray<TSharedPtr<FJsonValue>>* A;
+		if (J->TryGetArrayField(TEXT("paint"), A)) for (const TSharedPtr<FJsonValue>& V : *A) ExtraPaint.Add(V->AsString().ToLower());
+		if (J->TryGetArrayField(TEXT("paint_exclude"), A)) for (const TSharedPtr<FJsonValue>& V : *A) NotPaint.Add(V->AsString().ToLower());
+		// Lamp colour: the lens materials are often shared with clear lenses, so the red comes from here, not the texture.
+		auto Tint = [&](const TCHAR* Key, const FLinearColor& Def, TArray<TObjectPtr<UMaterialInstanceDynamic>>& Mids)
+		{
+			FLinearColor C = Def;
+			if (J->TryGetArrayField(Key, A) && A->Num() >= 3) C = FLinearColor((*A)[0]->AsNumber(), (*A)[1]->AsNumber(), (*A)[2]->AsNumber());
+			for (UMaterialInstanceDynamic* M : Mids) if (M) M->SetVectorParameterValue(TEXT("EmissiveTint"), C);
+		};
+		Tint(TEXT("brake_tint"), FLinearColor(1.f, 0.05f, 0.03f), BrakeMids);
+		Tint(TEXT("head_tint"), FLinearColor(1.f, 0.96f, 0.9f), HeadMids);
+	}
+	// Headlamp beams start at the nose of this particular car, not at a fixed distance that may be inside the bonnet.
+	if (Mesh->GetSkeletalMeshAsset())
+	{
+		const FBoxSphereBounds Bd = Mesh->GetSkeletalMeshAsset()->GetBounds();
+		const float Nose = Bd.Origin.X + Bd.BoxExtent.X + 6.f, Half = FMath::Clamp(Bd.BoxExtent.Y * 0.68f, 45.f, 75.f);
+		HeadL->SetRelativeLocation(FVector(Nose, -Half, 66.f)); HeadR->SetRelativeLocation(FVector(Nose, Half, 66.f));
+	}
 }
 
 void AOgCar::BuildParts()
@@ -303,6 +373,13 @@ void AOgCar::BuildParts()
 	if (SteerVis) SteerVis->SetRelativeLocation(S.SteerPos);
 	BrakeVis = Part(TEXT("brake")); Mids(BrakeVis, BrakeMids);
 	HeadVis = Part(TEXT("head")); Mids(HeadVis, HeadMids);
+	// Analog gauge needles: each is its own small mesh hinged at the dial centre.
+	for (const FOgNeedle& Ne : S.Needles)
+	{
+		UStaticMeshComponent* C = Part(*Ne.Part);
+		if (C) C->SetRelativeLocation(Ne.Pos);
+		NeedleVis.Add(C);
+	}
 	if (S.bSteer) CockpitEye = S.SteerPos + FVector(-56.f, 0.f, 23.f);   // the driver's eyes, behind and above the steering wheel
 	CockpitCam->SetRelativeLocation(CockpitEye);
 
@@ -415,6 +492,11 @@ void AOgCar::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindKey(EKeys::Gamepad_FaceButton_Top, IE_Pressed, this, &AOgCar::CycleCamera);
 	Input->BindKey(EKeys::R, IE_Pressed, this, &AOgCar::RequestReset);
 	Input->BindKey(EKeys::Gamepad_Special_Left, IE_Pressed, this, &AOgCar::RequestReset);
+	Input->BindKey(EKeys::Gamepad_FaceButton_Right, IE_Pressed, this, &AOgCar::ShiftUp);
+	Input->BindKey(EKeys::Gamepad_FaceButton_Left, IE_Pressed, this, &AOgCar::ShiftDown);
+	Input->BindKey(EKeys::Gamepad_DPad_Up, IE_Pressed, this, &AOgCar::ToggleLights);
+	Input->BindKey(EKeys::Gamepad_DPad_Left, IE_Pressed, this, &AOgCar::ToggleTC);
+	Input->BindKey(EKeys::Gamepad_DPad_Down, IE_Pressed, this, &AOgCar::ToggleGearbox);
 	Input->BindKey(EKeys::T, IE_Pressed, this, &AOgCar::ToggleTC);
 	Input->BindKey(EKeys::J, IE_Pressed, this, &AOgCar::ToggleAssist);
 	Input->BindKey(EKeys::L, IE_Pressed, this, &AOgCar::ToggleLights);
@@ -482,22 +564,33 @@ void AOgCar::ReadInputs(float Dt)
 	}
 	else if (APlayerController* PC = Cast<APlayerController>(GetController()))
 	{
+		// Keyboard, or any pad the system presents as a standard gamepad (Xbox and PlayStation controllers both do on
+		// macOS). Whichever was touched last is in charge. Pad: left stick steers, RT/R2 throttle, LT/L2 brake,
+		// A/Cross handbrake, right stick looks around (click it to look behind).
 		auto Down = [PC](const FKey& K) { return PC->IsInputKeyDown(K) ? 1.f : 0.f; };
+		auto Dead = [](float V, float Zone) { const float A = FMath::Abs(V); return A <= Zone ? 0.f : FMath::Sign(V) * (A - Zone) / (1.f - Zone); };
 		const float PadT = PC->GetInputAnalogKeyState(EKeys::Gamepad_RightTriggerAxis), PadB = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftTriggerAxis);
-		const float PadS = PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX);
-		bAnalog = FMath::Abs(PadS) > 0.08f || PadT > 0.02f || PadB > 0.02f;
-		if (bAnalog) { T = PadT; B = PadB; St = FMath::Abs(PadS) > 0.08f ? FMath::Sign(PadS) * FMath::Pow(FMath::Abs(PadS), 1.6f) : 0.f; }
-		else
-		{
-			T = FMath::Max(Down(EKeys::W), Down(EKeys::Up));
-			B = FMath::Max(Down(EKeys::S), Down(EKeys::Down));
-			St = FMath::Clamp((Down(EKeys::D) + Down(EKeys::Right)) - (Down(EKeys::A) + Down(EKeys::Left)), -1.f, 1.f);
-		}
-		Hand = FMath::Max(Down(EKeys::SpaceBar), Down(EKeys::Gamepad_FaceButton_Right));
+		const float PadS = Dead(PC->GetInputAnalogKeyState(EKeys::Gamepad_LeftX), 0.12f), PadLook = Dead(PC->GetInputAnalogKeyState(EKeys::Gamepad_RightX), 0.35f);
+		const float KeyT = FMath::Max(Down(EKeys::W), Down(EKeys::Up)), KeyB = FMath::Max(Down(EKeys::S), Down(EKeys::Down));
+		const float KeyS = FMath::Clamp((Down(EKeys::D) + Down(EKeys::Right)) - (Down(EKeys::A) + Down(EKeys::Left)), -1.f, 1.f);
+		const bool bPadNow = FMath::Abs(PadS) > 0.f || PadT > 0.03f || PadB > 0.03f || PC->IsInputKeyDown(EKeys::Gamepad_FaceButton_Bottom);
+		if (bPadNow) bPad = true; else if (KeyT + KeyB + FMath::Abs(KeyS) > 0.f) bPad = false;
+		bAnalog = bPad;
+		if (bPad) { T = PadT; B = PadB; St = FMath::Sign(PadS) * FMath::Pow(FMath::Abs(PadS), 1.5f); }
+		else { T = KeyT; B = KeyB; St = KeyS; }
+		Hand = FMath::Max(Down(EKeys::SpaceBar), Down(EKeys::Gamepad_FaceButton_Bottom));
 		if (bFrozen) T = FMath::Max(PadT, Down(EKeys::W));   // menu: arrows move the selection, W / right trigger revs
 		bHorn = PC->IsInputKeyDown(EKeys::H) || PC->IsInputKeyDown(EKeys::Gamepad_LeftThumbstick);
-		// Look around: hold 1 (left), 3 (right), 2 (behind).
-		LookTarget = PC->IsInputKeyDown(EKeys::Two) ? 180.f : PC->IsInputKeyDown(EKeys::One) ? -90.f : PC->IsInputKeyDown(EKeys::Three) ? 90.f : 0.f;
+		// Look around: hold 1 (left), 3 (right), 2 (behind), or the right stick.
+		LookTarget = (PC->IsInputKeyDown(EKeys::Two) || PC->IsInputKeyDown(EKeys::Gamepad_RightThumbstick)) ? 180.f : PC->IsInputKeyDown(EKeys::One) ? -90.f : PC->IsInputKeyDown(EKeys::Three) ? 90.f : PadLook * 100.f;
+
+		// Pad rumble: impacts, the wall, ABS chatter and a sliding rear, so the hands know before the eyes do.
+		Rumble = FMath::Max(0.f, Rumble - Dt * 2.5f);
+		const bool bAbsNow = FMath::Max(FMath::Max(AbsCut[0], AbsCut[1]), FMath::Max(AbsCut[2], AbsCut[3])) > 0.05f;
+		const float Big = bPad && !bFrozen ? FMath::Clamp(FMath::Max(Rumble, ScrapeAmt * 0.5f), 0.f, 1.f) : 0.f;
+		const float Small = bPad && !bFrozen ? FMath::Clamp(FMath::Max(bAbsNow ? 0.3f : 0.f, Slide * 0.45f), 0.f, 1.f) : 0.f;
+		if (Big > 0.02f || (RumbleBig != 0)) RumbleBig = PC->PlayDynamicForceFeedback(Big, 0.25f, true, false, true, false, (RumbleBig != 0) ? EDynamicForceFeedbackAction::Update : EDynamicForceFeedbackAction::Start, RumbleBig);
+		if (Small > 0.02f || (RumbleSmall != 0)) RumbleSmall = PC->PlayDynamicForceFeedback(Small, 0.25f, false, true, false, true, (RumbleSmall != 0) ? EDynamicForceFeedbackAction::Update : EDynamicForceFeedbackAction::Start, RumbleSmall);
 	}
 
 	if (bFrozen) { B = 0.f; St = 0.f; Hand = 1.f; LookTarget = 0.f; }
@@ -689,8 +782,12 @@ void AOgCar::Step(float Dt)
 	const float DiffT = FMath::Clamp(500.f * (Omega[3] - Omega[2]), -LockMax, LockMax);   // + speeds up the left wheel
 
 	// ---- each wheel: slip from its own spin and the ground speed under it, tyre force, then its spin is integrated.
-	const float BrakeF = Brk * S.BrakeTorqueNm * S.BrakeFront, BrakeR = Brk * S.BrakeTorqueNm * (1.f - S.BrakeFront) + (InHand > 0.5f ? FMath::Max(S.HandbrakeTorqueNm, 2500.f) : 0.f);
-	float FX = 0.f, FY = 0.f, Mz = 0.f, SlipMax = 0.f;
+	// Brakes: never weaker than it takes to bring the front tyres to their limit with the weight thrown forward
+	// (several of the mods are under-braked for the speeds driven here); ABS trims the rest.
+	const float BrakeNeed = 1.25f * S.TyreF.MuX * (0.72f * W * 0.5f) * S.TyreF.Radius / FMath::Max(S.BrakeFront, 0.4f);
+	const float BrakeMax = FMath::Max(S.BrakeTorqueNm, BrakeNeed);
+	const float BrakeF = Brk * BrakeMax * S.BrakeFront;
+	float FX = 0.f, FY = 0.f, Mz = 0.f, SlipMax = 0.f, RackF = 0.f;
 	Spin = 0.f; Lock = 0.f;
 	for (int32 i = 0; i < 4; ++i)
 	{
@@ -707,12 +804,14 @@ void AOgCar::Step(float Dt)
 		TyreForce(T, Fz[i], Kappa, Alpha, Fxw, Fyw);
 		TyreForce(T, Fz[i], Kappa + 0.004f, Alpha, Fx2, Fy2);
 		const float Stiff = FMath::Max(0.f, (Fx2 - Fxw) / 0.004f);   // dFx/dslip, for a stable (implicit) spin update
+		if (Brk > 0.05f && Fxw < 0.f) Fxw *= 1.1f;   // warm brakes, loaded tyres: a little extra bite in a straight stop
+		if (bFront) { RackF += -Fyw * (0.03f + 0.012f * FMath::Abs(Fyw) / FMath::Max(Fz[i], 500.f)); }   // self-aligning torque at the kingpin (pneumatic trail shrinks towards the limit)
 
 		// ABS (electronics.ini): releases a wheel's brake while it is past the slip limit. The handbrake bypasses it.
 		const float KLim = T.PeakSlipRatio * (bFront ? 1.1f : 0.45f);   // rear held well short of its peak (brake-force distribution): it keeps steering the car straight
 		if (Brk > 0.02f && Kappa < -KLim && FMath::Abs(Vxw) > 2.f) AbsCut[i] = FMath::Min(0.95f, AbsCut[i] + 40.f * Dt * (-Kappa / KLim - 1.f + 0.3f));
 		else AbsCut[i] = FMath::Max(0.f, AbsCut[i] - 9.f * Dt);
-		float BrakeT = (bFront ? BrakeF : Brk * S.BrakeTorqueNm * (1.f - S.BrakeFront)) * (1.f - AbsCut[i]);
+		float BrakeT = (bFront ? BrakeF : Brk * BrakeMax * (1.f - S.BrakeFront)) * (1.f - AbsCut[i]);
 		if (!bFront && InHand > 0.5f) BrakeT += FMath::Max(S.HandbrakeTorqueNm, 2500.f);
 
 		// Spin: I dw/dt = drive - tyre reaction - brake - rolling. Driven wheels also carry the engine's inertia through the gears.
@@ -738,6 +837,7 @@ void AOgCar::Step(float Dt)
 		WheelSlip[i] = FMath::Max(FMath::Abs(Kappa) / T.PeakSlipRatio, FMath::Abs(Alpha) / T.PeakSlipRad);
 	}
 	Rpm += (NewRpm - Rpm) * FMath::Min(1.f, Dt * 30.f);
+	SteerTorque += (RackF - SteerTorque) * FMath::Min(1.f, Dt * 60.f);   // Nm at the road wheels; a wheel's force feedback divides this by its steering ratio
 
 	const float Drag = S.DragK * Vx * FMath::Abs(Vx);
 	const float Ax = (FX - Drag) / S.MassKg - G * Grade;
@@ -813,7 +913,16 @@ void AOgCar::ResolveRoad(float Dt)
 			for (int32 i = 0; i < 4; ++i) Omega[i] = Vx / (i < 2 ? Spec.TyreF.Radius : Spec.TyreR.Radius);
 			ShiftKick = FMath::Max(ShiftKick, FMath::Min(1.f, Vn * 0.15f));
 			const float Now = GetWorld()->GetTimeSeconds();
-			if (Vn > 1.5f && CrashWave && Now - LastScrape > 0.35f) { LastScrape = Now; UGameplayStatics::PlaySound2D(this, CrashWave, FMath::Clamp(Vn / 18.f, 0.15f, 0.9f), FMath::FRandRange(1.0f, 1.3f)); for (int32 k = 0; k < 3; ++k) EmitPuff(Pos + FVector(R2.X, R2.Y, 0.f) * Side * 90.f, 0.6f); }
+			ScrapeAmt = FMath::Max(ScrapeAmt, FMath::Clamp(FMath::Abs(Vx) / 40.f, 0.25f, 1.f));
+			if (Vn > 1.5f && Now - LastScrape > 1.2f)
+			{
+				// The first touch is a thud; staying on the wall is the scrape loop, not the thud again and again.
+				LastScrape = Now;
+				if (WallHits.Num()) UGameplayStatics::PlaySound2D(this, WallHits[FMath::RandHelper(WallHits.Num())], FMath::Clamp(Vn / 10.f, 0.3f, 1.f), FMath::FRandRange(0.94f, 1.04f));
+				for (int32 k = 0; k < 3; ++k) EmitPuff(Pos + FVector(R2.X, R2.Y, 0.f) * Side * 90.f, 0.6f);
+				Rumble = FMath::Max(Rumble, FMath::Clamp(Vn / 8.f, 0.3f, 1.f));
+			}
+			else if (Vn > 0.2f) LastScrape = FMath::Max(LastScrape, Now - 1.0f);
 			if (Vn > 3.3f && Now - LastCrashTime > 1.5f) { LastCrashTime = Now; OnCrash.Broadcast(nullptr, Vn * 3.6f); }
 		}
 		const float Over = Lat > Lmax ? Lat - Lmax : Lat - Lmin;
@@ -844,7 +953,12 @@ FVector AOgCar::Impact(float OtherMassKg, const FVector& OtherVel, const FVector
 	ShiftKick = 1.f; RelTarget = 0.f;
 	for (int32 i = 0; i < 4; ++i) Omega[i] = Vx / (i < 2 ? Spec.TyreF.Radius : Spec.TyreR.Radius);
 	const float Now = GetWorld()->GetTimeSeconds();
-	if (CrashWave) UGameplayStatics::PlaySound2D(this, CrashWave, FMath::Clamp(Closing / 25.f, 0.25f, 1.f), FMath::FRandRange(0.85f, 1.1f));
+	{
+		const TArray<TObjectPtr<USoundWave>>& Set = (Closing > 14.f && HeavyHits.Num()) ? HeavyHits : LightHits.Num() ? LightHits : HeavyHits;
+		if (Set.Num()) UGameplayStatics::PlaySound2D(this, Set[FMath::RandHelper(Set.Num())], FMath::Clamp(0.45f + Closing / 40.f, 0.45f, 1.f), FMath::FRandRange(0.96f, 1.03f));
+		else if (CrashWave) UGameplayStatics::PlaySound2D(this, CrashWave, FMath::Clamp(Closing / 25.f, 0.25f, 1.f), 1.f);
+		Rumble = 1.f;
+	}
 	for (int32 i = 0; i < 8; ++i) EmitPuff(FVector(OtherPos.X, OtherPos.Y, Pos.Z) * 0.5f + Pos * 0.5f, 1.f);
 	if (Now - LastCrashTime > 0.5f) { LastCrashTime = Now; OnCrash.Broadcast(Other, Closing * 3.6f); }
 	return FVector(V2.X, V2.Y, 0.f) * 100.f;
@@ -874,6 +988,7 @@ void AOgCar::UpdateVisuals(float Dt)
 		Mesh->SetVisibility(bShow);
 		for (UStaticMeshComponent* Wv : WheelVis) Wv->SetVisibility(bShow);
 		for (UStaticMeshComponent* Pv : {SteerVis.Get(), BrakeVis.Get(), HeadVis.Get()}) if (Pv) Pv->SetVisibility(bShow);
+		for (UStaticMeshComponent* Pv : NeedleVis) if (Pv) Pv->SetVisibility(bShow);
 	}
 
 	// Wheels: each one sits exactly on the road under its hub (world space), whatever the body is doing above it,
@@ -904,11 +1019,20 @@ void AOgCar::UpdateVisuals(float Dt)
 	// Brake lights on the pedal (dim tail lights with the headlights); headlight lenses glow when switched on.
 	const float BrakeGlow = (InBrake > 0.03f && !bReverse) ? 45.f : bLights ? 5.f : 0.2f;
 	for (UMaterialInstanceDynamic* M : BrakeMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), BrakeGlow);
-	for (UMaterialInstanceDynamic* M : HeadMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), bLights ? 40.f : 0.3f);
+	// Headlamp lenses glow from outside only: on some models the lens material also covers faces that show from the driver's seat.
+	for (UMaterialInstanceDynamic* M : HeadMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), bLights && CamMode != 2 ? 14.f : 0.3f);
 	for (int32 i = 0; i < DashText.Num(); ++i)
 	{
 		const FString& Ty = DashType[i];
 		DashText[i]->SetText(FText::FromString(Ty == TEXT("GEAR") ? (bReverse ? FString(TEXT("R")) : FString::FromInt(GearNum)) : Ty == TEXT("SPEED") ? FString::FromInt(FMath::RoundToInt(FMath::Abs(SpeedKmh()))) : FString::FromInt(FMath::RoundToInt(Rpm / 10.f) * 10)));
+	}
+	for (int32 i = 0; i < NeedleVis.Num() && i < S.Needles.Num(); ++i)
+	{
+		if (!NeedleVis[i]) continue;
+		const FOgNeedle& Ne = S.Needles[i];
+		const float Raw = Ne.Type == TEXT("RPM") ? Rpm : Ne.Type == TEXT("SPEED") ? FMath::Abs(SpeedKmh()) : Ne.Type == TEXT("TURBO") ? Boost * Ne.Max : Ne.Type == TEXT("FUEL") ? Ne.Min + 0.7f * (Ne.Max - Ne.Min) : Ne.Type == TEXT("WATER") ? 90.f : Ne.Type == TEXT("OIL") ? 95.f : Ne.Rest;
+		const float Val = FMath::Clamp(Raw, Ne.Min, Ne.Max);
+		NeedleVis[i]->SetRelativeRotation(FQuat(Ne.Axis, FMath::DegreesToRadians((Val - Ne.Rest) * Ne.DegPerUnit)));
 	}
 	// Look left / right / behind.
 	LookYaw = FMath::FInterpTo(LookYaw, LookTarget, Dt, 11.f);
@@ -996,6 +1120,8 @@ void AOgCar::UpdateAudio(float Dt)
 	PrevThrottle = Thr;
 
 	if (HornSnd) HornSnd->SetVolumeMultiplier(bHorn ? 0.8f : 0.001f);
+	ScrapeAmt = FMath::Max(0.f, ScrapeAmt - Dt * 5.f);
+	if (ScrapeSnd) { ScrapeSnd->SetVolumeMultiplier(FMath::Max(0.001f, FMath::Min(ScrapeAmt, 1.f) * 0.8f)); ScrapeSnd->SetPitchMultiplier(0.85f + 0.3f * FMath::Clamp(FMath::Abs(Vx) / 70.f, 0.f, 1.f)); }
 	const float Kmh = FMath::Abs(SpeedKmh());
 	if (TyreSnd)
 	{
@@ -1046,7 +1172,9 @@ void AOgCar::SetPaint(const FLinearColor& C)
 		FString N = M->GetName().ToLower(); N.Split(TEXT("__"), nullptr, &N, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
 		const bool bPaint = (N.Contains(TEXT("paint")) || N.Contains(TEXT("chassis")) || N == TEXT("body") || N.StartsWith(TEXT("body_")) || N.Contains(TEXT("carrosserie")))
 			&& !N.Contains(TEXT("glass")) && !N.Contains(TEXT("metal")) && !N.Contains(TEXT("interior")) && !N.StartsWith(TEXT("int_")) && !N.Contains(TEXT("black"));
-		if (!bPaint) continue;
+		const FString Slot = Mesh->GetMaterialSlotNames().IsValidIndex(i) ? Mesh->GetMaterialSlotNames()[i].ToString().ToLower() : FString();
+		if (NotPaint.Contains(Slot) || NotPaint.Contains(M->GetName().ToLower()) || NotPaint.Contains(M->GetName().ToLower().Replace(TEXT("mi_"), TEXT("")))) continue;
+		if (!bPaint && !ExtraPaint.Contains(N) && !ExtraPaint.Contains(Mesh->GetMaterialSlotNames().IsValidIndex(i) ? Mesh->GetMaterialSlotNames()[i].ToString().ToLower() : FString())) continue;
 		if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(i)) { D->SetVectorParameterValue(TEXT("Tint"), C); UE_LOG(LogTemp, Display, TEXT("OG PAINT %s"), *N); }
 	}
 }

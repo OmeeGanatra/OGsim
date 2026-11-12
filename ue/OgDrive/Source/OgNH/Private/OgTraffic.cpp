@@ -91,6 +91,7 @@ void AOgTraffic::Init(AOgRoad* InRoad, int32 PerDirection)
 		Mc->SetSimulatePhysics(false);
 		Mc->SetupAttachment(RootComponent);
 		Mc->RegisterComponent();
+		if (Model) { const FLinearColor Pc = T.Colors[Rng.RandHelper(4)]; Mc->SetCustomPrimitiveDataVector4(0, FVector4(Pc.R, Pc.G, Pc.B, 1.f)); }   // each vehicle its own paint
 		if (!Model)
 		{
 			UMaterialInstanceDynamic* Mid = UMaterialInstanceDynamic::Create(Paint, Mc);

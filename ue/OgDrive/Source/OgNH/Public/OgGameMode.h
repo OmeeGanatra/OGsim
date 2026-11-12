@@ -59,6 +59,13 @@ struct FOgCarInfo
 	bool bTurbo = false, bAwd = false;
 };
 
+struct FOgDisplayMode
+{
+	FString Name;
+	int32 W = 0, H = 0;
+	bool bFull = false;
+};
+
 struct FOgSpawnPoint
 {
 	FString Name;
@@ -95,6 +102,16 @@ public:
 	TArray<FOgSpawnPoint> Spawns;
 	int32 CarIdx = 0, SpawnIdx = 0, MenuRow = 0, Density = 1, PaintIdx = 0;
 	const TCHAR* PaintName() const;
+	int32 NumPaints() const;
+	FLinearColor PaintAt(int32 I) const;
+	// Display: the whole screen or a window, and how many pixels are rendered inside it.
+	TArray<FOgDisplayMode> Displays;
+	int32 DisplayIdx = 0, QualityIdx = 1, ScreenW = 1920, ScreenH = 1080, NotchPx = 0;
+	bool bCustomSize = false, bFixedQuality = false, bMenuPad = false;
+	FString DisplayLabel() const;
+	FString QualityLabel() const;
+	/** Pixels at the bottom of the picture that cannot be seen (full screen on a notched MacBook). */
+	float BottomInset() const;
 	FLinearColor PaintColor() const;
 	bool bNightSel = true;
 
@@ -112,6 +129,7 @@ public:
 	static float RankScore(int32 I);
 
 private:
+	void ApplyDisplay();
 	void SpawnWorld();
 	void SpawnPlayer(const FString& CarId, float DistCm);
 	void BuildMenuData();
@@ -141,7 +159,7 @@ private:
 	float NightTarget = 1.f;
 	float ShotClock = 0.f;
 	int32 ShotIndex = 0;
-	bool bShots = false, bTour = false;
+	bool bShots = false, bTour = false, bTestRun = false;
 	float LampTimer = 0.f, SlowTime = 0.f, LastNearTime = -10.f, LastNearSide = 0.f, KmAcc = 0.f;
 	int32 MultStep = 0, SpeedClub = 0;
 	float RecoverT = 0.f, RecoverKmh = 130.f, PreCrashKmh = 0.f;

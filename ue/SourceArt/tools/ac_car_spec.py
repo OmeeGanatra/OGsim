@@ -59,8 +59,75 @@ def instruments(D, displays):
         except ValueError: col = [1, 1, 1]
         try: size = float(it.get('SIZE', '0.02').split('/')[0])
         except ValueError: size = 0.02
+        if size > 0.05 or 'HUD' in node: continue   # not a dash readout: oversized placeholder text, or the head-up display (its items are laid out by offsets the game does not apply)
         out.append({'type': kind, 'pos_cm': displays[node], 'size_cm': round(size * 100, 2), 'color': col})
     return out
+
+
+def needles(D, car_dir, car, spec):
+    """Analog gauges (analog_instruments.ini) for the needle parts car_needles.py exported.
+    Angle in degrees from the exported rest pose, in the form the game applies it: FQuat(axis with Y negated, radians(angle))
+    (that is the mod's own angle with the sign flipped: AC's positive = clockwise for the driver):
+        (clamp(value, min, max) - rest_value) * deg_per_unit          or, with "lut": interpolate [value, deg] pairs.
+    A lut gauge also carries the straight-line deg_per_unit through its end points, for a reader that ignores "lut".
+    Units: RPM rpm, SPEED km/h, FUEL litres, WATER / OIL deg C, TURBO bar. "static": no data in the mod, leave at rest."""
+    path = f'{car_dir}/{car}_needles.json'
+    if not os.path.exists(path): return []
+    geo = json.load(open(path))
+    secs, sec = {}, None
+    ana = f'{D}/analog_instruments.ini'
+    if os.path.exists(ana):
+        for line in open(ana, encoding='utf-8', errors='replace'):
+            line = line.split(';')[0].strip()
+            m = re.match(r'\[(.+)\]', line)
+            if m: sec = secs.setdefault(m.group(1).strip().upper(), {'_lut': []}); continue
+            if sec is None or not line: continue
+            if '=' in line and not re.match(r'^[-\d.]+\s*[|=]', line):
+                k, v = line.split('=', 1); k = k.strip().upper(); v = v.strip()
+                if k == 'LUT' and v.startswith('('):
+                    sec['_lut'] += [[float(a), float(b)] for a, b in (pair.split('=') for pair in v.strip('()').split('|') if '=' in pair)]
+                else: sec.setdefault(k, v)
+            else:
+                m = re.match(r'^([-\d.]+)\s*[|=]\s*([-\d.]+)', line)
+                if m: sec['_lut'].append([float(m.group(1)), float(m.group(2))])
+    DEFAULT = {'RPM_INDICATOR': ('ARROW_RPM', 'RPM'), 'SPEED_INDICATOR': ('ARROW_SPEED', 'SPEED'), 'FUEL_INDICATOR': ('ARROW_FUEL', 'FUEL'),
+               'TURBO_INDICATOR': ('ARROW_TURBO', 'TURBO'), 'WATER_TEMP': ('ARROW_WATER', 'WATER'), 'OIL_TEMP': ('ARROW_OIL_TEMP', 'OIL')}
+    by_node = {}
+    for name, it in secs.items():
+        node, kind = DEFAULT.get(name, (None, None))
+        node = (it.get('OBJECT_NAME') or node or '').upper()
+        if node and kind: by_node[node] = (kind, it)
+    num = lambda it, k, d: (float(it[k]) if it.get(k, '') not in ('',) else d) if it else d
+    carini = ini(f'{D}/car.ini')
+    out = []
+    for n in geo['needles']:
+        kind, it = by_node.get(n['node'], (None, None))
+        e = {'type': kind or n['type'], 'part': n['part'], 'pos_cm': n['pos_cm'], 'axis': n['axis']}
+        if it is None: e.update({'static': True, 'zero_deg': 0.0, 'deg_per_unit': 0.0, 'min': 0.0, 'max': 0.0, 'rest_value': 0.0})
+        else:
+            zero, step, lo = num(it, 'ZERO', 0.0), num(it, 'STEP', 0.0), num(it, 'MIN_VALUE', 0.0)
+            hi = num(it, 'MAX_VALUE', {'RPM': spec.get('limiter_rpm', 8000) + 500, 'SPEED': 400.0, 'FUEL': f(carini, 'FUEL', 'MAX_FUEL', 60), 'TURBO': 3.0}.get(kind, 140.0))
+            if it['_lut']:
+                L = sorted(it['_lut']); lo, hi = L[0][0], L[-1][0]
+                step = (L[-1][1] - L[0][1]) / max(hi - lo, 1e-6); zero += L[0][1]
+                e['lut'] = [[v, -(dg + num(it, 'ZERO', 0.0))] for v, dg in L]
+            e.update({'zero_deg': -zero, 'deg_per_unit': -step, 'min': lo, 'max': hi, 'rest_value': round(lo - zero / step, 3) if step else lo})
+        out.append(e)
+    return out
+
+
+def patch_gauges(car):
+    """Add / refresh only the dashboard entries ("needles", "instruments") of an existing spec file."""
+    car_dir = f'{ROOT}/{car}'
+    spec = json.load(open(f'{car_dir}/{car}_spec.json'))
+    D = f'{ROOT}/_raw/{car}/{car}/data'
+    geo = json.load(open(f'{car_dir}/{car}.json'))
+    displays = geo.get('displays') or {}
+    if not displays and os.path.exists(f'{car_dir}/{car}_needles.json'): displays = json.load(open(f'{car_dir}/{car}_needles.json')).get('displays', {})
+    spec['needles'] = needles(D, car_dir, car, spec)
+    spec['instruments'] = instruments(D, displays)
+    json.dump(spec, open(f'{car_dir}/{car}_spec.json', 'w'), indent=1)
+    print(car, 'needles', [(n['type'], n['part'], n.get('deg_per_unit'), 'static' if n.get('static') else '') for n in spec['needles']], 'digital', [i['type'] for i in spec['instruments']])
 
 
 def main(car):
@@ -132,6 +199,7 @@ def main(car):
         'wheels': geo['wheels'], 'steer': geo.get('steer'), 'parts': geo.get('parts', []),
         'steer_lock_deg': f(carini, 'CONTROLS', 'STEER_LOCK', 450), 'instruments': instruments(D, geo.get('displays', {})),
     }
+    spec['needles'] = needles(D, f'{ROOT}/{car}', car, spec)
     out = f'{ROOT}/{car}/{car}_spec.json'
     json.dump(spec, open(out, 'w'), indent=1)
     kw = max(t * r for r, t in full) * 2 * math.pi / 60 / 1000
@@ -139,4 +207,7 @@ def main(car):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    # ac_car_spec.py <car>            full spec from the mod's data
+    # ac_car_spec.py --gauges <car>   only refresh the dashboard entries of an existing spec
+    if sys.argv[1] == '--gauges': [patch_gauges(c) for c in sys.argv[2:]]
+    else: main(sys.argv[1])

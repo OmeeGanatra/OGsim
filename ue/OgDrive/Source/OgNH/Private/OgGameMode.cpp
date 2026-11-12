@@ -12,6 +12,7 @@
 #include "RHI.h"
 #include "Engine/CollisionProfile.h"
 #include "OgCar.h"
+#include "Framework/Application/SlateApplication.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GenericPlatform/GenericApplication.h"
 #include "OgHUD.h"
@@ -64,6 +65,7 @@ AOgEnvironment::AOgEnvironment()
 	Sun->SetMobility(EComponentMobility::Movable);
 	Sun->SetDynamicShadowDistanceMovableLight(25000.f);
 	Sun->DynamicShadowCascades = 4;
+	Sun->ContactShadowLength = 0.05f;   // small gaps (under bumpers, wheel arches) still get a shadow
 
 	Sky = CreateDefaultSubobject<USkyLightComponent>(TEXT("Sky"));
 	Sky->SetupAttachment(RootComponent);
@@ -109,14 +111,22 @@ AOgEnvironment::AOgEnvironment()
 	S.bOverride_LumenReflectionQuality = true; S.LumenReflectionQuality = 1.0f;
 	S.bOverride_LumenFinalGatherQuality = true; S.LumenFinalGatherQuality = 1.0f;
 	// Grade: slightly warm highlights, cool shadows, a touch of contrast; local exposure keeps headlights + dark streets readable.
-	S.bOverride_ColorContrast = true; S.ColorContrast = FVector4(1.16f, 1.16f, 1.16f, 1.f);
-	S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.2f, 1.18f, 1.14f, 1.f);
+	S.bOverride_ColorContrast = true; S.ColorContrast = FVector4(1.08f, 1.08f, 1.08f, 1.f);
+	S.bOverride_ColorSaturation = true; S.ColorSaturation = FVector4(1.06f, 1.05f, 1.02f, 1.f);
 	S.bOverride_ColorGain = true; S.ColorGain = FVector4(1.02f, 1.0f, 0.97f, 1.f);
 	S.bOverride_ColorGainShadows = true; S.ColorGainShadows = FVector4(0.96f, 0.99f, 1.05f, 1.f);
 	S.bOverride_LocalExposureHighlightContrastScale = true; S.LocalExposureHighlightContrastScale = 1.0f;
 	S.bOverride_LocalExposureShadowContrastScale = true; S.LocalExposureShadowContrastScale = 0.9f;
 	S.bOverride_FilmGrainIntensity = true; S.FilmGrainIntensity = 0.0f;
-	S.bOverride_AmbientOcclusionIntensity = true; S.AmbientOcclusionIntensity = 0.6f;
+	S.bOverride_AmbientOcclusionIntensity = true; S.AmbientOcclusionIntensity = 0.7f;
+	S.bOverride_AmbientOcclusionRadius = true; S.AmbientOcclusionRadius = 120.f;
+	S.bOverride_AmbientOcclusionPower = true; S.AmbientOcclusionPower = 2.4f;
+	// Filmic response: a toe that keeps blacks black, a gentle shoulder so the sky and headlights roll off instead of clipping.
+	S.bOverride_FilmSlope = true; S.FilmSlope = 0.9f;
+	S.bOverride_FilmToe = true; S.FilmToe = 0.6f;
+	S.bOverride_FilmShoulder = true; S.FilmShoulder = 0.24f;
+	S.bOverride_AutoExposureBias = true; S.AutoExposureBias = 0.35f;
+	S.bOverride_Sharpen = true; S.Sharpen = 0.6f;
 	S.bOverride_ReflectionMethod = true; S.ReflectionMethod = bHigh ? EReflectionMethod::Lumen : EReflectionMethod::ScreenSpace;
 
 }
@@ -125,14 +135,23 @@ void AOgEnvironment::SetNight(float N)
 {
 	// Sun high and white by day; by night a cool low moon, orange city glow in the haze (Mumbai sodium skyglow).
 	const float Day = 1.f - N;
-	Sun->SetWorldRotation(FRotator(FMath::Lerp(-42.f, -28.f, N), FMath::Lerp(120.f, 210.f, N), 0));
-	Sun->SetIntensity(FMath::Lerp(0.35f, 9.5f, Day));
-	Sun->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.96f, 0.9f), FLinearColor(0.55f, 0.65f, 1.f), N));
-	Sky->SetIntensity(FMath::Lerp(1.7f, 0.6f, N));   // no Lumen bounce in the fast profile: the sky fills the shadows
+	// Day is late afternoon: a lower, warmer sun gives the cars and the deck long shadows and shape; the sky fill is
+	// kept down so shaded sides are properly darker than lit ones (flat, evenly lit scenes are what read as fake).
+	Sun->SetWorldRotation(FRotator(FMath::Lerp(-36.f, -28.f, N), FMath::Lerp(128.f, 210.f, N), 0));
+	Sun->SetIntensity(FMath::Lerp(0.35f, 10.f, Day));
+	Sun->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.93f, 0.82f), FLinearColor(0.55f, 0.65f, 1.f), N));
+	Sky->SetIntensity(FMath::Lerp(1.4f, 0.6f, N));
 	// Day: humid coastal haze. Night: sodium-orange city glow low down, not a brown blanket.
-	Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(0.55f, 0.62f, 0.72f), FLinearColor(0.06f, 0.04f, 0.035f), N));
-	Fog->SetFogDensity(FMath::Lerp(0.0022f, 0.012f, N));
-	Fog->SetFogHeightFalloff(FMath::Lerp(0.05f, 0.12f, N));
+	// Sea haze: distance is what sells scale. The far skyline and the horizon sink into warm-grey humid air, and the
+	// haze glows towards the sun.
+	Fog->SetFogInscatteringColor(FMath::Lerp(FLinearColor(0.56f, 0.66f, 0.80f), FLinearColor(0.06f, 0.04f, 0.035f), N));
+	Fog->SetFogDensity(FMath::Lerp(0.0032f, 0.012f, N));
+	Fog->SetFogHeightFalloff(FMath::Lerp(0.035f, 0.12f, N));
+	Fog->SetStartDistance(FMath::Lerp(4000.f, 0.f, N));
+	Fog->SetFogMaxOpacity(FMath::Lerp(0.7f, 1.f, N));
+	Fog->SetDirectionalInscatteringColor(FLinearColor(1.f, 0.82f, 0.6f) * Day);
+	Fog->SetDirectionalInscatteringExponent(10.f);
+	Fog->SetDirectionalInscatteringStartDistance(6000.f);
 	// Loaded on first use, not in the constructor, so the class defaults do not pin the asset.
 	if (!Mpc) Mpc = LoadObject<UMaterialParameterCollection>(nullptr, TEXT("/Game/Og/Materials/MPC_Og.MPC_Og"));
 	if (Mpc) UKismetMaterialLibrary::SetScalarParameterValue(this, Mpc, TEXT("Night"), N);
@@ -220,6 +239,37 @@ namespace
 const TCHAR* AOgGameMode::PaintName() const { return GPaints[FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1)].Name; }
 FLinearColor AOgGameMode::PaintColor() const { return GPaints[FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1)].Color; }
 
+namespace
+{
+	struct FOgQuality { const TCHAR* Name; int32 Percent; };
+	const FOgQuality GQuality[] = {{TEXT("PERFORMANCE"), 55}, {TEXT("BALANCED"), 67}, {TEXT("SHARP"), 85}, {TEXT("NATIVE"), 100}};
+}
+int32 AOgGameMode::NumPaints() const { return UE_ARRAY_COUNT(GPaints); }
+FLinearColor AOgGameMode::PaintAt(int32 I) const { return GPaints[FMath::Clamp(I, 0, NumPaints() - 1)].Color; }
+float AOgGameMode::BottomInset() const { return (!bCustomSize && Displays.IsValidIndex(DisplayIdx) && Displays[DisplayIdx].bFull) ? (float)NotchPx : 0.f; }
+FString AOgGameMode::DisplayLabel() const { return bCustomSize ? FString(TEXT("CUSTOM WINDOW")) : Displays.IsValidIndex(DisplayIdx) ? Displays[DisplayIdx].Name : FString(); }
+FString AOgGameMode::QualityLabel() const
+{
+	const FOgQuality& Q = GQuality[FMath::Clamp(QualityIdx, 0, (int32)UE_ARRAY_COUNT(GQuality) - 1)];
+	const FIntPoint Sz = GEngine && GEngine->GameViewport && GEngine->GameViewport->Viewport ? GEngine->GameViewport->Viewport->GetSizeXY() : FIntPoint(ScreenW, ScreenH);
+	return FString::Printf(TEXT("%s  %d x %d"), Q.Name, Sz.X * Q.Percent / 100, Sz.Y * Q.Percent / 100);
+}
+
+void AOgGameMode::ApplyDisplay()
+{
+	QualityIdx = FMath::Clamp(QualityIdx, 0, (int32)UE_ARRAY_COUNT(GQuality) - 1);
+	if (!bFixedQuality) GEngine->Exec(GetWorld(), *FString::Printf(TEXT("r.ScreenPercentage %d"), GQuality[QualityIdx].Percent));
+	if (bCustomSize || !Displays.IsValidIndex(DisplayIdx)) return;
+	const FOgDisplayMode& D = Displays[DisplayIdx];
+	if (UGameUserSettings* GS = GEngine->GetGameUserSettings())
+	{
+		GS->SetScreenResolution(FIntPoint(D.W, D.H));
+		GS->SetFullscreenMode(D.bFull ? EWindowMode::WindowedFullscreen : EWindowMode::Windowed);
+		GS->ApplyResolutionSettings(false);
+	}
+	UE_LOG(LogTemp, Display, TEXT("OG DISPLAY %s (screen %dx%d, notch %d px), quality %s"), *D.Name, ScreenW, ScreenH, NotchPx, GQuality[QualityIdx].Name);
+}
+
 void AOgGameMode::LoadProfile()
 {
 	// Saved/OgProfile.txt: key=value lines. (OgBest.txt is the older, score-only file.)
@@ -235,6 +285,8 @@ void AOgGameMode::LoadProfile()
 		else if (K == TEXT("lifetime")) Lifetime = FCString::Atof(*V);
 		else if (K == TEXT("car")) SavedCar = V;
 		else if (K == TEXT("spawn")) SpawnIdx = FCString::Atoi(*V);
+		else if (K == TEXT("display")) DisplayIdx = FCString::Atoi(*V);
+		else if (K == TEXT("quality")) QualityIdx = FCString::Atoi(*V);
 		else if (K == TEXT("paint")) PaintIdx = FMath::Clamp(FCString::Atoi(*V), 0, (int32)UE_ARRAY_COUNT(GPaints) - 1);
 		else if (K == TEXT("night")) bNightSel = FCString::Atoi(*V) != 0;
 		else if (K == TEXT("traffic")) Density = FMath::Clamp(FCString::Atoi(*V), 0, 2);
@@ -243,8 +295,9 @@ void AOgGameMode::LoadProfile()
 
 void AOgGameMode::SaveProfile() const
 {
-	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\npaint=%d\n"), Best, Lifetime,
-		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density, PaintIdx);
+	if (bTestRun) return;   // scripted test runs never touch the player's saved choices or totals
+	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\npaint=%d\ndisplay=%d\nquality=%d\n"), Best, Lifetime,
+		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density, PaintIdx, DisplayIdx, QualityIdx);
 	FFileHelper::SaveStringToFile(Text, *(FPaths::ProjectSavedDir() / TEXT("OgProfile.txt")));
 }
 
@@ -294,7 +347,9 @@ void AOgGameMode::BeginPlay()
 		                         TEXT("r.Shadow.CSM.MaxCascades 2"), TEXT("r.Shadow.DistanceScale 0.6"), TEXT("r.VolumetricCloud 0"),
 		                         TEXT("r.SSR.Quality 3"), TEXT("r.MotionBlurQuality 3"),
 		                         TEXT("r.TranslucencyLightingVolume.Dim 16"), TEXT("r.TranslucencyLightingVolume.Blur 0"), TEXT("r.LensFlareQuality 0"), TEXT("r.DistanceFieldAO 0"),
-		                         TEXT("r.BloomQuality 3"), TEXT("r.TemporalAA.Quality 1")})
+		                         TEXT("r.BloomQuality 3"), TEXT("r.TemporalAA.Quality 1"),
+		                         TEXT("r.ContactShadows 1"), TEXT("r.AmbientOcclusionLevels 2"), TEXT("r.Tonemapper.Sharpen 0.6"), TEXT("r.SkyAtmosphere.FastSkyLUT 1"),
+		                         TEXT("r.Shadow.MaxCSMResolution 2048"), TEXT("r.Shadow.CSM.MaxCascades 3"), TEXT("r.Shadow.DistanceScale 0.8")})
 			GEngine->Exec(GetWorld(), Cmd);
 	else
 		for (const TCHAR* Cmd : {TEXT("r.AntiAliasingMethod 2"), TEXT("r.ScreenPercentage 80"), TEXT("t.MaxFPS 60"), TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor 32"), TEXT("r.Lumen.Reflections.DownsampleFactor 2")})
@@ -308,30 +363,42 @@ void AOgGameMode::BeginPlay()
 	}
 	const TCHAR* Cmd = FCommandLine::Get();
 	{
-		// Picture size is decided here every launch, never taken from a saved settings file: a stale 4:3 size left in
-		// one stretched the whole game. A size on the command line means a window of that size; otherwise the whole screen.
+		// Picture size is decided here every launch, never taken from a saved engine settings file. The choices offered
+		// are the whole screen and the 16:9 windows that fit on it; a size on the command line is a one-off window.
 		FDisplayMetrics DM; FDisplayMetrics::RebuildDisplayMetrics(DM);
+		ScreenW = DM.PrimaryDisplayWidth; ScreenH = DM.PrimaryDisplayHeight;
+		// A MacBook with a camera notch reports the full panel (e.g. 1728 x 1117), but a full-screen app is shown
+		// below the notch: the usable picture is the 16:10 area underneath (1728 x 1080) and the strip that no longer
+		// fits falls off the bottom edge. Everything on screen is laid out inside the part that can be seen.
+		const int32 NotchExtra = ScreenH - FMath::RoundToInt(ScreenW / 1.6f);
+		NotchPx = (NotchExtra >= 16 && NotchExtra <= 60) ? NotchExtra : 0;
+		Displays.Add({FString::Printf(TEXT("FULL SCREEN  %d x %d"), ScreenW, ScreenH - NotchPx), ScreenW, ScreenH, true});
+		for (const FIntPoint Sz : {FIntPoint(2560, 1440), FIntPoint(1920, 1080), FIntPoint(1600, 900), FIntPoint(1280, 720)})
+			if (Sz.X <= ScreenW && Sz.Y <= ScreenH - NotchPx - 60) Displays.Add({FString::Printf(TEXT("WINDOW  %d x %d"), Sz.X, Sz.Y), Sz.X, Sz.Y, false});
 		int32 RX = 0, RY = 0;
-		const bool bSized = FParse::Value(Cmd, TEXT("ResX="), RX) && FParse::Value(Cmd, TEXT("ResY="), RY);
-		if (!bSized) { RX = DM.PrimaryDisplayWidth; RY = DM.PrimaryDisplayHeight; }
-		if (UGameUserSettings* GS = GEngine->GetGameUserSettings())
+		bCustomSize = FParse::Value(Cmd, TEXT("ResX="), RX) && FParse::Value(Cmd, TEXT("ResY="), RY);
+		bFixedQuality = FString(Cmd).Contains(TEXT("r.ScreenPercentage"));
+		DisplayIdx = FMath::Clamp(DisplayIdx, 0, Displays.Num() - 1);
+		if (bCustomSize)
 		{
-			GS->SetScreenResolution(FIntPoint(RX, RY));
-			GS->SetFullscreenMode(bSized ? EWindowMode::Windowed : EWindowMode::WindowedFullscreen);
-			GS->ApplyResolutionSettings(false);
+			if (UGameUserSettings* GS = GEngine->GetGameUserSettings()) { GS->SetScreenResolution(FIntPoint(RX, RY)); GS->SetFullscreenMode(EWindowMode::Windowed); GS->ApplyResolutionSettings(false); }
+			UE_LOG(LogTemp, Display, TEXT("OG DISPLAY %dx%d window from the command line (screen %dx%d, notch %d)"), RX, RY, ScreenW, ScreenH, NotchPx);
 		}
-		UE_LOG(LogTemp, Display, TEXT("OG DISPLAY %dx%d %s (screen %dx%d)"), RX, RY, bSized ? TEXT("window") : TEXT("full screen"), DM.PrimaryDisplayWidth, DM.PrimaryDisplayHeight);
+		ApplyDisplay();
 	}
 	bShots = FParse::Param(Cmd, TEXT("OgShots"));
 	bTour = FParse::Param(Cmd, TEXT("OgTour"));
 	const bool bAutopilot = bShots || FParse::Param(Cmd, TEXT("OgAutopilot"));
 	// Test runs skip the loader and the menu and go straight to driving.
-	const bool bSkip = bAutopilot || FParse::Param(Cmd, TEXT("OgDyno")) || FParse::Param(Cmd, TEXT("OgKeys")) || FParse::Param(Cmd, TEXT("OgBurnout")) || FParse::Param(Cmd, TEXT("OgSkipMenu"));
+	const bool bSkip = bAutopilot || FParse::Param(Cmd, TEXT("OgDyno")) || FParse::Param(Cmd, TEXT("OgKeys")) || FParse::Param(Cmd, TEXT("OgBrakeTest")) || FParse::Param(Cmd, TEXT("OgBurnout")) || FParse::Param(Cmd, TEXT("OgSkipMenu"));
 
 	SpawnWorld();
 	BuildMenuData();
+	bTestRun = bSkip || bTour;
 	if (bSkip) { SpawnIdx = 0; bNightSel = true; }
 	FParse::Value(Cmd, TEXT("OgTraffic="), Density);
+	if (FParse::Param(Cmd, TEXT("OgDay"))) bNightSel = false;
+	if (FParse::Value(Cmd, TEXT("OgSpawn="), SpawnIdx)) SpawnIdx = FMath::Clamp(SpawnIdx, 0, Spawns.Num() - 1);
 	FParse::Value(Cmd, TEXT("OgPaint="), PaintIdx); PaintIdx = FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1);
 	Night = NightTarget = bNightSel ? 1.f : 0.f;
 	Env->SetNight(Night);
@@ -427,10 +494,10 @@ void AOgGameMode::TickMenu(float Dt)
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC || Cars.Num() == 0) return;
-	const int32 Rows = 5;
-	if (AnyKey(PC, {EKeys::Up, EKeys::Gamepad_DPad_Up})) { MenuRow = (MenuRow + Rows - 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
-	if (AnyKey(PC, {EKeys::Down, EKeys::Gamepad_DPad_Down})) { MenuRow = (MenuRow + 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
-	const int32 Step = AnyKey(PC, {EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right}) ? 1 : AnyKey(PC, {EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left}) ? -1 : 0;
+	const int32 Rows = 7;
+	if (AnyKey(PC, {EKeys::Up, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up})) { MenuRow = (MenuRow + Rows - 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
+	if (AnyKey(PC, {EKeys::Down, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down})) { MenuRow = (MenuRow + 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
+	const int32 Step = AnyKey(PC, {EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Right, EKeys::Gamepad_RightShoulder}) ? 1 : AnyKey(PC, {EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_LeftStick_Left, EKeys::Gamepad_LeftShoulder}) ? -1 : 0;
 	if (Step != 0)
 	{
 		Sfx(TEXT("ui_move"), 0.6f, 1.2f);
@@ -446,10 +513,15 @@ void AOgGameMode::TickMenu(float Dt)
 			Traffic->Populate(Spawns[SpawnIdx].DistCm);
 		}
 		else if (MenuRow == 2) { bNightSel = !bNightSel; NightTarget = bNightSel ? 1.f : 0.f; PlayerCar->SetHeadlights(bNightSel); }
+		else if (MenuRow == 5) { if (!bCustomSize && Displays.Num() > 1) { DisplayIdx = (DisplayIdx + Step + Displays.Num()) % Displays.Num(); ApplyDisplay(); } }
+		else if (MenuRow == 6) { QualityIdx = (QualityIdx + Step + UE_ARRAY_COUNT(GQuality)) % UE_ARRAY_COUNT(GQuality); ApplyDisplay(); }
 		else if (MenuRow == 4) { PaintIdx = (PaintIdx + Step + UE_ARRAY_COUNT(GPaints)) % UE_ARRAY_COUNT(GPaints); PlayerCar->SetPaint(PaintColor()); }
 		else { Density = (Density + Step + 3) % 3; Traffic->SetDensity(Density); Traffic->Populate(Spawns[SpawnIdx].DistCm); }
 	}
-	if (AnyKey(PC, {EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom})) StartDrive();
+	bMenuPad = PlayerCar->UsingPad() || (bMenuPad && !PC->WasInputKeyJustPressed(EKeys::AnyKey));
+	for (const FKey& K : {EKeys::Gamepad_DPad_Up, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_LeftStick_Up, EKeys::Gamepad_LeftStick_Down, EKeys::Gamepad_LeftStick_Left, EKeys::Gamepad_LeftStick_Right, EKeys::Gamepad_FaceButton_Bottom}) if (PC->WasInputKeyJustPressed(K)) bMenuPad = true;
+	for (const FKey& K : {EKeys::Up, EKeys::Down, EKeys::Left, EKeys::Right, EKeys::Enter, EKeys::W, EKeys::A, EKeys::D}) if (PC->WasInputKeyJustPressed(K)) bMenuPad = false;
+	if (AnyKey(PC, {EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_Special_Right})) StartDrive();
 }
 
 void AOgGameMode::StartDrive()
@@ -516,12 +588,12 @@ void AOgGameMode::Tick(float Dt)
 void AOgGameMode::TickDrive(float Dt)
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
-	if (PC && AnyKey(PC, {EKeys::N, EKeys::Gamepad_Special_Right}))
+	if (PC && AnyKey(PC, {EKeys::N, EKeys::Gamepad_DPad_Right}))
 	{
 		NightTarget = NightTarget > 0.5f ? 0.f : 1.f;
 		PlayerCar->SetHeadlights(NightTarget > 0.5f);
 	}
-	if (PC && AnyKey(PC, {EKeys::Tab, EKeys::Escape, EKeys::Gamepad_Special_Left}) && !bShots) { EndRun(TEXT("BACK TO THE GARAGE")); SummaryTime = 0.f; EnterMenu(); return; }
+	if (PC && AnyKey(PC, {EKeys::Tab, EKeys::Escape, EKeys::Gamepad_Special_Right}) && !bShots) { EndRun(TEXT("BACK TO THE GARAGE")); SummaryTime = 0.f; EnterMenu(); return; }
 
 	const float Kmh = PlayerCar->SpeedKmh();
 	// After a crash: a beat to take the hit, then the car is put back in its lane already rolling, untouchable for a moment.
@@ -663,6 +735,13 @@ void AOgGameMode::HandleCrash(AActor* Other, float ImpactKmh)
 		return;
 	}
 	if (RecoverT > 0.f) return;   // already tumbling from this crash
+	if (ImpactKmh < 30.f)
+	{
+		// A touch, not a crash: trading paint costs the combo and nothing else.
+		if (Multiplier > 1.f || Chain > 0) AddPopup(TEXT("CONTACT · COMBO LOST"), FLinearColor(1, .5f, .2f));
+		Multiplier = 1.f; MultStep = 0; Chain = 0; ComboTime = 0.f;
+		return;
+	}
 	RecoverKmh = FMath::Clamp(FMath::Max(PreCrashKmh, FMath::Abs(PlayerCar->SpeedKmh())) * 0.62f, 110.f, 170.f);
 	EndRun(TEXT("CRASHED"));
 	RecoverT = 0.75f;   // long enough to see and feel the hit, then straight back into it
@@ -776,6 +855,38 @@ void AOgGameMode::TestScripts(float Dt)
 		PlayerCar->SetInputs(T < 5.2f ? 1.f : 0.f, 0.f, T > 5.2f && T < 5.6f ? 0.6f : 0.f);   // launch with wheelspin, then a handbrake turn at speed
 		PlayerCar->SetHandbrake(T > 5.3f ? 1.f : 0.f);
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgPadTest")))
+	{
+		// Controller check: asks whoever is at the machine to move everything, and logs what actually arrived.
+		static float T = 0.f, Mx[6] = {0, 0, 0, 0, 0, 0}; static TSet<FString> Seen;
+		T += Dt;
+		Banner.Text = TEXT("CONTROLLER TEST  ·  MOVE BOTH STICKS, SQUEEZE TRIGGERS, PRESS EVERY BUTTON"); Banner.Color = Gold; Banner.Age = 0.6f;
+		if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
+		{
+			const FKey Axes[6] = {EKeys::Gamepad_LeftX, EKeys::Gamepad_LeftY, EKeys::Gamepad_RightX, EKeys::Gamepad_RightY, EKeys::Gamepad_LeftTriggerAxis, EKeys::Gamepad_RightTriggerAxis};
+			for (int32 i = 0; i < 6; ++i) Mx[i] = FMath::Max(Mx[i], FMath::Abs(PC->GetInputAnalogKeyState(Axes[i])));
+			TArray<FKey> All; EKeys::GetAllKeys(All);
+			for (const FKey& K : All) if (K.IsGamepadKey() && !K.IsAnalog() && PC->WasInputKeyJustPressed(K)) Seen.Add(K.ToString());
+		}
+		if (T > 22.f)
+		{
+			UE_LOG(LogTemp, Display, TEXT("OG PADTEST attached=%d"), FSlateApplication::IsInitialized() && FSlateApplication::Get().IsGamepadAttached() ? 1 : 0);
+			UE_LOG(LogTemp, Display, TEXT("OG PADTEST sticks LX %.2f LY %.2f RX %.2f RY %.2f, triggers L %.2f R %.2f, buttons: %s"), Mx[0], Mx[1], Mx[2], Mx[3], Mx[4], Mx[5], Seen.Num() ? *FString::Join(Seen.Array(), TEXT(" ")) : TEXT("none"));
+			UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+		}
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgBrakeTest")) && Phase == EOgPhase::Drive)
+	{
+		// Brake-lamp check: up to 130, one photo off the brakes, one hard on them, measured stop, quit.
+		static float T = 0.f, Mark = -1.f, From = 0.f; static FVector At; static int32 St = 0;
+		T += Dt; PlayerCar->SetManualInputs(true); PlayerCar->SetAutopilot(Road, OgLanes::Offset(1), 0.f);
+		const float K = PlayerCar->SpeedKmh();
+		auto Shot = [&](const TCHAR* N) { FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Shots") / (FString(N) + TEXT("_") + Cars[CarIdx].Id + TEXT(".png")), false, false); };
+		if (St == 0) { PlayerCar->SetInputs(1, 0, 9); if (K > 130.f) { St = 1; Mark = T; Shot(TEXT("lamps_off")); } }
+		else if (St == 1) { PlayerCar->SetInputs(0.3f, 0, 9); if (T - Mark > 0.5f) { St = 2; Mark = T; From = K; At = PlayerCar->GetActorLocation(); } }
+		else if (St == 2) { PlayerCar->SetInputs(0, 1, 9); if (T - Mark > 0.5f) { St = 3; Shot(TEXT("lamps_brake")); } }
+		else { PlayerCar->SetInputs(0, 1, 9); if (K < 1.f) { UE_LOG(LogTemp, Display, TEXT("OG BRAKETEST %s %.0f-0 km/h in %.1f m"), *Cars[CarIdx].Id, From, FVector::Dist2D(At, PlayerCar->GetActorLocation()) / 100.f); UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false); } }
+	}
 	float HandsKmh = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("OgHandsOff="), HandsKmh) && Phase == EOgPhase::Drive)
 	{
@@ -831,6 +942,8 @@ void AOgGameMode::TestScripts(float Dt)
 		}
 		float QuitAfter = 0.f;
 		if (FParse::Value(FCommandLine::Get(), TEXT("OgQuitAfter="), QuitAfter) && T > QuitAfter) UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+		static bool bSized = false;
+		if (!bSized && T > 6.f && GEngine->GameViewport && GEngine->GameViewport->Viewport) { bSized = true; const FIntPoint V = GEngine->GameViewport->Viewport->GetSizeXY(); FVector2D Wn(0, 0); if (GEngine->GameViewport->GetWindow().IsValid()) Wn = GEngine->GameViewport->GetWindow()->GetSizeInScreen(); const FVector2D Wp = GEngine->GameViewport->GetWindow().IsValid() ? GEngine->GameViewport->GetWindow()->GetPositionInScreen() : FVector2D(0, 0); UE_LOG(LogTemp, Display, TEXT("OG VIEWPORT %dx%d window %.0fx%.0f at %.0f,%.0f inset %.0f"), V.X, V.Y, Wn.X, Wn.Y, Wp.X, Wp.Y, BottomInset()); }
 		static bool bProfiled = false;
 		if (!bProfiled && T > 22.f && FParse::Param(FCommandLine::Get(), TEXT("OgProfileGPU"))) { bProfiled = true; GEngine->Exec(GetWorld(), TEXT("ProfileGPU")); }
 		float ShotEvery = 0.f; static float ShotT = 0.f; static int32 ShotN = 0;

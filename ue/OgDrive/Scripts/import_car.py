@@ -16,7 +16,7 @@ try:
     for n in ast.parse(src).body:
         if isinstance(n, ast.FunctionDef) and n.name in want:
             exec(ast.get_source_segment(src, n))
-    CM = {k: unreal.load_asset(f'/Game/Og/Materials/Car/{v}') for k, v in {'paint': 'M_CarPaint', 'lit': 'M_CarLit', 'masked': 'M_CarMasked', 'glass': 'M_CarGlass'}.items()}
+    CM = {k: unreal.load_asset(f'/Game/Og/Materials/Car/{v}') for k, v in {'paint': 'M_CarPaint', 'lit': 'M_CarLit', 'masked': 'M_CarMasked', 'glass': 'M_CarGlass', 'hidden': 'M_CarHidden'}.items()}
     assert all(CM.values()), CM
     setup_car(car)
     exec(open(f'{here}/car_materials.py').read())

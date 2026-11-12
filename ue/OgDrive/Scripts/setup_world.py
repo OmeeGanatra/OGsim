@@ -32,10 +32,13 @@ def png_bytes(w, h, rgba):
 
 
 def import_texture(path, dest, kind='color'):
+    # The asset is named with letters, digits and '_' only: Unreal renames anything else on import ('rgba#070707ff',
+    # 'x copy', 'a (2)'), and a texture looked up under its file name is then not found and the surface turns white.
+    safe = ''.join(ch if ch.isalnum() or ch == '_' else '_' for ch in os.path.splitext(os.path.basename(path))[0])
     t = unreal.AssetImportTask()
-    t.filename = path; t.destination_path = dest; t.automated = True; t.save = False; t.replace_existing = True
+    t.filename = path; t.destination_path = dest; t.destination_name = safe; t.automated = True; t.save = False; t.replace_existing = True
     tools.import_asset_tasks([t])
-    tex = unreal.load_asset(f'{dest}/{os.path.splitext(os.path.basename(path))[0]}')
+    tex = unreal.load_asset(f'{dest}/{safe}')
     if tex:
         if kind == 'normal':
             tex.set_editor_property('compression_settings', unreal.TextureCompressionSettings.TC_NORMALMAP)
@@ -308,64 +311,7 @@ for mesh, slots in {
 
 
 # ------------------------------------------------------------------ car masters
-def car_master(name, shading=unreal.MaterialShadingModel.MSM_DEFAULT_LIT, blend=unreal.BlendMode.BLEND_OPAQUE, coat=False, glass=False):
-    m = fresh(name, f'{MAT}/Car', unreal.Material, unreal.MaterialFactoryNew())
-    m.set_editor_property('shading_model', shading)
-    m.set_editor_property('blend_mode', blend)
-    m.set_editor_property('used_with_skeletal_mesh', True)
-    m.set_editor_property('two_sided', glass)
-    if glass:
-        m.set_editor_property('translucency_lighting_mode', unreal.TranslucencyLightingMode.TLM_SURFACE_PER_PIXEL_LIGHTING)
-    base = node(m, unreal.MaterialExpressionTextureSampleParameter2D, -1100, -300, parameter_name='BaseTex', texture=BASE['T_White'])
-    tint = node(m, unreal.MaterialExpressionVectorParameter, -1100, -100, parameter_name='Tint', default_value=unreal.LinearColor(1, 1, 1, 1))
-    mul = node(m, unreal.MaterialExpressionMultiply, -800, -250)
-    mel.connect_material_expressions(base, 'RGB', mul, 'A'); mel.connect_material_expressions(tint, '', mul, 'B')
-    mel.connect_material_property(mul, '', MP.MP_BASE_COLOR)
-
-    maps = node(m, unreal.MaterialExpressionTextureSampleParameter2D, -1100, 100, parameter_name='MapsTex', texture=BASE['T_WhiteLinear'],
-                sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_LINEAR_COLOR)
-    rlo = node(m, unreal.MaterialExpressionScalarParameter, -1100, 300, parameter_name='RoughLow', default_value=0.3)
-    rhi = node(m, unreal.MaterialExpressionScalarParameter, -1100, 380, parameter_name='RoughHigh', default_value=0.6)
-    lrp = node(m, unreal.MaterialExpressionLinearInterpolate, -800, 250)
-    mel.connect_material_expressions(rhi, '', lrp, 'A'); mel.connect_material_expressions(rlo, '', lrp, 'B'); mel.connect_material_expressions(maps, 'G', lrp, 'Alpha')
-    mel.connect_material_property(lrp, '', MP.MP_ROUGHNESS)
-    metal = node(m, unreal.MaterialExpressionScalarParameter, -800, 450, parameter_name='Metallic', default_value=0.0)
-    mel.connect_material_property(metal, '', MP.MP_METALLIC)
-
-    nrm = node(m, unreal.MaterialExpressionTextureSampleParameter2D, -1100, 600, parameter_name='NormalTex', texture=BASE['T_FlatNormal'],
-               sampler_type=unreal.MaterialSamplerType.SAMPLERTYPE_NORMAL)
-    mel.connect_material_property(nrm, 'RGB', MP.MP_NORMAL)
-
-    emi = node(m, unreal.MaterialExpressionScalarParameter, -1100, 800, parameter_name='Emissive', default_value=0.0)
-    emul = node(m, unreal.MaterialExpressionMultiply, -800, 780)
-    mel.connect_material_expressions(base, 'RGB', emul, 'A'); mel.connect_material_expressions(emi, '', emul, 'B')
-    emul2 = node(m, unreal.MaterialExpressionMultiply, -600, 780)
-    mel.connect_material_expressions(emul, '', emul2, 'A'); mel.connect_material_expressions(night(m, -1100, 900), '', emul2, 'B')
-    mel.connect_material_property(emul2, '', MP.MP_EMISSIVE_COLOR)
-
-    if coat:
-        unreal.OgEditorLib.connect_clear_coat(m,
-            node(m, unreal.MaterialExpressionScalarParameter, -800, 950, parameter_name='ClearCoat', default_value=1.0),
-            node(m, unreal.MaterialExpressionScalarParameter, -800, 1020, parameter_name='ClearCoatRoughness', default_value=0.03))
-    if blend == unreal.BlendMode.BLEND_MASKED:
-        mel.connect_material_property(base, 'A', MP.MP_OPACITY_MASK)
-        m.set_editor_property('opacity_mask_clip_value', 0.35)
-    if glass:
-        op = node(m, unreal.MaterialExpressionScalarParameter, -1100, 1100, parameter_name='Opacity', default_value=0.35)
-        om = node(m, unreal.MaterialExpressionMultiply, -800, 1100)
-        mel.connect_material_expressions(base, 'A', om, 'A'); mel.connect_material_expressions(op, '', om, 'B')
-        mel.connect_material_property(om, '', MP.MP_OPACITY)
-        mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -800, 1200, r=1.0), '', MP.MP_SPECULAR)
-    finish(m)
-    return m
-
-
-CM = {
-    'paint': car_master('M_CarPaint', unreal.MaterialShadingModel.MSM_CLEAR_COAT, coat=True),
-    'lit': car_master('M_CarLit'),
-    'masked': car_master('M_CarMasked', blend=unreal.BlendMode.BLEND_MASKED),
-    'glass': car_master('M_CarGlass', blend=unreal.BlendMode.BLEND_TRANSLUCENT, glass=True),
-}
+exec(open(_PROJ + '/Scripts/car_masters.py').read())   # car_master() and CM: the four car master materials
 
 
 def slot_key(name):
@@ -378,9 +324,14 @@ def rough_from_exp(e):
 
 
 def setup_car(car):
+    """Builds every material instance of a converted Assetto Corsa car from <car>_materials.json and assigns them.
+    Texture colours come from <car>_texstats.json (SourceArt/tools/tex_stats.py): Unreal's PNG importer fills fully
+    transparent textures with white, so 'blank' ones have to be recognised from the source files."""
+    import re
     root = f'/Game/Og/Cars/{car}'
     d = f'{SRC}/Cars/{car}'
     mats = json.load(open(f'{d}/{car}_materials.json'))
+    stats = json.load(open(f'{d}/{car}_texstats.json')) if os.path.exists(f'{d}/{car}_texstats.json') else {}
     texdir = f'{d}/textures_png'
     kinds = {}
     for m in mats.values():
@@ -389,45 +340,126 @@ def setup_car(car):
                 kinds[f] = 'normal' if slot.startswith('txNormal') else ('linear' if slot in ('txMaps',) and kinds.get(f) != 'color' else kinds.get(f, 'color'))
     # A texture used both as colour and maps stays colour.
     for m in mats.values():
-        f = m['textures'].get('txDiffuse')
-        if f: kinds[f] = 'color' if kinds.get(f) != 'normal' else 'normal'
+        for key in ('txDiffuse', 'txDetail'):
+            f = m['textures'].get(key)
+            if f: kinds[f] = 'color' if kinds.get(f) != 'normal' else 'normal'
     tex = {}
     for f, kind in kinds.items():
         tex[f] = import_texture(f'{texdir}/{f}', f'{root}/Textures', kind)
+        if not tex[f]: unreal.log_warning(f'{car}: texture {f} did not import')
     for t in tex.values():
         if t: eal.save_loaded_asset(t)
 
+    def instance(name):
+        full = f'{root}/Materials/{name}'
+        if eal.does_asset_exist(full):          # keep the asset (meshes point at it), start its overrides again
+            mi = unreal.load_asset(full)
+            mel.clear_all_material_instance_parameters(mi)
+            return mi
+        return tools.create_asset(name, f'{root}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+    sc = lambda mi, k, v: mel.set_material_instance_scalar_parameter_value(mi, k, v)
+    vec = lambda mi, k, c: mel.set_material_instance_vector_parameter_value(mi, k, unreal.LinearColor(c[0], c[1], c[2], 1.0))
+    lin = lambda u: (u / 12.92) if u <= 0.04045 else ((u + 0.055) / 1.055) ** 2.4          # sRGB byte value -> linear
+    GLASS = re.compile(r'glass|gls_w|gls_clear|vetr|windsh|windsc|window|whindow|cristal|parabrezza')
+    LAMP = re.compile(r'light|lamp|faro|fara_|(^|_)lens|(^|_)leds?(_|$)|drl|xenon|fanal|blinker|turnsignal')
+    METAL = re.compile(r'chrome|metal|mirror|bolt|bulon|disk|disc|alumin|steel|exhaust|inox')
+
     mi_by_slot = {}
+    report = {'glass': [], 'paint': [], 'blank': []}
     for slot_name, m in mats.items():
-        n, sh, props = m['name'].lower(), m['shader'], m['props']
-        is_glass = (m['blend'] == 1 and ('glass' in n or 'vetro' in n or 'window' in n)) or sh == 'ksWindscreen'
+        n, sh, props, t = m['name'].lower(), m['shader'], m['props'], m['textures']
+        P = lambda k, dflt=0.0: props.get(k, {}).get('v', dflt)
+        dfile, detfile = t.get('txDiffuse'), t.get('txDetail')
+        dst = stats.get(dfile) if dfile else None
+        # blank = nothing in it at all (alpha 0 everywhere): AC then shows the detail texture, or it is clear glass
+        blank = dst is not None and dst[3] < 0.02 and max(dst[:3]) < 0.02
+        has_tex = bool(dfile and tex.get(dfile))
+        use_detail = P('useDetail') >= 0.5 and bool(detfile and tex.get(detfile))
+        is_glass = (m['blend'] == 1 and bool(GLASS.search(n))) or sh == 'ksWindscreen'
+        is_lamp = bool(LAMP.search(n))
+        is_paint = ('chassis' in n or 'paint' in n or 'body' in n or ('Reflection' in sh and P('fresnelMaxLevel') >= 0.3)) and not is_glass
         if is_glass: master = CM['glass']
-        elif m['blend'] == 1 or m['alpha_tested'] or sh.endswith('_AT'): master = CM['masked']
-        elif 'chassis' in n or 'paint' in n or 'body' in n or ('Reflection' in sh and props.get('fresnelMaxLevel', {}).get('v', 0) >= 0.3): master = CM['paint']
+        elif (m['blend'] == 1 or m['alpha_tested'] or sh.endswith('_AT')) and not (blank and not use_detail): master = CM['masked']
+        elif is_paint: master = CM['paint']
         else: master = CM['lit']
         safe = ''.join(ch if ch.isalnum() or ch == '_' else '_' for ch in slot_name)[-60:]
-        mi = fresh(f'MI_{safe}', f'{root}/Materials', unreal.MaterialInstanceConstant, unreal.MaterialInstanceConstantFactoryNew())
+        mi = instance(f'MI_{safe}')
         mel.set_material_instance_parent(mi, master)
-        t = m['textures']
-        if t.get('txDiffuse') and tex.get(t['txDiffuse']): mel.set_material_instance_texture_parameter_value(mi, 'BaseTex', tex[t['txDiffuse']])
+        if has_tex and not (blank and is_glass): mel.set_material_instance_texture_parameter_value(mi, 'BaseTex', tex[dfile])
+        if use_detail:
+            mel.set_material_instance_texture_parameter_value(mi, 'DetailTex', tex[detfile])
+            sc(mi, 'DetailScale', max(P('detailUVMultiplier', 1.0), 0.01)); sc(mi, 'UseDetail', 1.0)
         if t.get('txNormal') and tex.get(t['txNormal']) and kinds.get(t['txNormal']) == 'normal':
             mel.set_material_instance_texture_parameter_value(mi, 'NormalTex', tex[t['txNormal']])
         if t.get('txMaps') and tex.get(t['txMaps']) and kinds.get(t['txMaps']) == 'linear':
             mel.set_material_instance_texture_parameter_value(mi, 'MapsTex', tex[t['txMaps']])
-        r = rough_from_exp(props.get('ksSpecularEXP', {}).get('v', 30))
-        mel.set_material_instance_scalar_parameter_value(mi, 'RoughLow', r)
-        mel.set_material_instance_scalar_parameter_value(mi, 'RoughHigh', min(1.0, r + 0.35))
-        if any(k in n for k in ('chrome', 'metal', 'mirror', 'bolt', 'bulon', 'disk', 'disc')) and not is_glass:
-            mel.set_material_instance_scalar_parameter_value(mi, 'Metallic', 1.0)
-        if 'light' in n and 'rpm' not in n:
-            mel.set_material_instance_scalar_parameter_value(mi, 'Emissive', 3.0)
+        r = rough_from_exp(P('ksSpecularEXP', 30))
+        sc(mi, 'RoughLow', r); sc(mi, 'RoughHigh', min(1.0, r + 0.35))
+        metal = bool(METAL.search(n)) and not is_glass
+        if metal: sc(mi, 'Metallic', 1.0)
+
+        # ---- base colour. AC multiplies every texture by the material's ambient + diffuse levels: a white occlusion
+        # map with levels near zero is a black dashboard there, and has to be one here.
+        level = min(1.0, max(0.06, (P('ksAmbient', 0.4) + P('ksDiffuse', 0.4)) / 0.7))
+        hexm = re.search(r'#([0-9a-f]{6})[0-9a-f]{2}$', n)
         if is_glass:
-            mel.set_material_instance_scalar_parameter_value(mi, 'Opacity', 0.55 if 'int' in n else 0.4)
+            windows = not is_lamp and 'needle' not in n and 'detail' not in n
+            inner = sh == 'ksWindscreen' or re.search(r'(^|_)int(_|$)|interior|interno', n) is not None
+            if windows:
+                keep = has_tex and not blank and max(dst[:3]) < 0.5     # the mod's own dark glass texture (tint film, frit band)
+                if keep: sc(mi, 'AlphaUse', 0.0 if inner else (1.0 if dst[3] > 0.6 else 0.6))
+                else:
+                    vec(mi, 'Color', (0.012, 0.016, 0.015)); sc(mi, 'AlphaUse', 0.0)
+                    if has_tex and not blank: mel.set_material_instance_texture_parameter_value(mi, 'BaseTex', unreal.load_asset('/Game/Og/Materials/Base/T_White'))
+                sc(mi, 'Opacity', 0.03 if inner else 0.34)
+                sc(mi, 'RoughLow', 0.0); sc(mi, 'RoughHigh', 0.02)
+            else:                                               # lamp covers, dial glass: clear, keep any printed detail
+                sc(mi, 'Opacity', 0.10); sc(mi, 'AlphaUse', 1.0 if (dst and 0.05 < dst[3] < 0.98) else 0.0)
+                sc(mi, 'RoughLow', 0.0); sc(mi, 'RoughHigh', 0.04)
+                if blank or not has_tex: vec(mi, 'Color', (0.6, 0.65, 0.7))
+            report['glass'].append(f"{m['name']}{' (inner)' if windows and inner else '' if windows else ' (lens)'}")
+        elif is_paint and master == CM['paint']:
+            detst = stats.get(detfile) if use_detail else None
+            flat_white = (detst is None or min(detst[:3]) > 0.9) and (dst is None or blank or min(dst[:3]) > 0.85)
+            if hexm and flat_white:                             # colour only in the material's name (e.g. carpaint_#2E77C1FF)
+                vec(mi, 'Color', [lin(int(hexm.group(1)[i:i + 2], 16) / 255.0) for i in (0, 2, 4)])
+            elif flat_white: vec(mi, 'Color', (0.82, 0.82, 0.82))   # white paint: keep it under the clear coat's highlights
+            sc(mi, 'Metallic', 0.12); sc(mi, 'RoughLow', 0.12); sc(mi, 'RoughHigh', 0.22)
+            sc(mi, 'ClearCoat', 1.0); sc(mi, 'ClearCoatRoughness', 0.02)
+            report['paint'].append(m['name'])
+        elif sh.startswith('ksPerPixelMultiMap') and use_detail and (blank or dst is None or min(dst[:3]) > 0.85) and min(stats.get(detfile, [0, 0, 0])[:3]) > 0.9:
+            # A reflective material that is plain white underneath is bare alloy in AC (the shine does the work there): wheels, trim.
+            sc(mi, 'Metallic', 1.0); vec(mi, 'Color', (0.62, 0.63, 0.65)); sc(mi, 'RoughLow', 0.16); sc(mi, 'RoughHigh', 0.36)
+        elif not has_tex or (blank and not use_detail):
+            # No picture at all: these are the black trim / plain metal bits.
+            vec(mi, 'Color', (0.55, 0.56, 0.58) if metal else (0.025, 0.025, 0.027))
+            if not metal: sc(mi, 'RoughLow', 0.45); sc(mi, 'RoughHigh', 0.6)
+            report['blank'].append(m['name'])
+        elif hexm and not metal and not is_lamp and max(int(hexm.group(1)[i:i + 2], 16) for i in (0, 2, 4)) < 64 \
+                and max((stats.get(detfile) if (use_detail and dst and dst[3] < 0.05) else dst)[:3]) > 0.35:
+            # The material's name says it is dark (e.g. leather_#090909FF) but the skin's texture is pale: follow the name,
+            # keeping the texture's grain.
+            src_avg = (stats.get(detfile) if (use_detail and dst[3] < 0.05) else dst)[:3]
+            vec(mi, 'Color', [min(1.0, max(0.02, lin(int(hexm.group(1)[i:i + 2], 16) / 255.0) * 4.0) / max(lin(src_avg[j]), 0.05)) for j, i in enumerate((0, 2, 4))])
+        elif not metal and not is_lamp and level < 0.98:
+            vec(mi, 'Color', (level, level, level))
+        if is_lamp and 'rpm' not in n and not is_glass:
+            sc(mi, 'EmissiveNight', 3.0)
+        if 'emissive' in n or 'glow' in n: sc(mi, 'EmissiveNight', 2.0)
         eal.save_loaded_asset(mi)
         mi_by_slot[slot_key(slot_name)] = mi
+    log(f"CAR {car}: glass={report['glass']}")
+    log(f"CAR {car}: paint={report['paint']}")
+    log(f"CAR {car}: untextured={report['blank']}")
 
     sk = unreal.load_asset(f'{root}/SK_{car}')
     mats_sk = list(sk.get_editor_property('materials'))
+    slots = {}
+    # Gauge needles exported as separate parts (car_needles.py): their copies baked into the body are not drawn.
+    needle_file = f'{d}/{car}_needles.json'
+    needle_parts = [n['part'] for n in json.load(open(needle_file))['needles']] if os.path.exists(needle_file) else []
+    have_parts = all(eal.does_asset_exist(f'{root}/Parts/SM_{car}_{p}') for p in needle_parts) and bool(needle_parts)
+    hidden_keys = {slot_key(x) for x in json.load(open(needle_file))['hide']} if have_parts else set()
     for i, sm in enumerate(mats_sk):
         name = str(sm.get_editor_property('material_slot_name'))
         k = slot_key(name)
@@ -435,7 +467,8 @@ def setup_car(car):
         if not mi:   # FBX renames clashing slots ('X.001' -> 'X_ncl1_1'): fall back to the longest key that prefixes it
             cands = [key for key in mi_by_slot if k.startswith(key)]
             mi = mi_by_slot[max(cands, key=len)] if cands else None
-        if mi: sm.set_editor_property('material_interface', mi)
+        if k in hidden_keys and CM.get('hidden'): sm.set_editor_property('material_interface', CM['hidden']); slots[name] = 'M_CarHidden'
+        elif mi: sm.set_editor_property('material_interface', mi); slots[name] = mi.get_name()
         else: unreal.log_warning(f'{car}: no material for slot {name}')
     sk.set_editor_property('materials', mats_sk)
     eal.save_loaded_asset(sk)
@@ -443,15 +476,22 @@ def setup_car(car):
     if eal.does_asset_exist(old_pa) and os.environ.get('OG_REBUILD_PA', '0') == '1':
         sk.set_editor_property('physics_asset', None)
         eal.delete_asset(old_pa)
-    pa = unreal.OgEditorLib.create_vehicle_physics_asset(sk)
-    log(f'CAR {car}: physics asset {pa.get_name() if pa else None}')
-    for path in [f'{root}/Wheels/SM_{car}_wheel_{w}' for w in ('fl', 'fr', 'rl', 'rr')] + [f'{root}/Parts/SM_{car}_{p}' for p in ('steer', 'brake', 'head')]:
+    if os.environ.get('OG_SKIP_PA', '0') != '1':
+        pa = unreal.OgEditorLib.create_vehicle_physics_asset(sk)
+        log(f'CAR {car}: physics asset {pa.get_name() if pa else None}')
+    part_slots = {}
+    for path in [f'{root}/Wheels/SM_{car}_wheel_{w}' for w in ('fl', 'fr', 'rl', 'rr')] + [f'{root}/Parts/SM_{car}_{p}' for p in ['steer', 'brake', 'head'] + needle_parts]:
         if not eal.does_asset_exist(path): continue
         wm = unreal.load_asset(path)
         for i, sm in enumerate(wm.get_editor_property('static_materials')):
             mi = mi_by_slot.get(slot_key(sm.get_editor_property('material_slot_name')))
-            if mi: wm.set_material(i, mi)
+            if mi:
+                wm.set_material(i, mi)
+                part_slots.setdefault(path.split(f'SM_{car}_', 1)[-1], []).append(mi.get_name())
         eal.save_loaded_asset(wm)
+    # What ended up where, for the lights file and for checking by hand.
+    json.dump({'body_slots': slots, 'parts': {k: v for k, v in part_slots.items() if not k.startswith('wheel')}},
+              open(f'{d}/{car}_slots.json', 'w'), indent=1)
     log(f'CAR {car}: {len(mi_by_slot)} materials, {len(tex)} textures')
 
 

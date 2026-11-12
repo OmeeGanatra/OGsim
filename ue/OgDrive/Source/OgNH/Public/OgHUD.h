@@ -31,6 +31,7 @@ private:
 	void Rect(float X, float Y, float W, float H, const FLinearColor& C);
 	void Quad(const class FTexture* Tex, const FVector2D& Centre, const FVector2D& Size, const FLinearColor& C, float RotDeg, bool bAdd, const FVector2D& UV0, const FVector2D& UV1);
 	void Flush();
+	void Shade(const FVector2D& Pos, const FVector2D& Size, const FLinearColor& From, const FLinearColor& To, bool bAcross);
 	/** A row of soft bars, pink at one end and cyan at the other, filled up to Frac. */
 	void NeonBar(float X, float Y, float W, float H, float Frac, float Alpha = 1.f);
 

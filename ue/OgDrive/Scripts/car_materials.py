@@ -11,14 +11,10 @@ for path in unreal.EditorAssetLibrary.list_assets(root, recursive=False):
     mi = unreal.load_asset(path)
     if not isinstance(mi, unreal.MaterialInstanceConstant): continue
     name = mi.get_name().lower().split('__')[-1]
-    if 'chassis' in name and 'glass' not in name:
-        mel.set_material_instance_parent(mi, paint)
-        setp(mi, 'Metallic', 0.12); setp(mi, 'RoughLow', 0.1); setp(mi, 'RoughHigh', 0.2)   # solid paint under a glossy clear coat
-        setp(mi, 'ClearCoat', 1.0); setp(mi, 'ClearCoatRoughness', 0.015)
-    elif 'glass' in name or 'vetro' in name:
-        setp(mi, 'Opacity', 0.28 if 'int' not in name else 0.35)
-        setp(mi, 'RoughLow', 0.01); setp(mi, 'RoughHigh', 0.03)
-    elif 'mirror' in name:
+    parent = mi.get_editor_property('parent')
+    if parent and parent.get_name() in ('M_CarPaint', 'M_CarGlass'):
+        continue   # paint and glass are fully set up by setup_car (setup_world.py)
+    if 'mirror' in name:
         setp(mi, 'Metallic', 1.0); setp(mi, 'RoughLow', 0.02); setp(mi, 'RoughHigh', 0.05)
     elif 'chrome' in name or 'exhaust' in name or name.startswith('metal'):
         setp(mi, 'Metallic', 1.0); setp(mi, 'RoughLow', 0.05); setp(mi, 'RoughHigh', 0.12)
@@ -27,7 +23,7 @@ for path in unreal.EditorAssetLibrary.list_assets(root, recursive=False):
     elif 'tyre' in name or 'tire' in name or 'rubber' in name:
         setp(mi, 'Metallic', 0.0); setp(mi, 'RoughLow', 0.82); setp(mi, 'RoughHigh', 0.95)
     elif 'light' in name and 'rpm' not in name:
-        setp(mi, 'Emissive', 6.0); setp(mi, 'RoughLow', 0.05); setp(mi, 'RoughHigh', 0.1)
+        setp(mi, 'EmissiveNight', 4.0); setp(mi, 'RoughLow', 0.05); setp(mi, 'RoughHigh', 0.1)   # lit only when the world is dark; the game drives 'Emissive'
     elif 'bbs' in name or 'rim' in name:
         setp(mi, 'Metallic', 0.9); setp(mi, 'RoughLow', 0.18); setp(mi, 'RoughHigh', 0.3)
     else:

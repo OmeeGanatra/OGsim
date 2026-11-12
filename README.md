@@ -59,3 +59,14 @@ Font License (licences in `branding/fonts`).
 - **Display**: the picture size is set at launch (full screen at the desktop size, or `-ResX= -ResY=` for a window), never read from saved settings.
 - **Cars**: seven installed (M4 GT3, F10 M5, E46 M3, E92 M3, X5 E53, X6 M, M135i), ten paint colours, all-wheel drive for the SUVs.
 - **Test flags**: `-OgKeys` (keyboard-style steering taps), `-OgHandsOff=<kmh>` (lane keeping), `-OgBot=<kmh>` (a key-pressing driver in traffic; add `-OgShotEvery=<s>`), `-OgPaint=<n>`.
+
+## v2.2 changes
+
+- **Cars**: real paint, interiors and glass on all seven (material rebuild: `Scripts/car_masters.py`, `car_rematerial.py`); brake and head lamps lit from each car's own lens materials (`<id>_lights.json`); analog dash needles (`needles` in the spec).
+- **Brakes**: never weaker than the front tyres' limit, slightly more bite (130-0 km/h in about 48 m for the road cars).
+- **Controllers**: Xbox / PlayStation pads (rumble) through Apple's controller framework, generic HID pads and wheels through Unreal's HID reader; `pad_mode.py` picks at launch. `-OgPadTest` checks what arrives.
+- **Force feedback groundwork**: `AOgCar::SteerTorqueNm()` exports the front-axle aligning torque for a future wheel.
+- **Menu**: redesigned garage, with paint swatches, DISPLAY (full screen or 16:9 windows) and QUALITY (render scale) rows; full screen lays out below the MacBook notch.
+- **Graphics**: late-afternoon sun, sea haze, filmic tone curve, contact shadows; new sea, tower, road, concrete and traffic materials (`Scripts/env_materials.py`).
+- **Crashes**: new impact sound set (`branding/make_crash_sounds.py`, sources and the one CC BY 4.0 credit in `branding/SOUND_SOURCES.md`); contacts under 30 km/h cost the combo, not the run.
+- **Test flags**: `-OgBrakeTest`, `-OgDay`, `-OgSpawn=<n>`; scripted runs no longer write the player profile.
