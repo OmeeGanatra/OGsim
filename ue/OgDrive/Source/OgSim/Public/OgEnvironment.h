@@ -38,6 +38,9 @@ public:
 	void UpdateLampPool(const TArray<FTransform>& Heads, float N);
 	/** Speed feel: motion blur, vignette and lens fringe grow gently with road speed. */
 	void SetSpeed(float Kmh);
+	/** Heavy lighting (Lumen global illumination and reflections) on or off: the TURBO graphics profile. */
+	void SetLumen(bool bOn);
+	bool bLumen = false;
 
 	// ---- weather. The game mode picks it (menu), calls TickWeather every frame, and feeds Weather() to the car.
 	void SetWeather(EOgWeather W, bool bInstant = false);

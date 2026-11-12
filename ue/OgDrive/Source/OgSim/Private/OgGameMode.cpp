@@ -130,6 +130,38 @@ FString AOgGameMode::QualityLabel() const
 	return FString::Printf(TEXT("%s  %d x %d"), Q.Name, Sz.X * Q.Percent / 100, Sz.Y * Q.Percent / 100);
 }
 
+void AOgGameMode::ApplyGraphics()
+{
+	GraphicsIdx = FMath::Clamp(GraphicsIdx, 0, 1);
+	// Every setting is written in both profiles, so switching in the menu really switches.
+	static const TCHAR* Standard[] = {
+		TEXT("r.DynamicGlobalIlluminationMethod 0"), TEXT("r.ReflectionMethod 2"), TEXT("r.Lumen.DiffuseIndirect.Allow 0"), TEXT("r.Lumen.Reflections.Allow 0"),
+		TEXT("r.Shadow.Virtual.Enable 0"), TEXT("r.Shadow.MaxCSMResolution 2048"), TEXT("r.Shadow.CSM.MaxCascades 3"), TEXT("r.Shadow.DistanceScale 0.8"),
+		TEXT("r.AntiAliasingMethod 2"), TEXT("r.TemporalAA.Quality 1"), TEXT("t.MaxFPS 120"), TEXT("r.VSync 0"), TEXT("r.VolumetricCloud 0"),
+		TEXT("r.SSR.Quality 3"), TEXT("r.MotionBlurQuality 3"), TEXT("r.BloomQuality 3"), TEXT("r.LensFlareQuality 0"), TEXT("r.DistanceFieldAO 0"),
+		TEXT("r.TranslucencyLightingVolume.Dim 16"), TEXT("r.TranslucencyLightingVolume.Blur 0"), TEXT("r.ContactShadows 1"), TEXT("r.AmbientOcclusionLevels 2"),
+		TEXT("r.Tonemapper.Sharpen 0.6"), TEXT("r.SkyAtmosphere.FastSkyLUT 1"), TEXT("r.ViewDistanceScale 1"), TEXT("r.StaticMeshLODDistanceScale 1"), TEXT("r.SkeletalMeshLODBias 0"),
+		TEXT("r.MaxAnisotropy 8"), TEXT("r.Streaming.PoolSize 1500"), TEXT("r.Lumen.HardwareRayTracing 0")};
+	// TURBO: Lumen global illumination and reflections (the city lights and the sky actually light the road and the
+	// cars), virtual shadow maps (sharp shadows from every lamp post and car at any distance), temporal super
+	// resolution, distance-field ambient occlusion, full-quality blur / bloom / reflections, longer view and detail
+	// distances, hardware ray tracing for Lumen where the graphics card has it, and no frame-rate cap.
+	static const TCHAR* Turbo[] = {
+		TEXT("r.DynamicGlobalIlluminationMethod 1"), TEXT("r.ReflectionMethod 1"), TEXT("r.Lumen.DiffuseIndirect.Allow 1"), TEXT("r.Lumen.Reflections.Allow 1"),
+		TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor 16"), TEXT("r.Lumen.Reflections.DownsampleFactor 1"), TEXT("r.Lumen.TraceMeshSDFs 1"),
+		TEXT("r.Shadow.Virtual.Enable 1"), TEXT("r.Shadow.Virtual.ResolutionLodBiasDirectional -0.5"), TEXT("r.Shadow.DistanceScale 1.5"), TEXT("r.Shadow.MaxCSMResolution 4096"), TEXT("r.Shadow.CSM.MaxCascades 4"),
+		TEXT("r.AntiAliasingMethod 4"), TEXT("r.TSR.History.ScreenPercentage 200"), TEXT("t.MaxFPS 0"), TEXT("r.VSync 0"), TEXT("r.VolumetricCloud 0"),
+		TEXT("r.SSR.Quality 4"), TEXT("r.MotionBlurQuality 4"), TEXT("r.BloomQuality 5"), TEXT("r.LensFlareQuality 2"), TEXT("r.DistanceFieldAO 1"),
+		TEXT("r.TranslucencyLightingVolume.Dim 64"), TEXT("r.TranslucencyLightingVolume.Blur 1"), TEXT("r.ContactShadows 1"), TEXT("r.AmbientOcclusionLevels 3"),
+		TEXT("r.Tonemapper.Sharpen 0.4"), TEXT("r.SkyAtmosphere.FastSkyLUT 1"), TEXT("r.ViewDistanceScale 2"), TEXT("r.StaticMeshLODDistanceScale 0.5"), TEXT("r.SkeletalMeshLODBias -1"),
+		TEXT("r.MaxAnisotropy 16"), TEXT("r.Streaming.PoolSize 4000"), TEXT("r.Lumen.HardwareRayTracing 1")};
+	if (GraphicsIdx == 1) for (const TCHAR* C : Turbo) GEngine->Exec(GetWorld(), C);
+	else for (const TCHAR* C : Standard) GEngine->Exec(GetWorld(), C);
+	if (Env) Env->SetLumen(GraphicsIdx == 1);
+	if (!bFixedQuality && Displays.Num() > 0) ApplyDisplay();   // the anti-aliasing change resets the render scale
+	UE_LOG(LogTemp, Display, TEXT("OG GRAPHICS %s"), GraphicsIdx == 1 ? TEXT("TURBO") : TEXT("STANDARD"));
+}
+
 void AOgGameMode::ApplyDisplay()
 {
 	QualityIdx = FMath::Clamp(QualityIdx, 0, (int32)UE_ARRAY_COUNT(GQuality) - 1);
@@ -162,6 +194,7 @@ void AOgGameMode::LoadProfile()
 		else if (K == TEXT("spawn")) SpawnIdx = FCString::Atoi(*V);
 		else if (K == TEXT("weather")) WeatherIdx = FMath::Clamp(FCString::Atoi(*V), 0, (int32)EOgWeather::Num - 1);
 		else if (K == TEXT("damage")) DamageIdx = FMath::Clamp(FCString::Atoi(*V), 0, 2);
+		else if (K == TEXT("graphics")) GraphicsIdx = FCString::Atoi(*V);
 		else if (K == TEXT("display")) DisplayIdx = FCString::Atoi(*V);
 		else if (K == TEXT("quality")) QualityIdx = FCString::Atoi(*V);
 		else if (K == TEXT("paint")) PaintIdx = FMath::Clamp(FCString::Atoi(*V), 0, (int32)UE_ARRAY_COUNT(GPaints) - 1);
@@ -173,8 +206,8 @@ void AOgGameMode::LoadProfile()
 void AOgGameMode::SaveProfile() const
 {
 	if (bTestRun) return;   // scripted test runs never touch the player's saved choices or totals
-	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\npaint=%d\ndisplay=%d\nquality=%d\nweather=%d\ndamage=%d\n"), Best, Lifetime,
-		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density, PaintIdx, DisplayIdx, QualityIdx, WeatherIdx, DamageIdx);
+	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\npaint=%d\ndisplay=%d\nquality=%d\nweather=%d\ndamage=%d\ngraphics=%d\n"), Best, Lifetime,
+		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density, PaintIdx, DisplayIdx, QualityIdx, WeatherIdx, DamageIdx, GraphicsIdx);
 	FFileHelper::SaveStringToFile(Text, *(FPaths::ProjectSavedDir() / TEXT("OgProfile.txt")));
 }
 
@@ -216,21 +249,12 @@ void AOgGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	LoadProfile();
-	// Default = fast profile for the M1 Pro: no Lumen, cascaded shadows, screen-space reflections, 120 fps cap.
-	// -OgHigh keeps Lumen + virtual shadow maps (about 40 fps).
-	if (!FParse::Param(FCommandLine::Get(), TEXT("OgHigh")))
-		for (const TCHAR* Cmd : {TEXT("r.AntiAliasingMethod 2"), TEXT("r.ScreenPercentage 67"), TEXT("t.MaxFPS 120"), TEXT("r.VSync 0"),
-		                         TEXT("r.Lumen.DiffuseIndirect.Allow 0"), TEXT("r.Lumen.Reflections.Allow 0"), TEXT("r.Shadow.Virtual.Enable 0"),
-		                         TEXT("r.Shadow.CSM.MaxCascades 2"), TEXT("r.Shadow.DistanceScale 0.6"), TEXT("r.VolumetricCloud 0"),
-		                         TEXT("r.SSR.Quality 3"), TEXT("r.MotionBlurQuality 3"),
-		                         TEXT("r.TranslucencyLightingVolume.Dim 16"), TEXT("r.TranslucencyLightingVolume.Blur 0"), TEXT("r.LensFlareQuality 0"), TEXT("r.DistanceFieldAO 0"),
-		                         TEXT("r.BloomQuality 3"), TEXT("r.TemporalAA.Quality 1"),
-		                         TEXT("r.ContactShadows 1"), TEXT("r.AmbientOcclusionLevels 2"), TEXT("r.Tonemapper.Sharpen 0.6"), TEXT("r.SkyAtmosphere.FastSkyLUT 1"),
-		                         TEXT("r.Shadow.MaxCSMResolution 2048"), TEXT("r.Shadow.CSM.MaxCascades 3"), TEXT("r.Shadow.DistanceScale 0.8")})
-			GEngine->Exec(GetWorld(), Cmd);
-	else
-		for (const TCHAR* Cmd : {TEXT("r.AntiAliasingMethod 2"), TEXT("r.ScreenPercentage 80"), TEXT("t.MaxFPS 60"), TEXT("r.Lumen.ScreenProbeGather.DownsampleFactor 32"), TEXT("r.Lumen.Reflections.DownsampleFactor 2")})
-			GEngine->Exec(GetWorld(), Cmd);
+	// Graphics profile: STANDARD is tuned for laptops (it is what the M1 Pro runs); TURBO switches the heavy lighting
+	// back on for a PC with a real graphics card. Windows starts in TURBO, the Mac in STANDARD; the menu changes it.
+	if (GraphicsIdx < 0) GraphicsIdx = PLATFORM_WINDOWS ? 1 : 0;
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgHigh")) || FParse::Param(FCommandLine::Get(), TEXT("OgTurbo"))) GraphicsIdx = 1;
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgStandard"))) GraphicsIdx = 0;
+	ApplyGraphics();
 	// -OgCvars="r.X 1;r.Y 2" for A/B tests
 	FString Extra;
 	if (FParse::Value(FCommandLine::Get(), TEXT("OgCvars="), Extra, false))
@@ -284,6 +308,7 @@ void AOgGameMode::BeginPlay()
 	Night = NightTarget = bNightSel ? 1.f : 0.f;
 	Env->SetNight(Night);
 	Env->SetWeather((EOgWeather)WeatherIdx, true);
+	Env->SetLumen(GraphicsIdx == 1);
 	Traffic->SetDensity(Density);
 	SpawnPlayer(Cars.IsValidIndex(CarIdx) ? Cars[CarIdx].Id : FString(), Spawns[SpawnIdx].DistCm);
 	if (bSkip) StartDrive();
@@ -377,9 +402,9 @@ void AOgGameMode::TickMenu(float Dt)
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC || Cars.Num() == 0) return;
-	const int32 Rows = 8;
+	const int32 Rows = 9;
 	// Rows are stored by what they are, shown in a friendlier order (see AOgHUD::DrawMenu): up / down walk the shown order.
-	static const int32 Order[8] = {0, 4, 1, 2, 7, 3, 8, 6};
+	static const int32 Order[9] = {0, 4, 1, 2, 7, 3, 8, 5, 6};
 	int32 Slot = 0; for (int32 i = 0; i < Rows; ++i) if (Order[i] == MenuRow) Slot = i;
 	if (AnyKey(PC, {EKeys::Up, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_LeftStick_Up})) { MenuRow = Order[(Slot + Rows - 1) % Rows]; Sfx(TEXT("ui_move"), 0.5f); }
 	if (AnyKey(PC, {EKeys::Down, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_LeftStick_Down})) { MenuRow = Order[(Slot + 1) % Rows]; Sfx(TEXT("ui_move"), 0.5f); }
@@ -401,7 +426,7 @@ void AOgGameMode::TickMenu(float Dt)
 		else if (MenuRow == 2) { bNightSel = !bNightSel; NightTarget = bNightSel ? 1.f : 0.f; PlayerCar->SetHeadlights(bNightSel); }
 		else if (MenuRow == 7) { WeatherIdx = (WeatherIdx + Step + (int32)EOgWeather::Num) % (int32)EOgWeather::Num; Env->SetWeather((EOgWeather)WeatherIdx); }
 		else if (MenuRow == 8) { DamageIdx = (DamageIdx + Step + 3) % 3; PlayerCar->SetDamageMode((EOgDamageMode)DamageIdx); }
-		else if (MenuRow == 5) { if (!bCustomSize && Displays.Num() > 1) { DisplayIdx = (DisplayIdx + Step + Displays.Num()) % Displays.Num(); ApplyDisplay(); } }
+		else if (MenuRow == 5) { GraphicsIdx = 1 - FMath::Clamp(GraphicsIdx, 0, 1); ApplyGraphics(); }
 		else if (MenuRow == 6) { QualityIdx = (QualityIdx + Step + UE_ARRAY_COUNT(GQuality)) % UE_ARRAY_COUNT(GQuality); ApplyDisplay(); }
 		else if (MenuRow == 4) { PaintIdx = (PaintIdx + Step + UE_ARRAY_COUNT(GPaints)) % UE_ARRAY_COUNT(GPaints); PlayerCar->SetPaint(PaintColor()); }
 		else { Density = (Density + Step + 3) % 3; Traffic->SetDensity(Density); Traffic->Populate(Spawns[SpawnIdx].DistCm); }

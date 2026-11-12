@@ -87,6 +87,7 @@ public:
 	TArray<FOgDisplayMode> Displays;
 	int32 DisplayIdx = 0, QualityIdx = 1, ScreenW = 1920, ScreenH = 1080, NotchPx = 0;
 	int32 WeatherIdx = 0, DamageIdx = 2;   // EOgWeather, EOgDamageMode
+	int32 GraphicsIdx = -1;                // 0 standard (laptop), 1 turbo (PC graphics card); -1 = pick by platform
 	bool bCustomSize = false, bFixedQuality = false, bMenuPad = false;
 	FString DisplayLabel() const;
 	FString QualityLabel() const;
@@ -110,6 +111,7 @@ public:
 
 private:
 	void ApplyDisplay();
+	void ApplyGraphics();
 	void SpawnWorld();
 	void SpawnPlayer(const FString& CarId, float DistCm);
 	void BuildMenuData();

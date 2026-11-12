@@ -18,9 +18,12 @@ run on Windows yet, so the first build may need small compiler fixes (see the en
 
 ## What is different from the Mac
 - Xbox controllers work directly, rumble included. No extra script is needed (`pad_mode.py` is Mac-only).
-- The game's own graphics profile (set in `OgGameMode.cpp`, `BeginPlay`) is tuned for an Apple M1 Pro: no Lumen, no
-  virtual shadow maps, 67% render scale. Start with `play.bat -OgHigh` to try the heavier profile on a strong GPU, and
-  use the QUALITY row in the menu for render scale.
+- **Graphics: TURBO.** On Windows the game starts in the TURBO graphics profile: Lumen global illumination and
+  reflections (hardware ray traced where the card supports it), virtual shadow maps, temporal super resolution,
+  distance-field ambient occlusion, full-quality blur / bloom / reflections, doubled view distance, no frame cap.
+  The GRAPHICS row in the menu switches between TURBO and STANDARD (the laptop profile the Mac uses); RENDER SCALE
+  sets how many pixels are drawn. `play.bat -OgStandard` or `-OgTurbo` forces one. Nanite is not used: the meshes
+  were imported without it.
 - Saved scores and settings live in `ue\OgDrive\Saved\OgProfile.txt` and are per machine (not in git).
 
 ## If the first build fails

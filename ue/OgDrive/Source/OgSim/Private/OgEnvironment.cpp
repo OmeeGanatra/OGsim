@@ -443,3 +443,12 @@ void AOgEnvironment::TickWeather(float Dt, const FVector& CamPos, const FVector&
 
 	ApplyLook();
 }
+
+void AOgEnvironment::SetLumen(bool bOn)
+{
+	// Global illumination and reflections: Lumen in the TURBO graphics profile, none / screen-space in STANDARD.
+	FPostProcessSettings& S = Post->Settings;
+	S.bOverride_DynamicGlobalIlluminationMethod = true; S.DynamicGlobalIlluminationMethod = bOn ? EDynamicGlobalIlluminationMethod::Lumen : EDynamicGlobalIlluminationMethod::None;
+	S.bOverride_ReflectionMethod = true; S.ReflectionMethod = bOn ? EReflectionMethod::Lumen : EReflectionMethod::ScreenSpace;
+	bLumen = bOn;
+}

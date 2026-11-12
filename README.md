@@ -83,3 +83,12 @@ Font License (licences in `branding/fonts`).
 ## Windows
 
 See [WINDOWS.md](WINDOWS.md): clone, then run `ue\\OgDrive\\play.bat`. The game content is in this repository so a fresh clone can build and run; the repository must stay private because the car models are converted from third-party mods.
+
+## v2.4 changes
+
+- Project and modules renamed **OgSim**. The game always runs full screen.
+- **Damage** (menu: Off / Cosmetic / Realistic): punctures and blowouts, toe and camber knocked out, buckled rims, collapsed suspension, radiator leaks and overheating, engine power loss and misfire, broken lamps and glass, crumpled and scraped bodywork, steam and oil smoke, a damage panel. R repairs.
+- **Weather** (menu): clear, cloudy, overcast, rain, thunderstorm, snow, with wind; wet and snowy road materials, grip changes, spray.
+- **Graphics** (menu): STANDARD (laptop) or TURBO (full lighting; default on Windows).
+- Traffic wrecks no longer get launched; exhaust flames from each car's `flames.ini`; cockpit camera anchored to each car's steering wheel; mirror placeholder textures replaced.
+- Test flags: `-OgDamageTest`, `-OgWeather=<0..5>`, `-OgDamage=<0..2>`, `-OgTurbo` / `-OgStandard`, `-OgFlames`, `-OgCam=<n>`. Test photographs are rendered off-screen (`OgShot`) so they work in full screen.

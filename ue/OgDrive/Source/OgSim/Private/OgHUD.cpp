@@ -271,19 +271,18 @@ void AOgHUD::DrawMenu(AOgGameMode* GM)
 	if (GM->Cars.Num() == 0) { Txt(TEXT("NO CARS INSTALLED"), W / 2, H / 2, 60 * U, Hot, Centre, true); return; }
 	const FOgCarInfo& Car = GM->Cars[GM->CarIdx];
 	static const TCHAR* DensityName[3] = {TEXT("LIGHT"), TEXT("BUSY"), TEXT("RUSH HOUR")};
-	static const TCHAR* Labels[9] = {TEXT("CAR"), TEXT("START"), TEXT("TIME"), TEXT("TRAFFIC"), TEXT("PAINT"), TEXT("DISPLAY"), TEXT("QUALITY"), TEXT("WEATHER"), TEXT("DAMAGE")};
+	static const TCHAR* Labels[9] = {TEXT("CAR"), TEXT("START"), TEXT("TIME"), TEXT("TRAFFIC"), TEXT("PAINT"), TEXT("GRAPHICS"), TEXT("RENDER SCALE"), TEXT("WEATHER"), TEXT("DAMAGE")};
 	static const TCHAR* DamageName[3] = {TEXT("OFF"), TEXT("COSMETIC"), TEXT("REALISTIC")};
-	static const int32 Order[8] = {0, 4, 1, 2, 7, 3, 8, 6};   // on-screen order: car, paint, start, time, weather, traffic, damage, quality (the game is always full screen)
-	const FString Values[9] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)], GM->PaintName(), GM->DisplayLabel(), GM->QualityLabel(), AOgEnvironment::WeatherName((EOgWeather)GM->WeatherIdx), DamageName[FMath::Clamp(GM->DamageIdx, 0, 2)]};
+	static const int32 Order[9] = {0, 4, 1, 2, 7, 3, 8, 5, 6};   // on-screen order: car, paint, start, time, weather, traffic, damage, quality (the game is always full screen)
+	const FString Values[9] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)], GM->PaintName(), FString(GM->GraphicsIdx == 1 ? TEXT("TURBO  ·  full lighting") : TEXT("STANDARD  ·  laptop")), GM->QualityLabel(), AOgEnvironment::WeatherName((EOgWeather)GM->WeatherIdx), DamageName[FMath::Clamp(GM->DamageIdx, 0, 2)]};
 
 	// Settings column.
 	const float X0 = M - (1.f - Ease) * 40 * U, Y0 = 150 * U, RowH = 60 * U, ColW = 500 * U;
-	for (int32 Slot = 0; Slot < 8; ++Slot)
+	for (int32 Slot = 0; Slot < 9; ++Slot)
 	{
 		const int32 r = Order[Slot];
 		const bool bSel = r == GM->MenuRow;
-		const float Y = Y0 + Slot * RowH + (Slot >= 7 ? 18 * U : 0.f);
-		if (GM->MenuRow == 5) GM->MenuRow = 6;   // display settings sit a little apart from the drive settings
+		const float Y = Y0 + Slot * RowH + (Slot >= 7 ? 18 * U : 0.f);   // display settings sit a little apart from the drive settings
 		const float A = In * (bSel ? 1.f : 0.62f);
 		Txt(Labels[r], X0, Y + 3 * U, 17 * U, Fade(bSel ? Cyan : White, bSel ? In : 0.5f * In), Left, false, false);
 		float Sz = (bSel ? 30 : 26) * U; const float Need = Measure(Values[r], Sz).X, Room = ColW - 70 * U; if (Need > Room) Sz *= Room / Need;

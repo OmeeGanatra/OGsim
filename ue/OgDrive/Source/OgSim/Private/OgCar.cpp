@@ -23,6 +23,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "HAL/FileManager.h"
+#include "Engine/Texture.h"
 #include "Components/PointLightComponent.h"
 #include "GameFramework/ForceFeedbackEffect.h"
 #include "Misc/PackageName.h"
@@ -321,6 +322,22 @@ void AOgCar::BeginPlay()
 	Rpm = Spec.IdleRPM;
 	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoTC"))) bTC = false;
 	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoLane"))) bSteerAssist = false;   // tests: direct steering (J off)   // tests: wheelspin on demand
+	// Mirror glass: the mods map a "MIRROR_PLACEMENT" guide picture there (Assetto Corsa swaps in a live reflection).
+	// Shown as-is it reads LEFT / CENTRAL in red and green, so those surfaces become plain polished mirror instead.
+	if (UTexture* WhiteTex = LoadObject<UTexture>(nullptr, TEXT("/Game/Og/Materials/Base/T_White.T_White")))
+		for (int32 i = 0; i < Mesh->GetNumMaterials(); ++i)
+		{
+			UMaterialInterface* Mi = Mesh->GetMaterial(i);
+			UTexture* BaseTex = nullptr;
+			if (!Mi || !Mi->GetTextureParameterValue(FHashedMaterialParameterInfo(TEXT("BaseTex")), BaseTex) || !BaseTex || !BaseTex->GetName().Contains(TEXT("MIRROR_PLACEMENT"), ESearchCase::IgnoreCase)) continue;
+			if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(i))
+			{
+				D->SetTextureParameterValue(TEXT("BaseTex"), WhiteTex);
+				D->SetVectorParameterValue(TEXT("Color"), FLinearColor(0.62f, 0.66f, 0.7f));
+				D->SetScalarParameterValue(TEXT("Metallic"), 1.f); D->SetScalarParameterValue(TEXT("RoughLow"), 0.03f); D->SetScalarParameterValue(TEXT("RoughHigh"), 0.05f);
+				D->SetScalarParameterValue(TEXT("Emissive"), 0.f);
+			}
+		}
 	BuildParts();
 	LoadSound();
 	LoadLights();
@@ -411,8 +428,11 @@ void AOgCar::BuildParts()
 	}
 	// The driver's eyes: where the mod's author put them, moved back and up a little so more of the cabin, the dials
 	// and the steering wheel are in the picture. Cars without that data sit behind and above the wheel hub.
-	if (S.bEye) CockpitEye = S.Eye + FVector(-12.f, 0.f, 9.f);
-	else if (S.bSteer) CockpitEye = S.SteerPos + FVector(-70.f, 0.f, 36.f);
+	// Height and distance are taken from the steering wheel when the model has one as a separate part (the mods' own
+	// eye heights vary by 40 cm between cars and several put the camera in the roof lining); the mod's eye point gives
+	// the sideways position, and is the fallback for a car without a separate wheel.
+	if (S.bSteer) CockpitEye = FVector(S.SteerPos.X - 64.f, S.bEye ? S.Eye.Y : S.SteerPos.Y, S.SteerPos.Z + 25.f);
+	else if (S.bEye) CockpitEye = S.Eye + FVector(-12.f, 0.f, 9.f);
 
 	// Tailpipe flames: two crossed sheets per pipe, shown for an instant on overrun pops, hard upshifts and the limiter.
 	{
@@ -1439,7 +1459,7 @@ void AOgCar::PushDamageToMaterials()
 			M->SetVectorParameterValue(*FString::Printf(TEXT("Dent%d"), k), FLinearColor(Dn.Pos.X, Dn.Pos.Y, Dn.Pos.Z, Dn.Radius));
 			M->SetVectorParameterValue(*FString::Printf(TEXT("DentDir%d"), k), FLinearColor(Dn.Dir.X, Dn.Dir.Y, Dn.Dir.Z, Dn.Depth));
 		}
-		M->SetScalarParameterValue(TEXT("Shatter"), Dmg.Glass);
+		M->SetScalarParameterValue(TEXT("Shatter"), Dmg.Glass * 0.55f);   // glass near a dent crazes fully on its own; the rest only cracks
 	}
 }
 
