@@ -314,11 +314,88 @@ void AOgRoad::BuildCity()
 		for (const FVector2D& S : Samples) if (FVector2D::DistSquared(S, P) < Radius * Radius) return false;
 		return true;
 	};
+	// Roof clutter (plant rooms, lift overruns, water tanks, masts) is plain concrete: it is what breaks up the flat
+	// tops and gives the skyline its ragged edge.
+	UHierarchicalInstancedStaticMeshComponent* Roofs = NewHism(TEXT("Rooftops"), CubeMesh, Load<UMaterialInterface>(TEXT("/Game/Og/Materials/M_Concrete.M_Concrete")));
+	Roofs->SetCastShadow(false);
+	// One box of a building. Offsets are in the building's own frame (metres), Z0 is the height of the box's base.
+	auto Box = [&](UHierarchicalInstancedStaticMeshComponent* To, const FVector2D& P, float Yaw, const FVector2D& Off, float W, float Dp, float Z0, float H, float Seed)
+	{
+		const FVector2D O = Off.GetRotated(Yaw);
+		const int32 I = To->AddInstance(FTransform(FRotator(0, Yaw, 0), FVector(P.X + O.X, P.Y + O.Y, Z0 + H / 2) * M, FVector(W, Dp, H)), true);
+		if (To == B) B->SetCustomDataValue(I, 0, Seed, false);
+	};
+	// The things that sit on a roof.
+	auto RoofTop = [&](const FVector2D& P, float Yaw, const FVector2D& Off, float W, float Dp, float Z, bool bTall)
+	{
+		const float Pw = W * R.FRandRange(0.3f, 0.55f), Pd = Dp * R.FRandRange(0.3f, 0.5f);
+		Box(Roofs, P, Yaw, Off + FVector2D(R.FRandRange(-0.15f, 0.15f) * W, R.FRandRange(-0.15f, 0.15f) * Dp), Pw, Pd, Z, R.FRandRange(3.f, bTall ? 9.f : 5.f), 0);   // plant room / lift overrun
+		const int32 Tanks = bTall ? R.RandRange(0, 2) : R.RandRange(1, 3);   // Mumbai's rooftop water tanks
+		for (int32 k = 0; k < Tanks; ++k)
+			Box(Roofs, P, Yaw, Off + FVector2D(R.FRandRange(-0.38f, 0.38f) * W, R.FRandRange(-0.38f, 0.38f) * Dp), R.FRandRange(2.2f, 3.6f), R.FRandRange(2.2f, 3.6f), Z, R.FRandRange(2.f, 3.4f), 0);
+		Box(Roofs, P, Yaw, Off, W + 0.5f, Dp + 0.5f, Z - 0.2f, 1.3f, 0);   // parapet band
+		if (bTall && R.FRand() < 0.35f) Box(Roofs, P, Yaw, Off + FVector2D(R.FRandRange(-0.2f, 0.2f) * W, 0), 0.7f, 0.7f, Z, R.FRandRange(14.f, 38.f), 0);   // mast
+	};
 	auto Place = [&](const FVector2D& P, float W, float Dp, float H, float Yaw)
 	{
-		if (!Land.IsInside(P) || P.Y < CoastY + 60 || !ClearOfRoad(P, FMath::Max(W, Dp) * 0.75f + 24.f)) return;
-		const int32 I = B->AddInstance(FTransform(FRotator(0, Yaw, 0), FVector(P.X, P.Y, H / 2) * M, FVector(W, Dp, H)), true);
-		B->SetCustomDataValue(I, 0, R.FRand(), false);
+		if (!Land.IsInside(P) || P.Y < CoastY + 60 || !ClearOfRoad(P, FMath::Max(W, Dp) * 0.85f + 26.f)) return;
+		const float Seed = R.FRand();
+		const FVector2D O(0, 0);
+		if (H < 70.f)
+		{
+			// Low and mid-rise: a block, sometimes with a lower wing, always with something on the roof.
+			Box(B, P, Yaw, O, W, Dp, 0, H, Seed);
+			RoofTop(P, Yaw, O, W, Dp, H, false);
+			if (R.FRand() < 0.35f)
+			{
+				const float Ww = W * R.FRandRange(0.5f, 0.8f), Wd = Dp * R.FRandRange(0.5f, 0.9f), Wh = H * R.FRandRange(0.35f, 0.75f);
+				const FVector2D Wo((W + Ww) * 0.5f * (R.FRand() < 0.5f ? -1.f : 1.f), R.FRandRange(-0.25f, 0.25f) * Dp);
+				Box(B, P, Yaw, Wo, Ww, Wd, 0, Wh, Seed);
+				RoofTop(P, Yaw, Wo, Ww, Wd, Wh, false);
+			}
+			return;
+		}
+		const int32 Kind = R.RandRange(0, 3);
+		const float PodH = R.FRandRange(14.f, 26.f);
+		if (R.FRand() < 0.7f) { Box(B, P, Yaw, O, W * 1.35f, Dp * 1.35f, 0, PodH, Seed); Box(Roofs, P, Yaw, O, W * 1.35f + 0.5f, Dp * 1.35f + 0.5f, PodH - 0.2f, 1.2f, 0); }   // parking / retail podium
+		if (Kind == 0)
+		{
+			// Setback tower: shaft, a narrower upper stage, a crown.
+			const float H1 = H * R.FRandRange(0.6f, 0.78f), H2 = H - H1;
+			Box(B, P, Yaw, O, W, Dp, 0, H1, Seed);
+			Box(B, P, Yaw, O, W * 0.74f, Dp * 0.74f, H1, H2, Seed);
+			Box(Roofs, P, Yaw, O, W + 0.5f, Dp + 0.5f, H1 - 0.2f, 1.3f, 0);
+			RoofTop(P, Yaw, O, W * 0.74f, Dp * 0.74f, H, true);
+		}
+		else if (Kind == 1)
+		{
+			// Two slabs of different heights sharing a core.
+			const float Ha = H, Hb = H * R.FRandRange(0.62f, 0.86f), Sw = W * 0.56f;
+			const FVector2D Oa(-Sw * 0.5f, Dp * 0.08f), Ob(Sw * 0.5f, -Dp * 0.08f);
+			Box(B, P, Yaw, Oa, Sw, Dp, 0, Ha, Seed); Box(B, P, Yaw, Ob, Sw, Dp * 0.9f, 0, Hb, Seed);
+			RoofTop(P, Yaw, Oa, Sw, Dp, Ha, true); RoofTop(P, Yaw, Ob, Sw, Dp * 0.9f, Hb, true);
+		}
+		else if (Kind == 2)
+		{
+			// Stepped tower: three tiers.
+			float Z = 0, Sc = 1.f;
+			for (int32 k = 0; k < 3; ++k)
+			{
+				const float Th = H * (k == 0 ? 0.5f : k == 1 ? 0.3f : 0.2f);
+				Box(B, P, Yaw, O, W * Sc, Dp * Sc, Z, Th, Seed);
+				Z += Th;
+				if (k < 2) Box(Roofs, P, Yaw, O, W * Sc + 0.5f, Dp * Sc + 0.5f, Z - 0.2f, 1.3f, 0);
+				Sc *= 0.78f;
+			}
+			RoofTop(P, Yaw, O, W * 0.6f, Dp * 0.6f, H, true);
+		}
+		else
+		{
+			// Plain shaft with a slim service core standing proud of one face and above the roof.
+			Box(B, P, Yaw, O, W, Dp, 0, H, Seed);
+			Box(Roofs, P, Yaw, FVector2D(0, Dp * 0.5f + 1.6f), W * 0.28f, 3.4f, 0, H + R.FRandRange(4.f, 9.f), 0);
+			RoofTop(P, Yaw, O, W, Dp, H, true);
+		}
 	};
 
 	// Street-front blocks along the loop, then a deeper skyline grid.
@@ -342,7 +419,8 @@ void AOgRoad::BuildCity()
 			if (R.FRand() < 0.25f) continue;
 			const float Dist = FVector2D(X - 1000, Y - 0).Size();   // denser, taller core near the middle of the city side
 			const float Tall = FMath::Clamp(1.f - Dist / 4500.f, 0.f, 1.f);
-			const float H = R.FRand() < 0.08f + 0.25f * Tall ? R.FRandRange(80, 260) : R.FRandRange(10, 45);
+			const float Roll = R.FRand();
+			const float H = Roll < 0.012f * Tall ? R.FRandRange(280, 340) : Roll < 0.08f + 0.25f * Tall ? R.FRandRange(80, 260) : Roll < 0.45f ? R.FRandRange(34, 68) : R.FRandRange(10, 34);
 			Place(FVector2D(X + R.FRandRange(-18, 18), Y + R.FRandRange(-18, 18)), R.FRandRange(18, 40), R.FRandRange(18, 36), H, R.FRandRange(-10, 10));
 		}
 }

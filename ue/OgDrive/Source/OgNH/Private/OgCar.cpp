@@ -133,6 +133,7 @@ bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
 	S.SteerMaxRad = N(TEXT("steer_max_rad"), 0.52f); S.IdleRPM = N(TEXT("idle_rpm"), 900); S.MaxRPM = N(TEXT("limiter_rpm"), 7000);
 	S.PeakTorqueNm = N(TEXT("peak_torque_nm"), 500); S.CoastTorqueNm = N(TEXT("coast_torque_nm"), 80);
 	S.TurboSpoolS = N(TEXT("turbo_spool_s"), 0.3f); S.TurboFallS = N(TEXT("turbo_fall_s"), 1.f);
+	S.BoostGamma = FMath::Clamp(N(TEXT("boost_gamma"), 1.f), 0.5f, 3.f); S.BoostBar = N(TEXT("boost_bar"), 0.f);
 	S.FinalDrive = N(TEXT("final_drive"), 3.2f); S.ShiftUpS = N(TEXT("shift_up_s"), 0.1f); S.ShiftDnS = N(TEXT("shift_dn_s"), 0.15f);
 	S.DiffPower = N(TEXT("diff_power"), 0.5f); S.DiffCoast = N(TEXT("diff_coast"), 0.3f); S.DiffPreloadNm = N(TEXT("diff_preload_nm"), 30.f);
 	S.EngineInertia = N(TEXT("engine_inertia"), 0.15f);
@@ -243,7 +244,18 @@ void AOgCar::LoadSound()
 	FString Name;
 	if (J->TryGetStringField(TEXT("skid"), Name)) TyreSnd = Loop(Name);
 	if (J->TryGetStringField(TEXT("wind"), Name)) WindSnd = Loop(Name);
-	if (J->TryGetStringField(TEXT("turbo"), Name)) TurboSnd = Loop(Name);
+	// Forced induction: one steady whistle loop shared by every car, pitched by the turbo's speed (the per-car
+	// recordings are spool-up sweeps, which pump and hiss when looped). A supercharger whines with engine speed instead.
+	J->TryGetBoolField(TEXT("supercharger"), bSupercharger);
+	if (Spec.bTurbo)
+		if (USoundWave* Tw = LoadObject<USoundWave>(nullptr, TEXT("/Game/Og/UI/turbo_loop.turbo_loop"), nullptr, LOAD_NoWarn | LOAD_Quiet))
+		{
+			Tw->bLooping = true;
+			TurboSnd = NewObject<UAudioComponent>(this);
+			TurboSnd->SetupAttachment(Mesh); TurboSnd->SetSound(Tw); TurboSnd->bAutoActivate = false; TurboSnd->bAllowSpatialization = false;
+			TurboSnd->RegisterComponent(); TurboSnd->SetVolumeMultiplier(0.001f); TurboSnd->Play();
+			AllSnd.Add(TurboSnd);
+		}
 	if (J->TryGetStringField(TEXT("whine"), Name)) WhineSnd = Loop(Name);
 	if (J->TryGetStringField(TEXT("horn"), Name)) HornSnd = Loop(Name);
 	if (J->TryGetStringField(TEXT("crash"), Name)) CrashWave = Wave(Name);
@@ -291,7 +303,8 @@ void AOgCar::BeginPlay()
 		WheelVis[i]->SetRelativeLocation(Spec.WheelPos[i]);
 	}
 	Rpm = Spec.IdleRPM;
-	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoTC"))) bTC = false;   // tests: wheelspin on demand
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoTC"))) bTC = false;
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoLane"))) bSteerAssist = false;   // tests: direct steering (J off)   // tests: wheelspin on demand
 	BuildParts();
 	LoadSound();
 	LoadLights();
@@ -380,7 +393,7 @@ void AOgCar::BuildParts()
 		if (C) C->SetRelativeLocation(Ne.Pos);
 		NeedleVis.Add(C);
 	}
-	if (S.bSteer) CockpitEye = S.SteerPos + FVector(-56.f, 0.f, 23.f);   // the driver's eyes, behind and above the steering wheel
+	if (S.bSteer) CockpitEye = S.SteerPos + FVector(-58.f, 0.f, 29.f);   // the driver's eyes, behind and above the steering wheel
 	CockpitCam->SetRelativeLocation(CockpitEye);
 
 	// Dashboard readouts at the model's own display positions, turned to face the driver.
@@ -660,7 +673,9 @@ void AOgCar::Step(float Dt)
 	// the wheel to get it: as hard as the front tyres allow, never past their peak slip, and back parallel to the road
 	// the moment the input is released. Pressing harder or longer moves further; nobody has to catch the car by hand.
 	RoadRel += (YawRate - RoadCurv * Vx) * Dt;
-	const bool bLane = bSteerAssist && !bDirect && Vx > 6.f && FMath::Abs(RoadRel) < 1.0f;
+	// With lane steering off (J) the keys turn the wheels directly; the same driver model then only takes over while
+	// no steering key is down, to bring the car back parallel to the road. A pad or wheel in that mode is left alone.
+	const bool bLane = (bSteerAssist || bKeys) && !bDirect && Vx > 6.f && FMath::Abs(RoadRel) < 1.0f;
 	if (bLane)
 	{
 		const float V = FMath::Max(Speed, 6.f);
@@ -669,7 +684,7 @@ void AOgCar::Step(float Dt)
 		static float TuneV = 0.55f, TuneP = 5.0f, TuneD = 0.38f, TuneC = 0.f; static bool bTuned = false;
 		if (!bTuned) { bTuned = true; FParse::Value(FCommandLine::Get(), TEXT("OgTv="), TuneV); FParse::Value(FCommandLine::Get(), TEXT("OgTp="), TuneP); FParse::Value(FCommandLine::Get(), TEXT("OgTd="), TuneD); FParse::Value(FCommandLine::Get(), TEXT("OgTc="), TuneC); }
 		float VlatMax = FMath::Min(AUse * TuneV, V * 0.36f);
-		float Vt = SteerCmd * VlatMax;
+		float Vt = (bSteerAssist ? SteerCmd : 0.f) * VlatMax;
 		// Never ask for more sideways speed than can be stopped before the wall.
 		Vt = FMath::Clamp(Vt, -FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomL - 0.3f)), FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomR - 0.3f)));
 		const float PsiT = FMath::Asin(FMath::Clamp(Vt / V, -0.45f, 0.45f));
@@ -691,7 +706,19 @@ void AOgCar::Step(float Dt)
 		const float Lim = S.TyreF.PeakSlipRad * 0.92f;
 		Want = FMath::Clamp(Want, Flow - Lim, Flow + Lim);
 		Want = FMath::Clamp(Want, -S.SteerMaxRad, S.SteerMaxRad);
-		Delta = FMath::Lerp(Delta, Want, FMath::SmoothStep(9.f, 17.f, Speed));
+		if (bSteerAssist) Delta = FMath::Lerp(Delta, Want, FMath::SmoothStep(9.f, 17.f, Speed));
+		else
+		{
+			// Direct keys at speed: a key is full lock or nothing, so full lock is held to a firm sweep (about half the
+			// grip on the motorway) rather than everything the tyres have, and letting go straightens the car.
+			Delta *= FMath::Lerp(1.f, 0.55f, FMath::SmoothStep(25.f, 60.f, Speed));
+			const float Hands = FMath::Clamp(1.f - FMath::Abs(Steer) * 2.5f, 0.f, 1.f) * (FMath::Abs(InSteerRaw) < 0.01f ? 1.f : 0.f);
+			// Heading for a wall faster than the car could be straightened in the room left: the driver model steps in,
+			// key held or not, so a held key ends in running along the wall's edge instead of into it.
+			const float Room = LatVelF > 0.f ? RoomR : RoomL;
+			const float Guard = FMath::Clamp((FMath::Abs(LatVelF) - FMath::Sqrt(0.9f * AUse * FMath::Max(0.f, Room - 0.3f))) / 1.5f + 0.5f, 0.f, 1.f);
+			Delta = FMath::Lerp(Delta, Want, FMath::Max(Hands, Guard) * FMath::SmoothStep(9.f, 17.f, Speed));
+		}
 	}
 	if (bDirect) Delta = AutoDelta;
 	LastDelta = Delta;
@@ -750,8 +777,10 @@ void AOgCar::Step(float Dt)
 	NewRpm = FMath::Clamp(NewRpm, S.IdleRPM, S.MaxRPM + 300.f);
 	{
 		// Turbo lag from engine.ini LAG_UP / LAG_DN; spools faster the harder the engine is working.
-		const float Target = Thr > 0.05f ? Thr : 0.f;
-		const float Tau = Target > Boost ? S.TurboSpoolS * FMath::Clamp(3200.f / FMath::Max(NewRpm, 800.f), 0.6f, 2.6f) : S.TurboFallS * 0.25f;
+		// Assetto Corsa's turbo: the boost asked for is throttle^GAMMA, reached through the mod's own lag (the rpm part is
+		// already in the torque curve). Lifting dumps it quickly through the blow-off valve.
+		const float Target = Thr > 0.05f ? FMath::Pow(Thr, S.BoostGamma) : 0.f;
+		const float Tau = Target > Boost ? FMath::Min(S.TurboSpoolS, 1.2f) : S.TurboFallS * 0.25f;
 		Boost += (Target - Boost) * (1.f - FMath::Exp(-Dt / FMath::Max(Tau, 0.01f)));
 	}
 	LimiterCut = FMath::Max(0.f, LimiterCut - Dt);
@@ -1094,7 +1123,15 @@ void AOgCar::UpdateAudio(float Dt)
 		Layer(OnVoices[v], v == Voice ? FMath::Lerp(0.34f + 0.66f * AudioLoad, AudioLoad, OffZone) * 0.95f : 0.f);
 	Layer(OffLoops, OffZone * (1.f - AudioLoad) * 0.85f);
 
-	if (TurboSnd) { TurboSnd->SetVolumeMultiplier(FMath::Max(0.001f, Spec.bTurbo ? Boost * Boost * 0.3f : 0.f)); TurboSnd->SetPitchMultiplier(0.75f + 0.55f * Boost * Rpm / Spec.MaxRPM); }
+	if (TurboSnd)
+	{
+		// The whistle follows the turbo's shaft speed, which trails the boost a little on the way up and hangs on the way down.
+		const float SpinTarget = bSupercharger ? FMath::Clamp(Rpm / Spec.MaxRPM, 0.f, 1.f) : Boost;
+		TurboSpin += (SpinTarget - TurboSpin) * FMath::Min(1.f, Dt * (SpinTarget > TurboSpin ? 7.f : 2.2f));
+		const float Level = bSupercharger ? (0.03f + 0.09f * AudioLoad) * FMath::SmoothStep(0.15f, 0.5f, TurboSpin) : 0.11f * FMath::Pow(TurboSpin, 1.6f);
+		TurboSnd->SetVolumeMultiplier(FMath::Max(0.001f, Level));
+		TurboSnd->SetPitchMultiplier(bSupercharger ? 0.45f + 0.75f * TurboSpin : 0.5f + 0.72f * TurboSpin);
+	}
 
 	// Straight-cut gearbox whine: pitch follows road speed in the current gear, louder under load.
 	if (WhineSnd)
@@ -1106,9 +1143,12 @@ void AOgCar::UpdateAudio(float Dt)
 
 	// Blow-off when lifting off boost; pops and burbles on the overrun from high rpm.
 	BovCooldown -= Dt;
+	OnBoostTime = Thr > 0.7f ? OnBoostTime + Dt : (Thr < 0.2f ? OnBoostTime : 0.f);
 	if (PrevThrottle > 0.5f && Thr < 0.2f)
 	{
-		if (Spec.bTurbo && Boost > 0.55f && BovCooldown <= 0.f && BovWaves.Num()) { UGameplayStatics::PlaySound2D(this, BovWaves[FMath::RandHelper(BovWaves.Num())], 0.5f * Boost, FMath::FRandRange(0.95f, 1.1f)); BovCooldown = 0.9f; }
+		// The blow-off valve only speaks after a real pull on boost: not on every dab of the throttle.
+		if (Spec.bTurbo && !bSupercharger && Boost > 0.7f && OnBoostTime > 0.7f && BovCooldown <= 0.f && BovWaves.Num()) { UGameplayStatics::PlaySound2D(this, BovWaves[FMath::RandHelper(BovWaves.Num())], 0.28f * Boost, FMath::FRandRange(0.97f, 1.05f)); BovCooldown = 1.6f; }
+		OnBoostTime = 0.f;
 		if (Rpm > Spec.MaxRPM * 0.6f) { PopsLeft = FMath::RandRange(2, 4); PopTimer = 0.12f; }
 	}
 	if (Thr > 0.3f) PopsLeft = 0;

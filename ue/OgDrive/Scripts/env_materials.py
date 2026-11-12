@@ -182,7 +182,7 @@ def m_road():
     uv = node(m, unreal.MaterialExpressionTextureCoordinate, -900, -200)
     td, tn, tr = tex_obj(m, 'asphalt_diff', -900, 500), tex_obj(m, 'asphalt_nor', -900, 600, normal=True), tex_obj(m, 'asphalt_rough', -900, 700, linear=True)
     c = custom(m, fn_block('''
-float u = UV.x, v = abs(UV.y);                                // metres along the 20 m deck unit, metres from the centreline
+float u = UV.x, v = abs(1.0 - UV.y);                                // metres along the 20 m deck unit, metres from the centreline
 float2 w = WP.xy / 100.0;
 float dist = length(WP - Cam) / 100.0;
 float nearK = saturate(1 - dist / 70.0);

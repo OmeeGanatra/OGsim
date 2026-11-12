@@ -130,6 +130,30 @@ def patch_gauges(car):
     print(car, 'needles', [(n['type'], n['part'], n.get('deg_per_unit'), 'static' if n.get('static') else '') for n in spec['needles']], 'digital', [i['type'] for i in spec['instruments']])
 
 
+def patch_engine(car):
+    """Refresh only the engine curve and turbo numbers of an existing spec file (same maths as main())."""
+    D = f'{ROOT}/_raw/{car}/{car}/data'
+    spec = json.load(open(f'{ROOT}/{car}/{car}_spec.json'))
+    eng = ini(f'{D}/engine.ini')
+    turbos = [eng[s] for s in sorted(eng) if s.startswith('TURBO_')]
+    def boost(rpm):
+        return sum(min(float(t.get('MAX_BOOST', 0)) * min(1.0, rpm / float(t['REFERENCE_RPM'])), float(t.get('WASTEGATE', 0)) or 99.0) for t in turbos)
+    limiter = f(eng, 'ENGINE_DATA', 'LIMITER', 7000)
+    base = lut(f'{D}/' + eng.get('HEADER', {}).get('POWER_CURVE', 'power.lut'))
+    rpms = sorted({r for r, _ in base if r <= limiter + 300} | {limiter} | {float(t['REFERENCE_RPM']) for t in turbos})
+    full = [(r, at(base, r) * (1 + boost(r))) for r in rpms]
+    peak = max(t for _, t in full)
+    old = spec['peak_torque_nm']
+    spec['peak_torque_nm'] = round(peak, 1)
+    spec['torque'] = [[r, round(t / peak, 4)] for r, t in full]
+    spec['offboost'] = [[r, round(at(base, r) / peak, 4)] for r in rpms]
+    spec['boost_gamma'] = round(sum(float(t.get('GAMMA', 1)) for t in turbos) / max(len(turbos), 1), 3) if turbos else 1.0
+    spec['boost_bar'] = round(max(boost(r) for r in rpms), 3) if turbos else 0.0
+    spec['turbos'] = len(turbos)
+    json.dump(spec, open(f'{ROOT}/{car}/{car}_spec.json', 'w'), indent=1)
+    print(f"{car}: peak {old} -> {spec['peak_torque_nm']} Nm, {len(turbos)} turbo(s), {spec['boost_bar']} bar, gamma {spec['boost_gamma']}, spool {spec.get('turbo_spool_s')} s; torque at 2000/3000/4000 rpm: " + ' / '.join(f'{at(full, r):.0f}' for r in (2000, 3000, 4000)))
+
+
 def main(car):
     D = f'{ROOT}/_raw/{car}/{car}/data'
     carini, sus, drv, eng, brk, tyr, aero = (ini(f'{D}/{n}.ini') for n in ('car', 'suspensions', 'drivetrain', 'engine', 'brakes', 'tyres', 'aero'))
@@ -138,7 +162,9 @@ def main(car):
     # Engine: power.lut is the off-boost curve; each turbo adds boost * min(1, (rpm / REFERENCE_RPM) ^ GAMMA).
     turbos = [eng[s] for s in sorted(eng) if s.startswith('TURBO_')]
     def boost(rpm):
-        return sum(min(float(t.get('MAX_BOOST', 0)), float(t.get('WASTEGATE', 99))) * min(1.0, (rpm / float(t['REFERENCE_RPM'])) ** float(t.get('GAMMA', 1))) for t in turbos)
+        # Assetto Corsa: boost = MAX_BOOST * min(1, rpm / REFERENCE_RPM) * throttle^GAMMA, capped by the wastegate
+        # (0 = none). GAMMA is the throttle sensitivity, so the full-throttle curve here is linear in rpm.
+        return sum(min(float(t.get('MAX_BOOST', 0)) * min(1.0, rpm / float(t['REFERENCE_RPM'])), float(t.get('WASTEGATE', 0)) or 99.0) for t in turbos)
     limiter = f(eng, 'ENGINE_DATA', 'LIMITER', 7000)
     base = lut(f'{D}/' + eng.get('HEADER', {}).get('POWER_CURVE', 'power.lut'))
     rpms = sorted({r for r, _ in base if r <= limiter + 300} | {limiter})
@@ -210,4 +236,5 @@ if __name__ == '__main__':
     # ac_car_spec.py <car>            full spec from the mod's data
     # ac_car_spec.py --gauges <car>   only refresh the dashboard entries of an existing spec
     if sys.argv[1] == '--gauges': [patch_gauges(c) for c in sys.argv[2:]]
+    elif sys.argv[1] == '--engine': [patch_engine(c) for c in sys.argv[2:]]
     else: main(sys.argv[1])

@@ -70,3 +70,12 @@ Font License (licences in `branding/fonts`).
 - **Graphics**: late-afternoon sun, sea haze, filmic tone curve, contact shadows; new sea, tower, road, concrete and traffic materials (`Scripts/env_materials.py`).
 - **Crashes**: new impact sound set (`branding/make_crash_sounds.py`, sources and the one CC BY 4.0 credit in `branding/SOUND_SOURCES.md`); contacts under 30 km/h cost the combo, not the run.
 - **Test flags**: `-OgBrakeTest`, `-OgDay`, `-OgSpawn=<n>`; scripted runs no longer write the player profile.
+
+## v2.3 changes
+
+- **Road lines**: the road material now accounts for Unreal's flipped V coordinate; painted lanes had been one metre off the lanes the game drives on.
+- **Skyline**: towers composed from several boxes (setbacks, stepped tiers, twin slabs, podiums, wings) with rooftop plant, water tanks and masts.
+- **Traffic**: 18 vehicle types: six shells cut from the installed car models plus rebuilt generated cars, trucks, bus, auto-rickshaw and bike (`tools/traffic_from_cars.py`, `tools/traffic_models.py`, `Scripts/import_traffic.py`; sources in `branding/MODEL_SOURCES.md`).
+- **Turbo**: boost follows Assetto Corsa's formula (`MAX_BOOST * rpm/REFERENCE_RPM * throttle^GAMMA`, wastegate cap); `ac_car_spec.py --engine <cars>` refreshes the curves. One steady whistle loop (`branding/make_turbo_sound.py`) replaces the looped spool-up recordings; the blow-off valve only sounds after a real pull; the E92 is flagged as supercharged.
+- **Direct steering (J off)** on keys: reduced lock at speed, straightens on release, holds its lane hands-off, eases off before a wall. `-OgNoLane` tests it.
+- **Test flags**: `-OgLaneDebug` (draws the game's lanes on the road), `-OgCam=<n>`.

@@ -12,6 +12,7 @@
 #include "RHI.h"
 #include "Engine/CollisionProfile.h"
 #include "OgCar.h"
+#include "DrawDebugHelpers.h"
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/GameUserSettings.h"
 #include "GenericPlatform/GenericApplication.h"
@@ -140,7 +141,7 @@ void AOgEnvironment::SetNight(float N)
 	Sun->SetWorldRotation(FRotator(FMath::Lerp(-36.f, -28.f, N), FMath::Lerp(128.f, 210.f, N), 0));
 	Sun->SetIntensity(FMath::Lerp(0.35f, 10.f, Day));
 	Sun->SetLightColor(FMath::Lerp(FLinearColor(1.f, 0.93f, 0.82f), FLinearColor(0.55f, 0.65f, 1.f), N));
-	Sky->SetIntensity(FMath::Lerp(1.4f, 0.6f, N));
+	Sky->SetIntensity(FMath::Lerp(1.75f, 0.6f, N));
 	// Day: humid coastal haze. Night: sodium-orange city glow low down, not a brown blanket.
 	// Sea haze: distance is what sells scale. The far skyline and the horizon sink into warm-grey humid air, and the
 	// haze glows towards the sun.
@@ -887,6 +888,18 @@ void AOgGameMode::TestScripts(float Dt)
 		else if (St == 2) { PlayerCar->SetInputs(0, 1, 9); if (T - Mark > 0.5f) { St = 3; Shot(TEXT("lamps_brake")); } }
 		else { PlayerCar->SetInputs(0, 1, 9); if (K < 1.f) { UE_LOG(LogTemp, Display, TEXT("OG BRAKETEST %s %.0f-0 km/h in %.1f m"), *Cars[CarIdx].Id, From, FVector::Dist2D(At, PlayerCar->GetActorLocation()) / 100.f); UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false); } }
 	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgLaneDebug")) && Phase == EOgPhase::Drive)
+	{
+		// Draws where the code believes the lane centres (green), lane edges (white) and the car's own centre (red) are.
+		const float PS = Road->DistanceOf(PlayerCar->GetActorLocation());
+		for (float D = -1000.f; D < 9000.f; D += 500.f)
+		{
+			for (int32 i = 0; i < 3; ++i) DrawDebugLine(GetWorld(), Road->At(PS + D, OgLanes::Offset(i)).GetLocation() + FVector(0, 0, 8), Road->At(PS + D + 500.f, OgLanes::Offset(i)).GetLocation() + FVector(0, 0, 8), FColor::Green, false, -1.f, 0, 6.f);
+			for (float E : {-0.9f, -4.4f, -7.9f, -11.4f}) DrawDebugLine(GetWorld(), Road->At(PS + D, E).GetLocation() + FVector(0, 0, 8), Road->At(PS + D + 500.f, E).GetLocation() + FVector(0, 0, 8), FColor::White, false, -1.f, 0, 3.f);
+		}
+		const FVector P = PlayerCar->GetActorLocation();
+		DrawDebugLine(GetWorld(), P + FVector(0, 0, 10), P + PlayerCar->GetActorForwardVector() * 1500.f + FVector(0, 0, 10), FColor::Red, false, -1.f, 0, 8.f);
+	}
 	float HandsKmh = 0.f;
 	if (FParse::Value(FCommandLine::Get(), TEXT("OgHandsOff="), HandsKmh) && Phase == EOgPhase::Drive)
 	{
@@ -937,11 +950,13 @@ void AOgGameMode::TestScripts(float Dt)
 		if ((LogT += Dt) > 10.f)
 		{
 			LogT = 0.f;
+			UE_LOG(LogTemp, Display, TEXT("OG BOTPOS lane %d target %.2f m, car at %.2f m (room to median %.2f, to parapet %.2f), heading %.2f deg"), BotLane, OgLanes::Offset(BotLane), Lat, PlayerCar->RoomRight(), PlayerCar->RoomLeft(), FMath::RadiansToDegrees(PlayerCar->RoadRelRad()));
 			UE_LOG(LogTemp, Display, TEXT("OG BOT t=%.0f avg %.0f km/h, traffic crashes %d, wall hits %d, braking for a shut road %.1f%% of the time, score %.0f x%.1f near %d, fps %.0f (game %.1f ms, render %.1f ms, gpu %.1f ms)"), T, KmhSum / T, Crashes, Walls, 100.f * Blocked / T, Score, Multiplier, NearMisses, Frames / T,
 				FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
 		}
 		float QuitAfter = 0.f;
 		if (FParse::Value(FCommandLine::Get(), TEXT("OgQuitAfter="), QuitAfter) && T > QuitAfter) UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+		{ static bool bCamSet = false; int32 Cam = 0; if (!bCamSet && T > 1.f && FParse::Value(FCommandLine::Get(), TEXT("OgCam="), Cam)) { bCamSet = true; PlayerCar->SetCameraMode(Cam); } }
 		static bool bSized = false;
 		if (!bSized && T > 6.f && GEngine->GameViewport && GEngine->GameViewport->Viewport) { bSized = true; const FIntPoint V = GEngine->GameViewport->Viewport->GetSizeXY(); FVector2D Wn(0, 0); if (GEngine->GameViewport->GetWindow().IsValid()) Wn = GEngine->GameViewport->GetWindow()->GetSizeInScreen(); const FVector2D Wp = GEngine->GameViewport->GetWindow().IsValid() ? GEngine->GameViewport->GetWindow()->GetPositionInScreen() : FVector2D(0, 0); UE_LOG(LogTemp, Display, TEXT("OG VIEWPORT %dx%d window %.0fx%.0f at %.0f,%.0f inset %.0f"), V.X, V.Y, Wn.X, Wn.Y, Wp.X, Wp.Y, BottomInset()); }
 		static bool bProfiled = false;

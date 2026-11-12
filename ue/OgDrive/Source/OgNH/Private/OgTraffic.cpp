@@ -21,16 +21,33 @@ namespace
 
 const TArray<FOgTrafficType>& AOgTraffic::Types()
 {
+	// Length and height are each model's own (the mesh origin is its box centre, so the height puts the wheels on the
+	// road); width is the body without mirrors, which is what counts for contact and near misses. Lamp = half the
+	// distance between the tail lamps and their height above the road. Models: SourceArt/tools/traffic_from_cars.py
+	// (Car*: the converted cars cut down to a shell) and traffic_models.py (everything else).
 	auto C = [](float R, float G, float B) { return FLinearColor(R, G, B); };
+	const FLinearColor White = C(.86f, .86f, .85f), Silver = C(.55f, .56f, .58f), Grey = C(.2f, .21f, .22f), Black = C(.02f, .02f, .022f);
+	const FLinearColor Red = C(.45f, .03f, .03f), Blue = C(.04f, .1f, .32f), Brown = C(.22f, .13f, .08f), Ochre = C(.7f, .32f, .03f);
 	static const TArray<FOgTrafficType> T = {
-		{TEXT("Hatchback"), {3.8f, 1.7f, 1.5f}, {65, 95}, 0.30f, false, 1.7f, {C(.85f, .85f, .86f), C(.6f, .05f, .04f), C(.25f, .27f, .3f), C(.05f, .08f, .25f)}},
-		{TEXT("Sedan"), {4.45f, 1.75f, 1.48f}, {75, 110}, 0.15f, false, 1.9f, {C(.9f, .9f, .9f), C(.02f, .02f, .02f), C(.45f, .45f, .47f), C(.35f, .3f, .22f)}},
-		{TEXT("SUV"), {4.6f, 1.85f, 1.8f}, {80, 115}, 0.17f, false, 1.8f, {C(.92f, .92f, .92f), C(.02f, .02f, .02f), C(.3f, .32f, .33f), C(.4f, .02f, .02f)}},
-		{TEXT("Auto"), {2.7f, 1.4f, 1.75f}, {38, 50}, 0.09f, true, 0.9f, {C(.85f, .7f, .02f), C(.05f, .25f, .05f), C(.85f, .7f, .02f), C(.05f, .25f, .05f)}},
-		{TEXT("Taxi"), {3.7f, 1.6f, 1.6f}, {55, 80}, 0.06f, false, 1.4f, {C(.85f, .7f, .02f), C(.85f, .7f, .02f), C(.02f, .02f, .02f), C(.85f, .7f, .02f)}},
-		{TEXT("Truck"), {7.6f, 2.45f, 3.4f}, {48, 65}, 0.10f, true, 0.7f, {C(.8f, .3f, .02f), C(.05f, .3f, .6f), C(.7f, .1f, .1f), C(.9f, .75f, .1f)}},
-		{TEXT("Bus"), {11.0f, 2.6f, 3.2f}, {55, 70}, 0.06f, true, 0.8f, {C(.65f, .05f, .03f), C(.65f, .05f, .03f), C(.9f, .9f, .85f), C(.1f, .35f, .6f)}},
-		{TEXT("Bike"), {2.0f, 0.75f, 1.35f}, {60, 90}, 0.07f, false, 2.2f, {C(.03f, .03f, .03f), C(.5f, .02f, .02f), C(.05f, .05f, .3f), C(.6f, .6f, .62f)}},
+		// name          length width height        km/h       share  slow  accel  paints                          lamps
+		{TEXT("Hatchback"), {3.88f, 1.72f, 1.52f}, {65, 100}, 0.12f, false, 1.7f, {White, Silver, Red, Grey}, {0.57f, 0.77f}},
+		{TEXT("Sedan"), {4.28f, 1.73f, 1.49f}, {75, 110}, 0.08f, false, 1.9f, {White, Silver, Grey, Brown}, {0.57f, 0.70f}},
+		{TEXT("Taxi"), {4.03f, 1.68f, 1.50f}, {55, 85}, 0.06f, false, 1.4f, {Black, Black, Black, Black}, {0.55f, 0.70f}},
+		{TEXT("MUV"), {4.74f, 1.83f, 1.82f}, {75, 110}, 0.07f, false, 1.7f, {White, Silver, Grey, White}, {0.60f, 0.86f}},
+		{TEXT("CarHatchM"), {4.41f, 1.77f, 1.44f}, {85, 125}, 0.06f, false, 2.2f, {White, Blue, Grey, Red}, {0.66f, 0.92f}},
+		{TEXT("CarSedanF"), {4.90f, 1.89f, 1.46f}, {85, 125}, 0.06f, false, 2.2f, {Black, Silver, Grey, White}, {0.68f, 0.88f}},
+		{TEXT("CarCoupeA"), {4.47f, 1.78f, 1.36f}, {85, 125}, 0.03f, false, 2.3f, {Silver, Blue, Black, Red}, {0.62f, 0.86f}},
+		{TEXT("CarCoupeB"), {4.70f, 1.80f, 1.37f}, {85, 125}, 0.02f, false, 2.3f, {White, Grey, Black, Blue}, {0.64f, 0.88f}},
+		{TEXT("CarSuvA"), {4.72f, 1.87f, 1.76f}, {80, 120}, 0.06f, false, 1.9f, {Black, Silver, White, Brown}, {0.72f, 1.05f}},
+		{TEXT("CarSuvB"), {4.93f, 1.99f, 1.62f}, {80, 120}, 0.05f, false, 2.0f, {White, Black, Grey, Blue}, {0.72f, 1.05f}},
+		{TEXT("Pickup"), {4.39f, 1.60f, 1.85f}, {50, 75}, 0.05f, true, 1.1f, {White, White, Blue, Red}, {0.59f, 0.78f}},
+		{TEXT("Tempo"), {5.69f, 1.98f, 2.73f}, {60, 85}, 0.04f, true, 1.1f, {White, White, Silver, C(.75f, .7f, .5f)}, {0.79f, 1.10f}},
+		{TEXT("Truck"), {8.83f, 2.50f, 3.02f}, {45, 65}, 0.06f, true, 0.7f, {Ochre, Brown, Blue, C(.6f, .08f, .05f)}, {1.03f, 0.96f}},
+		{TEXT("Container"), {8.23f, 2.50f, 3.46f}, {48, 68}, 0.04f, true, 0.7f, {White, C(.1f, .2f, .45f), Silver, C(.5f, .08f, .05f)}, {1.03f, 0.96f}},
+		{TEXT("Tanker"), {9.03f, 2.50f, 3.27f}, {45, 62}, 0.03f, true, 0.6f, {White, Silver, Ochre, White}, {1.03f, 0.96f}},
+		{TEXT("Bus"), {11.26f, 2.55f, 3.15f}, {55, 72}, 0.05f, true, 0.8f, {Red, Red, C(.75f, .75f, .72f), Blue}, {0.99f, 1.20f}},
+		{TEXT("Auto"), {2.71f, 1.36f, 1.83f}, {38, 52}, 0.05f, true, 0.9f, {Black, Black, Black, Black}, {0.46f, 0.70f}},
+		{TEXT("Bike"), {1.93f, 0.78f, 1.78f}, {60, 95}, 0.07f, false, 2.2f, {Black, Red, Blue, Silver}, {0.03f, 0.86f}},
 	};
 	return T;
 }
@@ -535,13 +552,13 @@ void AOgTraffic::UpdateLamps()
 		const FOgTrafficCar& C = Cars[i];
 		const FOgTrafficType& T = Types()[C.Type];
 		const FTransform Body(C.Mesh->GetComponentQuat(), C.Mesh->GetComponentLocation());
-		const float HalfL = T.Size.X * 0.5f * M, Y = FMath::Max(T.Size.Y * 0.5f - 0.24f, 0.08f) * M;
-		const float Z = (FMath::Clamp(T.Size.Z * 0.5f, 0.62f, 1.0f) - T.Size.Z * 0.5f) * M;
+		const float HalfL = T.Size.X * 0.5f * M, Y = T.Lamp.X * M;
+		const float Z = (T.Lamp.Y - T.Size.Z * 0.5f) * M;
 		if (BrakeLamps)
 		{
 			const bool bOn = C.bActive && !C.bWaiting && C.bBrake;
 			for (int32 k = 0; k < 2; ++k)
-				BrakeLamps->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(-HalfL - 3.f, k ? Y : -Y, Z), FVector(0.05f, 0.3f, 0.11f)) * Body : Hidden, true, false, true);
+				BrakeLamps->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(-HalfL - 1.5f, k ? Y : -Y, Z), FVector(0.04f, FMath::Min(0.3f, T.Size.Y * 0.3f), 0.1f)) * Body : Hidden, true, false, true);
 		}
 		if (Blinkers)
 		{
@@ -550,7 +567,7 @@ void AOgTraffic::UpdateLamps()
 			const bool bOn = C.bActive && !C.bWaiting && !C.bWreck && bBlinkOn && To >= 0 && (C.Signal > 0.f || C.LcT >= 0.f);
 			const float Side = bOn ? ((OgLanes::Offset(To) > C.Lateral) == OgLanes::Forward(C.Lane) ? 1.f : -1.f) : 1.f;
 			for (int32 k = 0; k < 2; ++k)
-				Blinkers->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(k ? HalfL + 2.f : -HalfL - 4.f, Side * (Y + 14.f), Z), FVector(0.07f, 0.16f, 0.12f)) * Body : Hidden, true, false, true);
+				Blinkers->UpdateInstanceTransform(i * 2 + k, bOn ? FTransform(FQuat::Identity, FVector(k ? HalfL - 6.f : -HalfL - 2.f, Side * FMath::Min(Y + 12.f, T.Size.Y * 0.5f * M + 1.f), Z + (k ? -12.f : 0.f)), FVector(0.07f, 0.14f, 0.1f)) * Body : Hidden, true, false, true);
 		}
 	}
 	if (BrakeLamps) BrakeLamps->MarkRenderStateDirty();

@@ -21,6 +21,7 @@ struct FOgTrafficType
 	bool bSlow;            // keeps to the outer (left) lane
 	float Accel;           // how briskly it pulls away
 	FLinearColor Colors[4];
+	FVector2D Lamp;        // tail lamps: half their spacing, and their height above the road (m)
 };
 
 struct FOgTrafficCar

@@ -49,7 +49,7 @@ struct FOgCarSpec
 	float MassKg = 1600.f, YawInertia = 3500.f, WheelbaseM = 2.8f, FrontWeight = 0.5f, TrackF = 1.6f, TrackR = 1.6f, CgHeightM = 0.5f;
 	float FrontRollShare = 0.55f, SpringF = 70000.f, SpringR = 65000.f, DampF = 6000.f, DampR = 5000.f;
 	float SteerMaxRad = 0.52f, IdleRPM = 900.f, MaxRPM = 7000.f, PeakTorqueNm = 500.f, CoastTorqueNm = 80.f;
-	float TurboSpoolS = 0.3f, TurboFallS = 1.0f;
+	float TurboSpoolS = 0.3f, TurboFallS = 1.0f, BoostGamma = 1.f, BoostBar = 0.f;
 	TArray<FVector2f> Torque, OffBoost;   // rpm -> fraction of peak, with full boost / without boost
 	TArray<float> Gears;
 	float FinalDrive = 3.2f, ShiftUpS = 0.1f, ShiftDnS = 0.15f, DiffPower = 0.5f, DiffCoast = 0.3f, DiffPreloadNm = 30.f, EngineInertia = 0.15f, DriveFront = 0.f;
@@ -226,7 +226,8 @@ private:
 	float Heading = 0.f;
 	float Vx = 0.f, Vy = 0.f, YawRate = 0.f;
 	float Steer = 0.f, SteerCmd = 0.f;   // front-wheel travel (direct steering) and the smoothed sideways command (lane steering)
-	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f;
+	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f, TurboSpin = 0.f, OnBoostTime = 0.f;
+	bool bSupercharger = false;
 	TArray<FString> ExtraPaint, NotPaint;
 	FDynamicForceFeedbackHandle RumbleBig = 0, RumbleSmall = 0;
 	int32 GearNum = 1, WantShift = 0;
