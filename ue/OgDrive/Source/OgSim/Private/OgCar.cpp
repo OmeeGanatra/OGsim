@@ -321,7 +321,6 @@ void AOgCar::BeginPlay()
 	}
 	Rpm = Spec.IdleRPM;
 	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoTC"))) bTC = false;
-	if (FParse::Param(FCommandLine::Get(), TEXT("OgNoLane"))) bSteerAssist = false;   // tests: direct steering (J off)   // tests: wheelspin on demand
 	// Mirror glass: the mods map a "MIRROR_PLACEMENT" guide picture there (Assetto Corsa swaps in a live reflection).
 	// Shown as-is it reads LEFT / CENTRAL in red and green, so those surfaces become plain polished mirror instead.
 	if (UTexture* WhiteTex = LoadObject<UTexture>(nullptr, TEXT("/Game/Og/Materials/Base/T_White.T_White")))
@@ -580,7 +579,6 @@ void AOgCar::SetupPlayerInputComponent(UInputComponent* Input)
 	Input->BindKey(EKeys::Gamepad_DPad_Left, IE_Pressed, this, &AOgCar::ToggleTC);
 	Input->BindKey(EKeys::Gamepad_DPad_Down, IE_Pressed, this, &AOgCar::ToggleGearbox);
 	Input->BindKey(EKeys::T, IE_Pressed, this, &AOgCar::ToggleTC);
-	Input->BindKey(EKeys::J, IE_Pressed, this, &AOgCar::ToggleAssist);
 	Input->BindKey(EKeys::L, IE_Pressed, this, &AOgCar::ToggleLights);
 	Input->BindKey(EKeys::G, IE_Pressed, this, &AOgCar::ToggleGearbox);
 	Input->BindKey(EKeys::E, IE_Pressed, this, &AOgCar::ShiftUp);
@@ -610,17 +608,26 @@ float AOgCar::Curve(const TArray<FVector2f>& Pts, float X) const
 	return Pts.Last().Y;
 }
 
-// Steering lock. Full input always asks the front tyres for a little more than their best slip angle on top of the
-// angle the corner itself needs, so full lock is "all the front grip" at any speed: tight in town, a few tenths of a
-// degree at 300 km/h. (Assetto Corsa's keyboard steering does the same job with its speed-sensitivity setting.)
+// How far the front wheels turn at full input. A real steering wheel has one fixed lock, and a driver simply turns it
+// less the faster the car goes; a key or a stick cannot do that (a key is all or nothing), so full input is scaled with
+// speed the way racing sims do for keyboards and pads: everything the tyres have when parking, and at motorway speed the
+// lock that gives a firm, deliberate lane change (about 0.45 g) rather than a spin. The car still goes exactly where
+// its front wheels point; nothing follows the road for the driver.
 float AOgCar::SteerLimit(float Speed) const
 {
 	const FOgTyre& T = Spec.TyreF;
 	const float V2 = FMath::Max(Speed * Speed, 9.f);
-	const float Grip = T.MuY * (G + Spec.LiftK * Speed * Speed / Spec.MassKg);
-	// In town: everything the fronts have. On the motorway: about three quarters of it, so full lock is a hard sweep, not a slide.
-	const float Use = Speed < 50.f ? FMath::GetMappedRangeValueClamped(FVector2f(22.f, 50.f), FVector2f(1.f, 0.72f), Speed) : FMath::GetMappedRangeValueClamped(FVector2f(50.f, 85.f), FVector2f(0.72f, 0.48f), Speed);
-	return FMath::Min(Spec.SteerMaxRad, Spec.WheelbaseM * Grip * Use / V2 + T.PeakSlipRad * FMath::Lerp(0.85f, 0.4f, FMath::Clamp((1.f - Use) / 0.5f, 0.f, 1.f)));
+	const float Grip = T.MuY * SurfaceGrip * (G + Spec.LiftK * Speed * Speed / Spec.MassKg);
+	// Sideways acceleration that full input asks for: all of the grip when manoeuvring, 0.6 g by 60 km/h, 0.42 g at
+	// 110 km/h and 0.34 g from 200 km/h up (a brisk motorway lane change is about 0.3 g).
+	const float Fast = FMath::Lerp(0.6f, 0.42f, FMath::SmoothStep(16.f, 31.f, Speed)) - 0.08f * FMath::SmoothStep(31.f, 56.f, Speed);
+	const float Ask = FMath::Min(Grip * 0.95f, FMath::Lerp(Grip * 0.95f, Fast * G, FMath::SmoothStep(5.f, 17.f, Speed)));
+	// Steer angle for that: the geometric part plus the front tyres' own slip at that load.
+	// In a steady turn front and rear tyres both run at a slip angle and the two nearly cancel in the steering; what is
+	// left is the car's small understeer margin. (Well below the limit a tyre makes its force at a fraction of its peak slip.)
+	const float Use = FMath::Clamp(Ask / FMath::Max(Grip, 1.f), 0.f, 1.f);
+	const float SlipAt = T.PeakSlipRad * (Use < 0.7f ? Use / (T.C * T.Bn) * 0.35f : FMath::Lerp(0.09f, 0.8f, (Use - 0.7f) / 0.3f));
+	return FMath::Min(Spec.SteerMaxRad, Spec.WheelbaseM * Ask / V2 + SlipAt);
 }
 
 void AOgCar::ReadInputs(float Dt)
@@ -685,15 +692,15 @@ void AOgCar::ReadInputs(float Dt)
 		InBrake = FMath::Clamp(InBrake + (B > 0.5f ? 9.f : -12.f) * Dt, 0.f, 1.f);
 	}
 	InHand = Hand;
-	// Direct steering (low speed, or lane steering switched off): the wheel turns at a finite rate and unwinds faster than it winds.
-	const float In = FMath::GetMappedRangeValueClamped(FVector2f(80.f, 300.f), FVector2f(4.2f, 1.9f), FMath::Abs(SpeedKmh()));
-	const float Rate = !bKeys ? 14.f : (FMath::Abs(St) < 0.01f ? 7.f : St * Steer < 0.f ? 9.f : In);
+	// The steering wheel. Keys: it turns at a hand's pace (quicker in town, calmer on the motorway), faster when
+	// reversing the direction, and returns to centre by itself when let go, as a real wheel does through its caster.
+	// A stick or a real wheel is followed directly.
+	const float Kmh0 = FMath::Abs(SpeedKmh());
+	const float In = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(3.6f, 1.7f), Kmh0);
+	const float Back = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(5.f, 3.2f), Kmh0);
+	const float Rate = !bKeys ? 14.f : (FMath::Abs(St) < 0.01f ? Back : St * Steer < 0.f ? Back + In : In);
 	Steer += FMath::Clamp(St - Steer, -Rate * Dt, Rate * Dt);
 	InSteerRaw = St;
-	// Lane steering command: how hard the driver is asking to move sideways. A key is all-or-nothing, so it is eased in
-	// (a quick tap is a nudge) and let go quickly (the car straightens the moment the key is up).
-	const float CmdRate = !bKeys ? 18.f : FMath::Abs(St) < 0.01f ? 12.f : St * SteerCmd < 0.f ? 16.f : 7.5f;
-	SteerCmd += FMath::Clamp(St - SteerCmd, -CmdRate * Dt, CmdRate * Dt);
 }
 
 // Tyre: combined-slip Pacejka. Longitudinal slip ratio and slip angle are each normalised by the slip where that
@@ -722,7 +729,7 @@ void AOgCar::Step(float Dt)
 		for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; WheelSlip[i] = 0.f; }
 		return;
 	}
-	float Thr = InThrottle * (1.f - 0.6f * EscAct), Brk = InBrake;
+	float Thr = InThrottle * (1.f - 0.92f * EscAct), Brk = InBrake;
 	// Brake pedal at a standstill selects reverse; throttle while rolling backwards brakes first.
 	if (Brk > 0.1f && Thr < 0.05f && Vx < 0.8f) { bReverse = true; Thr = Brk; Brk = 0.f; }
 	else
@@ -735,61 +742,11 @@ void AOgCar::Step(float Dt)
 	const float W = S.MassKg * G, L = S.WheelbaseM;
 	const float A = L * (1.f - S.FrontWeight), B = L * S.FrontWeight;   // CG to front / rear axle
 
-	// ---- steering.
-	// Direct: the input turns the front wheels (progressive for keys, like a steering-gamma setting).
-	float Delta = (bKeys ? FMath::Sign(Steer) * FMath::Pow(FMath::Abs(Steer), 1.7f) : Steer) * SteerLimit(Speed);
-	// Lane steering (J): at road speed the input asks for a sideways speed across the lanes, and the driver model turns
-	// the wheel to get it: as hard as the front tyres allow, never past their peak slip, and back parallel to the road
-	// the moment the input is released. Pressing harder or longer moves further; nobody has to catch the car by hand.
-	RoadRel += (YawRate - RoadCurv * Vx) * Dt;
-	// With lane steering off (J) the keys turn the wheels directly; the same driver model then only takes over while
-	// no steering key is down, to bring the car back parallel to the road. A pad or wheel in that mode is left alone.
-	const bool bLane = (bSteerAssist || bKeys) && !bDirect && Vx > 6.f && FMath::Abs(RoadRel) < 1.0f;
-	if (bLane)
-	{
-		const float V = FMath::Max(Speed, 6.f);
-		const float GripA = S.TyreF.MuY * (G + S.LiftK * V * V / S.MassKg);       // m/s^2 the tyres can give sideways
-		const float AUse = 0.82f * GripA;
-		static float TuneV = 0.55f, TuneP = 5.0f, TuneD = 0.38f, TuneC = 0.f; static bool bTuned = false;
-		if (!bTuned) { bTuned = true; FParse::Value(FCommandLine::Get(), TEXT("OgTv="), TuneV); FParse::Value(FCommandLine::Get(), TEXT("OgTp="), TuneP); FParse::Value(FCommandLine::Get(), TEXT("OgTd="), TuneD); FParse::Value(FCommandLine::Get(), TEXT("OgTc="), TuneC); }
-		float VlatMax = FMath::Min(AUse * TuneV, V * 0.36f);
-		float Vt = (bSteerAssist ? SteerCmd : 0.f) * VlatMax;
-		// Never ask for more sideways speed than can be stopped before the wall.
-		Vt = FMath::Clamp(Vt, -FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomL - 0.3f)), FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomR - 0.3f)));
-		const float PsiT = FMath::Asin(FMath::Clamp(Vt / V, -0.45f, 0.45f));
-		const float Kp = TuneP, Kd = TuneD;
-		// Hands off, the car must hold its place across the road, bends included: a slow trim removes whatever sideways
-		// creep is left (understeer on a curve, camber). It is frozen while the driver is steering.
-		const float Creep = LatVelF / V;   // measured movement across the road, so it is right whatever the road's own direction data says
-		SinceSteer = FMath::Abs(SteerCmd) < 0.02f ? SinceSteer + Dt : 0.f;
-		if (SinceSteer > 0.9f) LaneTrim = FMath::Clamp(LaneTrim - Creep * 3.f * Dt, -0.04f, 0.04f);
-		// On a bend the body runs at a small angle to the direction it is travelling (nose in, at speed). Following the
-		// lane means holding that angle, not holding the nose parallel to the road.
-		const FOgTyre& Tr = S.TyreR;
-		const float FzR = W * A / L * 0.5f;
-		const float Cr = 2.f * Tr.MuY * FMath::Pow(FzR / Tr.Fz0, Tr.LsExpY - 1.f) * FzR * Tr.C * Tr.Bn / FMath::Tan(Tr.PeakSlipRad);
-		const float PsiBend = RoadCurv * (S.MassKg * A * V * V / (Cr * L) - B);
-		float Want = L * RoadCurv + Kp * (PsiT + PsiBend + LaneTrim - RoadRel) - Kd * (YawRate - RoadCurv * Vx);
-		// The front tyres work at up to their peak slip angle and no further (that is also the perfect counter-steer in a slide).
-		const float Flow = FMath::Atan2(Vy + A * YawRate, FMath::Max(Vx, 3.f));
-		const float Lim = S.TyreF.PeakSlipRad * 0.92f;
-		Want = FMath::Clamp(Want, Flow - Lim, Flow + Lim);
-		Want = FMath::Clamp(Want, -S.SteerMaxRad, S.SteerMaxRad);
-		if (bSteerAssist) Delta = FMath::Lerp(Delta, Want, FMath::SmoothStep(9.f, 17.f, Speed));
-		else
-		{
-			// Direct keys at speed: a key is full lock or nothing, so full lock is held to a firm sweep (about half the
-			// grip on the motorway) rather than everything the tyres have, and letting go straightens the car.
-			Delta *= FMath::Lerp(1.f, 0.55f, FMath::SmoothStep(25.f, 60.f, Speed));
-			const float Hands = FMath::Clamp(1.f - FMath::Abs(Steer) * 2.5f, 0.f, 1.f) * (FMath::Abs(InSteerRaw) < 0.01f ? 1.f : 0.f);
-			// Heading for a wall faster than the car could be straightened in the room left: the driver model steps in,
-			// key held or not, so a held key ends in running along the wall's edge instead of into it.
-			const float Room = LatVelF > 0.f ? RoomR : RoomL;
-			const float Guard = FMath::Clamp((FMath::Abs(LatVelF) - FMath::Sqrt(0.9f * AUse * FMath::Max(0.f, Room - 0.3f))) / 1.5f + 0.5f, 0.f, 1.f);
-			Delta = FMath::Lerp(Delta, Want, FMath::Max(Hands, Guard) * FMath::SmoothStep(9.f, 17.f, Speed));
-		}
-	}
+	// ---- steering: the input turns the front wheels. That is all. (Keys get a slightly progressive response so the
+	// first part of the travel is fine control.) The test driver steers the same wheels through AutoDelta.
+	float Delta = (bKeys ? FMath::Sign(Steer) * FMath::Pow(FMath::Abs(Steer), 1.35f) : Steer) * SteerLimit(Speed);
 	if (bDirect) Delta = AutoDelta;
+	RoadRel += (YawRate - RoadCurv * Vx) * Dt;
 	LastDelta = Delta;
 	const float Cd = FMath::Cos(Delta), Sd = FMath::Sin(Delta);
 
@@ -858,7 +815,13 @@ void AOgCar::Step(float Dt)
 	// Traction control (electronics.ini slip limit): trims engine torque while a driven wheel is past its slip limit.
 	const float RearRef = FMath::Max(FMath::Abs(Vx), 2.5f);
 	const float KDrive = FMath::Max(Omega[2], Omega[3]) * S.TyreR.Radius / RearRef - FMath::Abs(Vx) / RearRef;
-	if (bTC && KDrive > S.TyreR.PeakSlipRatio) TcCut = FMath::Min(0.97f, TcCut + 30.f * Dt * (KDrive / S.TyreR.PeakSlipRatio - 1.f + 0.3f));
+	// A tyre spinning at its best slip for traction has almost nothing left to hold the car sideways, so the limit
+	// comes down as soon as the car is cornering or the rear starts to move: straight-line launches get the full
+	// slip, a powered lane change keeps the rear planted.
+	const float RearSide = FMath::Abs(FMath::Atan2(Vy - B * YawRate, FMath::Max(FMath::Abs(Vx), 3.f))) / S.TyreR.PeakSlipRad;
+	const float SideUse = FMath::Clamp(FMath::Max(FMath::Abs(AyF) / (0.45f * G), RearSide * 2.5f), 0.f, 1.f);
+	const float TcLimit = S.TyreR.PeakSlipRatio * FMath::Lerp(0.9f, 0.3f, SideUse);
+	if (bTC && KDrive > TcLimit) TcCut = FMath::Min(0.97f, TcCut + 30.f * Dt * (KDrive / TcLimit - 1.f + 0.3f));
 	else TcCut = FMath::Max(0.f, TcCut - 5.f * Dt);
 
 	float EngTorque = 0.f;   // at the crank, Nm
@@ -961,10 +924,12 @@ void AOgCar::Step(float Dt)
 	// to turn the car back into line, and ease the throttle. Off with the handbrake, so it can still be thrown around.
 	{
 		const float AlphaR = FMath::Atan2(Vy - B * YawRate, FMath::Max(FMath::Abs(Vx), 3.f));
-		const float Excess = FMath::Abs(AlphaR) - S.TyreR.PeakSlipRad * 0.9f;
-		const float Act = (bTC && InHand < 0.5f && Vx > 8.f && Excess > 0.f) ? FMath::Min(1.f, Excess / 0.05f) : 0.f;
-		EscAct += (Act - EscAct) * FMath::Min(1.f, Dt * 25.f);
-		Mz += FMath::Sign(AlphaR) * EscAct * 0.38f * W * S.TrackF * 0.5f;
+		// It steps in before the rear tyres reach their peak, like a road car's system: early and firmly.
+		const float Excess = FMath::Abs(AlphaR) - S.TyreR.PeakSlipRad * 0.62f;
+		static const bool bNoEsc = FParse::Param(FCommandLine::Get(), TEXT("OgNoESC"));
+		const float Act = (bTC && !bNoEsc && InHand < 0.5f && Vx > 8.f && Excess > 0.f) ? FMath::Min(1.f, Excess / 0.035f) : 0.f;
+		EscAct += (Act - EscAct) * FMath::Min(1.f, Dt * (Act > EscAct ? 40.f : 8.f));
+		Mz += FMath::Sign(AlphaR) * EscAct * 0.62f * W * S.TrackF * 0.5f;
 	}
 	const float RDot = Mz / S.YawInertia;
 
@@ -1024,7 +989,6 @@ void AOgCar::ResolveRoad(float Dt)
 			Vy = FVector2D::DotProduct(Wv, CarR);
 			YawRate = YawRate * 0.4f - SinRel * 2.2f;   // the wall straightens the car out
 			Heading -= RoadRel * 0.35f;
-			RelTarget = 0.f;
 			for (int32 i = 0; i < 4; ++i) Omega[i] = Vx / (i < 2 ? Spec.TyreF.Radius : Spec.TyreR.Radius);
 			ShiftKick = FMath::Max(ShiftKick, FMath::Min(1.f, Vn * 0.15f));
 			const float Now = GetWorld()->GetTimeSeconds();
@@ -1038,7 +1002,15 @@ void AOgCar::ResolveRoad(float Dt)
 				Rumble = FMath::Max(Rumble, FMath::Clamp(Vn / 8.f, 0.3f, 1.f));
 			}
 			else if (Vn > 0.2f) LastScrape = FMath::Max(LastScrape, Now - 1.0f);
-			if (Vn > 0.8f) ApplyHit(FVector2D(FVector2D::DotProduct(N, CarF), FVector2D::DotProduct(N, CarR)), Vn * 1.3f);
+			if (Vn > 0.6f)
+			{
+				// Which part of the car meets the wall: the leading corner when it arrives at an angle, somewhere along
+				// the flank when it is running parallel. The wall drags backwards along the body.
+				const float HalfLen = Spec.WheelbaseM * 0.5f + 0.95f, HalfWid = Spec.TrackF * 0.5f + 0.14f;
+				const float Nose = FMath::Clamp(SinRel * Side / 0.12f, -1.f, 1.f);
+				const float Along = FMath::Abs(Nose) > 0.35f ? Nose * HalfLen * 0.85f : FMath::FRandRange(-0.75f, 0.75f) * HalfLen;
+				ApplyHit(FVector2D(Along, FVector2D::DotProduct(N, CarR) > 0.f ? HalfWid : -HalfWid), Vn * 1.25f, FVector2D(-1.f, 0.f) * FMath::Abs(Vx) - FVector2D(0.f, FVector2D::DotProduct(N, CarR)) * Vn, 0.5f);
+			}
 			if (Vn > 3.3f && Now - LastCrashTime > 1.5f) { LastCrashTime = Now; OnCrash.Broadcast(nullptr, Vn * 3.6f); }
 		}
 		const float Over = Lat > Lmax ? Lat - Lmax : Lat - Lmin;
@@ -1048,18 +1020,34 @@ void AOgCar::ResolveRoad(float Dt)
 	DbgLat = Lat;
 }
 
-FVector AOgCar::Impact(float OtherMassKg, const FVector& OtherVel, const FVector& OtherPos, AActor* Other)
+FVector AOgCar::Impact(float OtherMassKg, const FVector& OtherVel, const FVector& OtherPos, AActor* Other, const FVector2D& OtherFwd, const FVector& OtherSizeM)
 {
-	// 2D impulse along the line between the two vehicles, mostly plastic (cars crumple).
-	FVector2D N = FVector2D(OtherPos - Pos).GetSafeNormal();
+	// Where the two bodies actually touch: the nearest point of the other vehicle's outline to this car. The blow
+	// acts along the line to that point (the flank of a truck pushes sideways, its tail pushes back), as a mostly
+	// plastic impulse with both real masses.
 	const FVector2D CarF(FMath::Cos(Heading), FMath::Sin(Heading)), CarR(-CarF.Y, CarF.X);
+	const FVector2D C2 = FVector2D(OtherPos - Pos) / 100.f;
+	FVector2D N = C2.GetSafeNormal();
+	if (!OtherFwd.IsNearlyZero() && OtherSizeM.X > 0.f)
+	{
+		const FVector2D Of = OtherFwd.GetSafeNormal(), Or(-Of.Y, Of.X);
+		const float Lx = FMath::Clamp(FVector2D::DotProduct(-C2, Of), -OtherSizeM.X * 0.5f, OtherSizeM.X * 0.5f), Ly = FMath::Clamp(FVector2D::DotProduct(-C2, Or), -OtherSizeM.Y * 0.5f, OtherSizeM.Y * 0.5f);
+		const FVector2D Q = C2 + Of * Lx + Or * Ly;
+		if (Q.SizeSquared() > 0.04f) N = Q.GetSafeNormal();
+	}
 	if (N.IsNearlyZero()) N = CarF;
 	FVector2D V1 = CarF * Vx + CarR * Vy;
 	FVector2D V2 = FVector2D(OtherVel) / 100.f;
 	const float Closing = FVector2D::DotProduct(V1 - V2, N);
 	if (Closing <= 0.f) return OtherVel;
 	const float J = 1.25f * Closing / (1.f / Spec.MassKg + 1.f / OtherMassKg);
-	ApplyHit(FVector2D(FVector2D::DotProduct(N, CarF), FVector2D::DotProduct(N, CarR)), J / Spec.MassKg);
+	{
+		// What the bodywork sees: where the blow landed, how much speed it cost, which way the other surface was moving
+		// across this car (a square hit pushes in, a glancing one drags along), and how high the other vehicle stands.
+		const FVector2D Rel = V2 - V1;
+		ApplyHit(FVector2D(FVector2D::DotProduct(N, CarF), FVector2D::DotProduct(N, CarR)), J / Spec.MassKg,
+			FVector2D(FVector2D::DotProduct(Rel, CarF), FVector2D::DotProduct(Rel, CarR)), OtherSizeM.Z > 0.f ? FMath::Clamp(OtherSizeM.Z * 0.36f, 0.4f, 0.95f) : 0.58f);
+	}
 	V1 -= N * (J / Spec.MassKg);
 	V2 += N * (J / OtherMassKg);
 	Vx = FVector2D::DotProduct(V1, CarF);
@@ -1067,7 +1055,7 @@ FVector AOgCar::Impact(float OtherMassKg, const FVector& OtherVel, const FVector
 	// An off-centre hit spins the car.
 	const float Off = FVector2D::DotProduct(N, CarR);
 	YawRate += FMath::Clamp(-Off * Closing * 0.09f, -2.2f, 2.2f) * FMath::Sign(FVector2D::DotProduct(N, CarF));
-	ShiftKick = 1.f; RelTarget = 0.f;
+	ShiftKick = 1.f;
 	for (int32 i = 0; i < 4; ++i) Omega[i] = Vx / (i < 2 ? Spec.TyreF.Radius : Spec.TyreR.Radius);
 	const float Now = GetWorld()->GetTimeSeconds();
 	{
@@ -1321,7 +1309,7 @@ void AOgCar::ResetTo(const FTransform& T)
 {
 	Pos = T.GetLocation();
 	Heading = FMath::DegreesToRadians(T.Rotator().Yaw);
-	Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; Steer = SteerCmd = 0.f; RelTarget = 0.f; GearNum = 1; Rpm = Spec.IdleRPM; Boost = 0.f; EscAct = 0.f; GhostT = 0.f; LaneTrim = 0.f; LatVelF = 0.f; DbgLat = 0.f;
+	Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; Steer = 0.f; GearNum = 1; Rpm = Spec.IdleRPM; Boost = 0.f; EscAct = 0.f; GhostT = 0.f; LaneTrim = 0.f; LatVelF = 0.f; DbgLat = 0.f;
 	for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; AbsCut[i] = 0.f; }
 	TcCut = 0.f;
 	SetActorLocationAndRotation(Pos, FRotator(0, T.Rotator().Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
@@ -1371,12 +1359,14 @@ void AOgCar::Repair()
 // A hit, described the way the car feels it: which way the obstacle lies (car frame, x forward, y right) and how much
 // speed the car lost to it. What breaks depends on where the hit lands: the nearest wheels are knocked out of line
 // and may puncture, a hit on the nose can hole the radiator and hurt the engine, lamps and glass break, panels crumple.
-void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs)
+void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs, const FVector2D& LocalDrag, float HeightM)
 {
 	if (DamageMode == EOgDamageMode::Off || GhostT > 0.f) return;
-	const float Sev = FMath::Clamp(DeltaVMs / 11.f, 0.f, 1.6f);   // 11 m/s (40 km/h) lost in one blow is a heavy crash
+	// Severity is the speed the car lost in the blow: 11 m/s (40 km/h) gone in an instant is a heavy crash, twice that
+	// writes the car off. A touch at parking speed is a scuff.
+	const float Sev = FMath::Clamp(DeltaVMs / 11.f, 0.f, 2.f);
 	FVector2D D = LocalDir.GetSafeNormal();
-	if (Sev < 0.05f || D.IsNearlyZero()) return;
+	if (Sev < 0.03f || D.IsNearlyZero()) return;
 	const float HL = Spec.WheelbaseM * 0.5f + 0.95f, HW = Spec.TrackF * 0.5f + 0.14f;
 	const float K = FMath::Min(HL / FMath::Max(FMath::Abs(D.X), 1e-3f), HW / FMath::Max(FMath::Abs(D.Y), 1e-3f));
 	const FVector2D P = D * K;   // where on the body it landed (m)
@@ -1384,18 +1374,24 @@ void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs)
 
 	// Bodywork: merge into a dent already there, or start a new one (the eight deepest are kept).
 	{
-		FOgDent Nd; Nd.Pos = FVector(P.X * 100.f, P.Y * 100.f, 58.f); Nd.Dir = FVector(-D.X, -D.Y, 0.f);
-		Nd.Radius = 40.f + 65.f * FMath::Min(Sev, 1.f); Nd.Depth = FMath::Min(5.f + 36.f * Sev, 48.f);
+		// Size follows the blow: a scuff is a hand's width and millimetres deep, a heavy crash folds half a metre of
+		// the car in. The metal moves the way it was pushed: inwards for a square hit, dragged along for a glancing one.
+		FOgDent Nd; Nd.Pos = FVector(P.X * 100.f, P.Y * 100.f, HeightM * 100.f);
+		const FVector2D Drag = LocalDrag.GetSafeNormal();
+		Nd.Dir = (FVector(-D.X, -D.Y, 0.f) * 0.65f + FVector(Drag.X, Drag.Y, 0.f) * 0.35f).GetSafeNormal();
+		Nd.Radius = 14.f + 78.f * FMath::Pow(FMath::Min(Sev, 1.4f), 0.8f);
+		if (Drag.SizeSquared() > 0.5f && FMath::Abs(FVector2D::DotProduct(Drag, D)) < 0.5f) Nd.Radius = FMath::Max(Nd.Radius, 52.f);   // a glancing contact leaves a long, shallow mark
+		Nd.Depth = FMath::Min(30.f * FMath::Pow(Sev, 1.5f), 46.f);
 		bool bMerged = false;
 		for (FOgDent& E : Dmg.Dents)
-			if (FVector::Dist(E.Pos, Nd.Pos) < 45.f) { E.Depth = FMath::Min(E.Depth + Nd.Depth * 0.6f, 55.f); E.Radius = FMath::Max(E.Radius, Nd.Radius); E.Dir = (E.Dir + Nd.Dir).GetSafeNormal(); bMerged = true; break; }
+			if (FVector::Dist(E.Pos, Nd.Pos) < FMath::Max(18.f, 0.5f * FMath::Min(E.Radius, Nd.Radius))) { E.Depth = FMath::Min(FMath::Sqrt(E.Depth * E.Depth + Nd.Depth * Nd.Depth), 46.f); E.Radius = FMath::Max(E.Radius, Nd.Radius); E.Dir = (E.Dir + Nd.Dir).GetSafeNormal(); bMerged = true; break; }
 		if (!bMerged)
 		{
 			if (Dmg.Dents.Num() >= 8) { int32 Min = 0; for (int32 i = 1; i < Dmg.Dents.Num(); ++i) if (Dmg.Dents[i].Depth < Dmg.Dents[Min].Depth) Min = i; if (Dmg.Dents[Min].Depth < Nd.Depth) Dmg.Dents[Min] = Nd; }
 			else Dmg.Dents.Add(Nd);
 		}
 	}
-	Dmg.Body = FMath::Min(Dmg.Body + 0.07f * Sev, 0.6f);
+	Dmg.Body = FMath::Min(Dmg.Body + 0.07f * Sev * Sev, 0.6f);
 	const bool bFrontHit = P.X > HL * 0.45f, bRearHit = P.X < -HL * 0.45f;
 	if (Sev > 0.3f)
 	{
@@ -1403,7 +1399,7 @@ void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs)
 		if (bFrontHit) { if (bMid ? Sev > 0.75f : !bRight) Dmg.bHeadL = false; if (bMid ? Sev > 0.75f : bRight) Dmg.bHeadR = false; }
 		if (bRearHit) { if (bMid ? Sev > 0.75f : !bRight) Dmg.bTailL = false; if (bMid ? Sev > 0.75f : bRight) Dmg.bTailR = false; }
 	}
-	if (Sev > 0.55f) Dmg.Glass = FMath::Min(1.f, FMath::Max(Dmg.Glass, Sev - 0.35f));
+	if (Sev > 1.f) Dmg.Glass = FMath::Min(1.f, FMath::Max(Dmg.Glass, (Sev - 0.9f) * 0.7f));   // only a very heavy crash cracks glass away from the impact
 
 	if (DamageMode == EOgDamageMode::Realistic)
 	{
@@ -1435,7 +1431,7 @@ void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs)
 		}
 	}
 	Rumble = FMath::Max(Rumble, FMath::Min(1.f, Sev));
-	UE_LOG(LogTemp, Display, TEXT("OG DAMAGE hit sev %.2f at (%.2f, %.2f) m: tyres %.2f/%.2f/%.2f/%.2f toe %.3f/%.3f/%.3f/%.3f engine %.2f radleak %.2f body %.2f dents %d"), Sev, P.X, P.Y,
+	if (Sev > 0.2f) UE_LOG(LogTemp, Display, TEXT("OG DAMAGE hit sev %.2f at (%.2f, %.2f) m: tyres %.2f/%.2f/%.2f/%.2f toe %.3f/%.3f/%.3f/%.3f engine %.2f radleak %.2f body %.2f dents %d"), Sev, P.X, P.Y,
 		Dmg.Tyre[0], Dmg.Tyre[1], Dmg.Tyre[2], Dmg.Tyre[3], Dmg.Toe[0], Dmg.Toe[1], Dmg.Toe[2], Dmg.Toe[3], Dmg.Engine, Dmg.RadLeak, Dmg.Body, Dmg.Dents.Num());
 	PushDamageToMaterials();
 }
@@ -1459,7 +1455,7 @@ void AOgCar::PushDamageToMaterials()
 			M->SetVectorParameterValue(*FString::Printf(TEXT("Dent%d"), k), FLinearColor(Dn.Pos.X, Dn.Pos.Y, Dn.Pos.Z, Dn.Radius));
 			M->SetVectorParameterValue(*FString::Printf(TEXT("DentDir%d"), k), FLinearColor(Dn.Dir.X, Dn.Dir.Y, Dn.Dir.Z, Dn.Depth));
 		}
-		M->SetScalarParameterValue(TEXT("Shatter"), Dmg.Glass * 0.55f);   // glass near a dent crazes fully on its own; the rest only cracks
+		M->SetScalarParameterValue(TEXT("Shatter"), Dmg.Glass);   // glass near a dent crazes fully on its own; the rest only cracks
 	}
 }
 
@@ -1547,7 +1543,7 @@ FName AOgCar::CameraName() const
 
 FString AOgCar::AidsLine() const
 {
-	return FString::Printf(TEXT("T traction + stability %s · J lane steering %s · G gearbox %s%s"), bTC ? TEXT("ON") : TEXT("OFF"), bSteerAssist ? TEXT("ON") : TEXT("OFF"),
+	return FString::Printf(TEXT("T traction + stability %s · G gearbox %s%s"), bTC ? TEXT("ON") : TEXT("OFF"),
 		bAutoBox ? TEXT("AUTO") : TEXT("MANUAL (Q/E)"), OnVoices.Num() > 1 ? *FString::Printf(TEXT(" · V engine sound %d/%d"), Voice + 1, OnVoices.Num()) : TEXT(""));
 }
 

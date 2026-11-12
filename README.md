@@ -92,3 +92,9 @@ See [WINDOWS.md](WINDOWS.md): clone, then run `ue\\OgDrive\\play.bat`. The game 
 - **Graphics** (menu): STANDARD (laptop) or TURBO (full lighting; default on Windows).
 - Traffic wrecks no longer get launched; exhaust flames from each car's `flames.ini`; cockpit camera anchored to each car's steering wheel; mirror placeholder textures replaced.
 - Test flags: `-OgDamageTest`, `-OgWeather=<0..5>`, `-OgDamage=<0..2>`, `-OgTurbo` / `-OgStandard`, `-OgFlames`, `-OgCam=<n>`. Test photographs are rendered off-screen (`OgShot`) so they work in full screen.
+
+## v2.5 changes
+
+- **One steering model.** Lane steering, its J toggle and every road-following aid are removed. Keys, pad or wheel turn the front wheels; the wheel self-centres; the car goes where it points. Full key/stick lock is scaled with speed (all the grip when manoeuvring, about 0.34 g from 200 km/h). Traction control now protects sideways grip when cornering and stability control acts earlier (both on T).
+- **Damage follows the hit.** Contact point is the nearest point of the other vehicle's outline; severity is the speed lost in the blow; metal is pushed the way the other surface moved; walls hit the leading corner or scrape the flank. Materials show scratches, creases, folds and local glass cracking by dent depth.
+- The test driver (`-OgBot=`) steers the real wheel with key presses. `-OgNoESC`, `-OgBotDebug`, `-OgBotAnalog` for diagnosis.

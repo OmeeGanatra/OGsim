@@ -181,12 +181,14 @@ public:
 	void SetCameraMode(int32 Mode) { CamMode = Mode % 7; ApplyCamera(); }   // 4 = side showcase, 5 = drone (screenshots only), 6 = menu orbit
 	void SetAutopilot(AOgRoad* InRoad, float LateralM, float Kmh) { Road = InRoad; bAuto = true; AutoLateral = LateralM; AutoKmh = Kmh; }
 	/** Collision with another vehicle (mass kg, world velocity cm/s, world position). Returns its velocity after the hit. */
-	FVector Impact(float OtherMassKg, const FVector& OtherVel, const FVector& OtherPos, AActor* Other);
+	FVector Impact(float OtherMassKg, const FVector& OtherVel, const FVector& OtherPos, AActor* Other, const FVector2D& OtherFwd = FVector2D::ZeroVector, const FVector& OtherSizeM = FVector::ZeroVector);
 	FString DebugLine() const;
 	FOgTelemetry Telemetry() const;
 	bool IsCockpit() const { return CamMode == 2; }
 	float LateralM() const { return DbgLat; }
 	float RoadRelRad() const { return RoadRel; }
+	float SteerState() const { return Steer; }                       // where the steering wheel is, -1..1 of the available lock
+	float SteerLimitNow() const { return SteerLimit(FMath::Abs(Vx)); }   // that lock in radians at the present speed
 	float SlideNow() const { return Slide; }
 	float RoomLeft() const { return RoomL; }
 	float RoomRight() const { return RoomR; }
@@ -248,7 +250,7 @@ protected:
 	UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> Skids;
 
 private:
-	void ApplyHit(const FVector2D& LocalDir, float DeltaVMs);
+	void ApplyHit(const FVector2D& LocalDir, float DeltaVMs, const FVector2D& LocalDrag = FVector2D::ZeroVector, float HeightM = 0.58f);
 	void PushDamageToMaterials();
 	void TickDamage(float Dt);
 	void LoadSound();
@@ -265,7 +267,6 @@ private:
 	void ApplyCamera();
 	void RequestReset();
 	void ToggleTC() { bTC = !bTC; }
-	void ToggleAssist() { bSteerAssist = !bSteerAssist; }
 	void ToggleGearbox() { bAutoBox = !bAutoBox; }
 	void ShiftUp() { if (!bAutoBox) WantShift = 1; }
 	void ShiftDown() { if (!bAutoBox) WantShift = -1; }

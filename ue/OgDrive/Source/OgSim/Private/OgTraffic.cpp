@@ -442,7 +442,7 @@ void AOgTraffic::Tick(float Dt)
 			{
 				C.LastHit = Time;
 				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
-				{ const FVector Nv = PCar->Impact(Mass, C.Mesh->GetPhysicsLinearVelocity(), C.Mesh->GetComponentLocation(), this); C.Mesh->SetPhysicsLinearVelocity(FVector(Nv.X, Nv.Y, FMath::Min(C.Mesh->GetPhysicsLinearVelocity().Z, 0.f))); }
+				{ const FVector Nv = PCar->Impact(Mass, C.Mesh->GetPhysicsLinearVelocity(), C.Mesh->GetComponentLocation(), this, FVector2D(C.Mesh->GetForwardVector()), T.Size); C.Mesh->SetPhysicsLinearVelocity(FVector(Nv.X, Nv.Y, FMath::Min(C.Mesh->GetPhysicsLinearVelocity().Z, 0.f))); }
 			}
 			if ((Age > 6.f && FMath::Abs(R) > 250 * M) || Age > 25.f || C.Mesh->GetComponentLocation().Z < -2000.f) { Respawn(C, PS, PFwdSpeed); if (!C.bWaiting) Place(C, 0.f); }
 			continue;
@@ -543,7 +543,7 @@ void AOgTraffic::Tick(float Dt)
 			{
 				const FVector Dir = Road->At(C.S, 0).GetRotation().GetForwardVector();
 				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
-				const FVector After = PCar->Impact(Mass, Dir * FwdV + PRight * C.LatVel * M, C.Mesh->GetComponentLocation(), this);
+				const FVector After = PCar->Impact(Mass, Dir * FwdV + PRight * C.LatVel * M, C.Mesh->GetComponentLocation(), this, FVector2D(Dir), T.Size);
 				MakeWreck(C, After, C.Lateral > PLat ? 1.f : -1.f);
 			}
 		}
