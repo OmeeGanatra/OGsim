@@ -134,6 +134,7 @@ bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
 	S.FinalDrive = N(TEXT("final_drive"), 3.2f); S.ShiftUpS = N(TEXT("shift_up_s"), 0.1f); S.ShiftDnS = N(TEXT("shift_dn_s"), 0.15f);
 	S.DiffPower = N(TEXT("diff_power"), 0.5f); S.DiffCoast = N(TEXT("diff_coast"), 0.3f); S.DiffPreloadNm = N(TEXT("diff_preload_nm"), 30.f);
 	S.EngineInertia = N(TEXT("engine_inertia"), 0.15f);
+	{ FString Drv; J->TryGetStringField(TEXT("drive"), Drv); S.DriveFront = Drv.StartsWith(TEXT("AWD")) ? 0.38f : Drv == TEXT("FWD") ? 1.f : 0.f; }
 	S.BrakeTorqueNm = N(TEXT("brake_torque_nm"), 6000); S.BrakeFront = N(TEXT("brake_front"), 0.65f); S.HandbrakeTorqueNm = N(TEXT("handbrake_torque_nm"), 2000);
 	S.DragK = N(TEXT("drag_k"), 0.45f); S.LiftK = N(TEXT("lift_k"), 0.f);
 	auto Pts = [&](const TCHAR* K, TArray<FVector2f>& Out)
@@ -509,23 +510,15 @@ void AOgCar::ReadInputs(float Dt)
 		InBrake = FMath::Clamp(InBrake + (B > 0.5f ? 9.f : -12.f) * Dt, 0.f, 1.f);
 	}
 	InHand = Hand;
-	// Keys: the wheel turns at a finite rate (quicker in town, calmer on the motorway) and unwinds faster than it winds,
-	// so a tap is a small correction and holding the key gives full lock in 0.25-0.45 s.
+	// Direct steering (low speed, or lane steering switched off): the wheel turns at a finite rate and unwinds faster than it winds.
 	const float In = FMath::GetMappedRangeValueClamped(FVector2f(80.f, 300.f), FVector2f(4.2f, 1.9f), FMath::Abs(SpeedKmh()));
 	const float Rate = !bKeys ? 14.f : (FMath::Abs(St) < 0.01f ? 7.f : St * Steer < 0.f ? 9.f : In);
 	Steer += FMath::Clamp(St - Steer, -Rate * Dt, Rate * Dt);
 	InSteerRaw = St;
-
-	// Lane-shift assist target (see Step): a heading across the lanes that builds at about 1 g and tops out at a 6 m/s
-	// sideways drift (a lane in ~0.6 s); letting go brings the car back parallel to the road.
-	const float V = FMath::Max(FMath::Abs(Vx), 10.f);
-	const float RelMax = 6.f / V, TurnRate = 9.8f / V;
-	if (bKeys)
-	{
-		if (FMath::Abs(St) > 0.01f) RelTarget = FMath::Clamp(RelTarget + St * TurnRate * Dt * (St * RelTarget < 0.f ? 2.f : 1.f), -RelMax, RelMax);
-		else RelTarget = FMath::FInterpConstantTo(RelTarget, 0.f, Dt, TurnRate * 1.4f);
-	}
-	else RelTarget = FMath::FInterpConstantTo(RelTarget, St * RelMax, Dt, TurnRate * 2.f);
+	// Lane steering command: how hard the driver is asking to move sideways. A key is all-or-nothing, so it is eased in
+	// (a quick tap is a nudge) and let go quickly (the car straightens the moment the key is up).
+	const float CmdRate = !bKeys ? 18.f : FMath::Abs(St) < 0.01f ? 12.f : St * SteerCmd < 0.f ? 16.f : 7.5f;
+	SteerCmd += FMath::Clamp(St - SteerCmd, -CmdRate * Dt, CmdRate * Dt);
 }
 
 // Tyre: combined-slip Pacejka. Longitudinal slip ratio and slip angle are each normalised by the slip where that
@@ -554,7 +547,7 @@ void AOgCar::Step(float Dt)
 		for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; WheelSlip[i] = 0.f; }
 		return;
 	}
-	float Thr = InThrottle, Brk = InBrake;
+	float Thr = InThrottle * (1.f - 0.6f * EscAct), Brk = InBrake;
 	// Brake pedal at a standstill selects reverse; throttle while rolling backwards brakes first.
 	if (Brk > 0.1f && Thr < 0.05f && Vx < 0.8f) { bReverse = true; Thr = Brk; Brk = 0.f; }
 	else
@@ -567,20 +560,47 @@ void AOgCar::Step(float Dt)
 	const float W = S.MassKg * G, L = S.WheelbaseM;
 	const float A = L * (1.f - S.FrontWeight), B = L * S.FrontWeight;   // CG to front / rear axle
 
-	// ---- steering: the keys turn the front wheels directly. With no key held, "straighten" (H) eases the car back
-	// parallel to the road the way a driver looking down the lane would: gentle (about a third of a g), and it lets go
-	// the moment a steering key is pressed, so it never dulls the response.
-	// Keys get a progressive response (like a steering-gamma setting): the first part of the travel is fine control.
+	// ---- steering.
+	// Direct: the input turns the front wheels (progressive for keys, like a steering-gamma setting).
 	float Delta = (bKeys ? FMath::Sign(Steer) * FMath::Pow(FMath::Abs(Steer), 1.7f) : Steer) * SteerLimit(Speed);
-	if (bDirect) Delta = AutoDelta;
-	else if (bSteerAssist && Speed > 14.f)
+	// Lane steering (J): at road speed the input asks for a sideways speed across the lanes, and the driver model turns
+	// the wheel to get it: as hard as the front tyres allow, never past their peak slip, and back parallel to the road
+	// the moment the input is released. Pressing harder or longer moves further; nobody has to catch the car by hand.
+	RoadRel += (YawRate - RoadCurv * Vx) * Dt;
+	const bool bLane = bSteerAssist && !bDirect && Vx > 6.f && FMath::Abs(RoadRel) < 1.0f;
+	if (bLane)
 	{
-		const float V = FMath::Max(Speed, 10.f), AySoft = 0.38f * G;
-		const float LimSoft = L * AySoft / (V * V) + S.TyreF.PeakSlipRad * 0.12f;
-		const float Hands = FMath::Clamp(1.f - FMath::Abs(InSteerRaw) * 5.f, 0.f, 1.f) * FMath::Clamp(1.f - FMath::Abs(Steer) * 2.f, 0.f, 1.f);
-		const float Want = L * RoadCurv - RoadRel * L / (V * 0.45f) - YawRelRate * L / V * 0.5f;
-		Delta += FMath::Clamp(Want, -LimSoft, LimSoft) * Hands * FMath::SmoothStep(14.f, 28.f, Speed);
+		const float V = FMath::Max(Speed, 6.f);
+		const float GripA = S.TyreF.MuY * (G + S.LiftK * V * V / S.MassKg);       // m/s^2 the tyres can give sideways
+		const float AUse = 0.82f * GripA;
+		static float TuneV = 0.55f, TuneP = 5.0f, TuneD = 0.38f, TuneC = 0.f; static bool bTuned = false;
+		if (!bTuned) { bTuned = true; FParse::Value(FCommandLine::Get(), TEXT("OgTv="), TuneV); FParse::Value(FCommandLine::Get(), TEXT("OgTp="), TuneP); FParse::Value(FCommandLine::Get(), TEXT("OgTd="), TuneD); FParse::Value(FCommandLine::Get(), TEXT("OgTc="), TuneC); }
+		float VlatMax = FMath::Min(AUse * TuneV, V * 0.36f);
+		float Vt = SteerCmd * VlatMax;
+		// Never ask for more sideways speed than can be stopped before the wall.
+		Vt = FMath::Clamp(Vt, -FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomL - 0.3f)), FMath::Sqrt(1.1f * AUse * FMath::Max(0.f, RoomR - 0.3f)));
+		const float PsiT = FMath::Asin(FMath::Clamp(Vt / V, -0.45f, 0.45f));
+		const float Kp = TuneP, Kd = TuneD;
+		// Hands off, the car must hold its place across the road, bends included: a slow trim removes whatever sideways
+		// creep is left (understeer on a curve, camber). It is frozen while the driver is steering.
+		const float Creep = LatVelF / V;   // measured movement across the road, so it is right whatever the road's own direction data says
+		SinceSteer = FMath::Abs(SteerCmd) < 0.02f ? SinceSteer + Dt : 0.f;
+		if (SinceSteer > 0.9f) LaneTrim = FMath::Clamp(LaneTrim - Creep * 3.f * Dt, -0.04f, 0.04f);
+		// On a bend the body runs at a small angle to the direction it is travelling (nose in, at speed). Following the
+		// lane means holding that angle, not holding the nose parallel to the road.
+		const FOgTyre& Tr = S.TyreR;
+		const float FzR = W * A / L * 0.5f;
+		const float Cr = 2.f * Tr.MuY * FMath::Pow(FzR / Tr.Fz0, Tr.LsExpY - 1.f) * FzR * Tr.C * Tr.Bn / FMath::Tan(Tr.PeakSlipRad);
+		const float PsiBend = RoadCurv * (S.MassKg * A * V * V / (Cr * L) - B);
+		float Want = L * RoadCurv + Kp * (PsiT + PsiBend + LaneTrim - RoadRel) - Kd * (YawRate - RoadCurv * Vx);
+		// The front tyres work at up to their peak slip angle and no further (that is also the perfect counter-steer in a slide).
+		const float Flow = FMath::Atan2(Vy + A * YawRate, FMath::Max(Vx, 3.f));
+		const float Lim = S.TyreF.PeakSlipRad * 0.92f;
+		Want = FMath::Clamp(Want, Flow - Lim, Flow + Lim);
+		Want = FMath::Clamp(Want, -S.SteerMaxRad, S.SteerMaxRad);
+		Delta = FMath::Lerp(Delta, Want, FMath::SmoothStep(9.f, 17.f, Speed));
 	}
+	if (bDirect) Delta = AutoDelta;
 	LastDelta = Delta;
 	const float Cd = FMath::Cos(Delta), Sd = FMath::Sin(Delta);
 
@@ -700,8 +720,9 @@ void AOgCar::Step(float Dt)
 		if (!bFront)
 		{
 			if (bCoupled) Inertia += S.EngineInertia * GearR * GearR * 0.25f;
-			Drive = AxleTorque * 0.5f + (i == 2 ? DiffT : -DiffT);
+			Drive = AxleTorque * (1.f - S.DriveFront) * 0.5f + (i == 2 ? DiffT : -DiffT);
 		}
+		else if (S.DriveFront > 0.f) Drive = AxleTorque * S.DriveFront * 0.5f;   // all-wheel drive: the front axle takes its share
 		const float Free = Drive - Fxw * T.Radius - FMath::Sign(Omega[i]) * 0.012f * Fz[i] * T.Radius;
 		float NewOmega = Omega[i] + Dt * Free / (Inertia + Dt * Stiff * T.Radius * T.Radius / Ref);
 		// Brakes oppose rotation and can stop the wheel but never reverse it.
@@ -721,6 +742,15 @@ void AOgCar::Step(float Dt)
 	const float Drag = S.DragK * Vx * FMath::Abs(Vx);
 	const float Ax = (FX - Drag) / S.MassKg - G * Grade;
 	const float Ay = FY / S.MassKg;
+	// Stability control (with traction control, T): when the rear axle slides past its grip peak, brake a front wheel
+	// to turn the car back into line, and ease the throttle. Off with the handbrake, so it can still be thrown around.
+	{
+		const float AlphaR = FMath::Atan2(Vy - B * YawRate, FMath::Max(FMath::Abs(Vx), 3.f));
+		const float Excess = FMath::Abs(AlphaR) - S.TyreR.PeakSlipRad * 0.9f;
+		const float Act = (bTC && InHand < 0.5f && Vx > 8.f && Excess > 0.f) ? FMath::Min(1.f, Excess / 0.05f) : 0.f;
+		EscAct += (Act - EscAct) * FMath::Min(1.f, Dt * 25.f);
+		Mz += FMath::Sign(AlphaR) * EscAct * 0.38f * W * S.TrackF * 0.5f;
+	}
 	const float RDot = Mz / S.YawInertia;
 
 	const float Vx0 = Vx;
@@ -763,6 +793,8 @@ void AOgCar::ResolveRoad(float Dt)
 	// Barriers: scrape and deflect, never a dead stop. A square hit still costs most of the speed.
 	const float HalfW = 0.98f + FMath::Abs(SinRel) * 1.6f;
 	const float Lmin = WallOuter + HalfW, Lmax = WallMedian - HalfW;
+	RoomL = Lat - Lmin; RoomR = Lmax - Lat;
+	if (Dt > 1e-4f) { LatVelF += ((Lat - DbgLat) / Dt - LatVelF) * FMath::Min(1.f, Dt * 10.f); if (FMath::Abs(Lat - DbgLat) > 2.f) LatVelF = 0.f; }
 	if (Lat < Lmin || Lat > Lmax)
 	{
 		const float Side = Lat > Lmax ? 1.f : -1.f;
@@ -833,6 +865,16 @@ void AOgCar::UpdateVisuals(float Dt)
 	RollVel += (Wn * Wn * (TargetRoll - BodyRoll) - 2.f * Zeta * Wn * RollVel) * Dt; BodyRoll += RollVel * Dt;
 	PitchVel += (Wn * Wn * (TargetPitch - BodyPitch) - 2.f * Zeta * Wn * PitchVel) * Dt; BodyPitch += PitchVel * Dt;
 	SetActorLocationAndRotation(Pos, FRotator(RoadPitch + BodyPitch, FMath::RadiansToDegrees(Heading), BodyRoll), false, nullptr, ETeleportType::None);
+
+	// Just recovered from a crash: the car flashes while traffic cannot touch it.
+	if (GhostT > 0.f || !Mesh->IsVisible())
+	{
+		GhostT = FMath::Max(0.f, GhostT - Dt);
+		const bool bShow = GhostT <= 0.f || FMath::Fmod(GhostT, 0.18f) < 0.11f;
+		Mesh->SetVisibility(bShow);
+		for (UStaticMeshComponent* Wv : WheelVis) Wv->SetVisibility(bShow);
+		for (UStaticMeshComponent* Pv : {SteerVis.Get(), BrakeVis.Get(), HeadVis.Get()}) if (Pv) Pv->SetVisibility(bShow);
+	}
 
 	// Wheels: each one sits exactly on the road under its hub (world space), whatever the body is doing above it,
 	// and turns at its own speed from the model (so wheelspin and locked brakes show).
@@ -976,10 +1018,37 @@ void AOgCar::ResetTo(const FTransform& T)
 {
 	Pos = T.GetLocation();
 	Heading = FMath::DegreesToRadians(T.Rotator().Yaw);
-	Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; Steer = 0.f; RelTarget = 0.f; GearNum = 1; Rpm = Spec.IdleRPM; Boost = 0.f;
+	Vx = Vy = YawRate = 0.f; AxF = AyF = 0.f; Steer = SteerCmd = 0.f; RelTarget = 0.f; GearNum = 1; Rpm = Spec.IdleRPM; Boost = 0.f; EscAct = 0.f; GhostT = 0.f; LaneTrim = 0.f; LatVelF = 0.f; DbgLat = 0.f;
 	for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; AbsCut[i] = 0.f; }
 	TcCut = 0.f;
 	SetActorLocationAndRotation(Pos, FRotator(0, T.Rotator().Yaw, 0), false, nullptr, ETeleportType::TeleportPhysics);
+}
+
+void AOgCar::Recover(const FTransform& T, float Kmh, float GhostSeconds)
+{
+	ResetTo(T);
+	Vx = Kmh / 3.6f;
+	for (int32 i = 0; i < 4; ++i) Omega[i] = Vx / (i < 2 ? Spec.TyreF.Radius : Spec.TyreR.Radius);
+	const float RoadRpm = Vx / Spec.TyreR.Radius * RpmPerRadS;
+	while (GearNum < Spec.Gears.Num() && RoadRpm * Spec.Gears[GearNum - 1] * Spec.FinalDrive > Spec.MaxRPM * 0.72f) ++GearNum;
+	Rpm = FMath::Clamp(RoadRpm * Spec.Gears[GearNum - 1] * Spec.FinalDrive, Spec.IdleRPM, Spec.MaxRPM);
+	Boost = 0.6f; LoadSm = 0.8f;
+	GhostT = GhostSeconds;
+}
+
+void AOgCar::SetPaint(const FLinearColor& C)
+{
+	// Every body-paint material on the model takes the colour as a tint over the mod's own paint texture.
+	for (int32 i = 0; i < Mesh->GetNumMaterials(); ++i)
+	{
+		UMaterialInterface* M = Mesh->GetMaterial(i);
+		if (!M) continue;
+		FString N = M->GetName().ToLower(); N.Split(TEXT("__"), nullptr, &N, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+		const bool bPaint = (N.Contains(TEXT("paint")) || N.Contains(TEXT("chassis")) || N == TEXT("body") || N.StartsWith(TEXT("body_")) || N.Contains(TEXT("carrosserie")))
+			&& !N.Contains(TEXT("glass")) && !N.Contains(TEXT("metal")) && !N.Contains(TEXT("interior")) && !N.StartsWith(TEXT("int_")) && !N.Contains(TEXT("black"));
+		if (!bPaint) continue;
+		if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(i)) { D->SetVectorParameterValue(TEXT("Tint"), C); UE_LOG(LogTemp, Display, TEXT("OG PAINT %s"), *N); }
+	}
 }
 
 void AOgCar::RequestReset()
@@ -1019,7 +1088,7 @@ FName AOgCar::CameraName() const
 
 FString AOgCar::AidsLine() const
 {
-	return FString::Printf(TEXT("T traction %s · J straighten %s · G gearbox %s%s"), bTC ? TEXT("ON") : TEXT("OFF"), bSteerAssist ? TEXT("ON") : TEXT("OFF"),
+	return FString::Printf(TEXT("T traction + stability %s · J lane steering %s · G gearbox %s%s"), bTC ? TEXT("ON") : TEXT("OFF"), bSteerAssist ? TEXT("ON") : TEXT("OFF"),
 		bAutoBox ? TEXT("AUTO") : TEXT("MANUAL (Q/E)"), OnVoices.Num() > 1 ? *FString::Printf(TEXT(" · V engine sound %d/%d"), Voice + 1, OnVoices.Num()) : TEXT(""));
 }
 

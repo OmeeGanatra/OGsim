@@ -116,9 +116,21 @@ def join(meshes, name, bone=None, offset=None):
     return ob
 
 body = join(groups['Root'], 'SK_' + CAR, 'Root')
+def _tris(ob): return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+def decimate(ob, target):
+    """Collapse-decimate a joined mesh to about `target` triangles (no Nanite on the target machine)."""
+    n = _tris(ob)
+    if n <= target * 1.15: return
+    bpy.ops.object.select_all(action='DESELECT'); ob.select_set(True); bpy.context.view_layer.objects.active = ob
+    m = ob.modifiers.new('Dec', 'DECIMATE'); m.ratio = target / n; m.use_collapse_triangulate = True
+    bpy.ops.object.modifier_apply(modifier=m.name)
+    print(f'decimated {ob.name}: {n} -> {_tris(ob)} triangles')
+BODY_MAX = int(os.environ.get('OG_BODY_TRIS', 600000)); BODY_TARGET = int(os.environ.get('OG_BODY_TARGET', 380000))
+if _tris(body) > BODY_MAX: decimate(body, BODY_TARGET)
 body.parent = arm
 body.modifiers.new('Armature', 'ARMATURE').object = arm
 wheel_obs = {b: join(groups[b], f'SM_{CAR}_{b}', offset=wheel_pos[b]) for b in WHEELS.values()}
+for _w in wheel_obs.values(): decimate(_w, int(os.environ.get('OG_WHEEL_TARGET', 30000)))
 # Make every wheel spin true. The mod's wheel node is only roughly on the axle, so the axle is found from the
 # geometry itself: its direction is the thin axis of the wheel (PCA), its position the centre of a circle fitted to the
 # tread. The wheel is then stood upright on that axle; the camber it had is recorded and re-applied in game as a fixed

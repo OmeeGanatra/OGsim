@@ -49,3 +49,13 @@ Sky, ground and tree textures in `OGsimBrowser/public/assets/ph` are CC0 assets 
 `make_brand.py` builds the neon wordmark, the app icon, store art (`branding/store`), the Unreal splash and the HUD
 textures; `make_sounds.py` synthesises the interface sounds. Fonts are Monoton and Rajdhani, both under the SIL Open
 Font License (licences in `branding/fonts`).
+
+## v2.1 changes (driving feel pass)
+
+- **Lane steering** (J toggles): at road speed A/D ask for sideways movement; the car turns as hard as its front tyres allow, never past their grip peak, and straightens itself when the key is released. It holds its lane hands-off round bends and will not steer itself into a wall. Below ~40 km/h steering is direct.
+- **Stability control** rides with traction control (T).
+- **Crashes**: a hit on traffic banks the run and puts the car back rolling within a second, untouchable for 2.6 s. Walls only cost the combo.
+- **HUD**: event feed and last-run card on the left edge, instruments smaller in the bottom-right corner, nothing over the road. HUD shapes are batched (the old HUD cost half the frame time).
+- **Display**: the picture size is set at launch (full screen at the desktop size, or `-ResX= -ResY=` for a window), never read from saved settings.
+- **Cars**: seven installed (M4 GT3, F10 M5, E46 M3, E92 M3, X5 E53, X6 M, M135i), ten paint colours, all-wheel drive for the SUVs.
+- **Test flags**: `-OgKeys` (keyboard-style steering taps), `-OgHandsOff=<kmh>` (lane keeping), `-OgBot=<kmh>` (a key-pressing driver in traffic; add `-OgShotEvery=<s>`), `-OgPaint=<n>`.

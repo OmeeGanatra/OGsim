@@ -43,7 +43,7 @@ struct FOgCarSpec
 	float TurboSpoolS = 0.3f, TurboFallS = 1.0f;
 	TArray<FVector2f> Torque, OffBoost;   // rpm -> fraction of peak, with full boost / without boost
 	TArray<float> Gears;
-	float FinalDrive = 3.2f, ShiftUpS = 0.1f, ShiftDnS = 0.15f, DiffPower = 0.5f, DiffCoast = 0.3f, DiffPreloadNm = 30.f, EngineInertia = 0.15f;
+	float FinalDrive = 3.2f, ShiftUpS = 0.1f, ShiftDnS = 0.15f, DiffPower = 0.5f, DiffCoast = 0.3f, DiffPreloadNm = 30.f, EngineInertia = 0.15f, DriveFront = 0.f;
 	float BrakeTorqueNm = 6000.f, BrakeFront = 0.65f, HandbrakeTorqueNm = 2000.f;
 	FOgTyre TyreF, TyreR;
 	float DragK = 0.45f, LiftK = 0.f;
@@ -105,6 +105,10 @@ public:
 	FVector WorldVel() const;   // cm/s
 	void SetHeadlights(bool bOn);
 	void ResetTo(const FTransform& T);
+	/** After a crash: back on the road, already rolling at Kmh, flashing and untouchable for GhostSeconds. */
+	void Recover(const FTransform& T, float Kmh, float GhostSeconds);
+	bool IsGhost() const { return GhostT > 0.f; }
+	void SetPaint(const FLinearColor& C);
 	FName CameraName() const;
 	/** One line for the HUD: which driving aids are on. */
 	FString AidsLine() const;
@@ -120,6 +124,10 @@ public:
 	FOgTelemetry Telemetry() const;
 	bool IsCockpit() const { return CamMode == 2; }
 	float LateralM() const { return DbgLat; }
+	float RoadRelRad() const { return RoadRel; }
+	float SlideNow() const { return Slide; }
+	float RoomLeft() const { return RoomL; }
+	float RoomRight() const { return RoomR; }
 	const FOgCarSpec& GetSpec() const { return Spec; }
 
 	/** Which car to load (a folder name under SourceArt/Cars). Set before BeginPlay; empty = -OgCar= or the default. */
@@ -197,7 +205,8 @@ private:
 	FVector Pos = FVector::ZeroVector;   // world, cm (Z follows the road)
 	float Heading = 0.f;
 	float Vx = 0.f, Vy = 0.f, YawRate = 0.f;
-	float Steer = 0.f;
+	float Steer = 0.f, SteerCmd = 0.f;   // front-wheel travel (direct steering) and the smoothed sideways command (lane steering)
+	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f;
 	int32 GearNum = 1, WantShift = 0;
 	float Rpm = 900.f, ShiftT = 0.f, Boost = 0.f, LimiterCut = 0.f;
 	float AxF = 0.f, AyF = 0.f;

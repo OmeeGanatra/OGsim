@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/HUD.h"
+#include "CanvasItem.h"
 #include "OgHUD.generated.h"
 
 class UTexture2D;
@@ -28,6 +29,8 @@ private:
 	void Txt(const FString& S, float X, float Y, float Px, const FLinearColor& C, EAlign Align = Left, bool bMid = false, bool bBold = true, float Glow = 0.f);
 	void Tile(UTexture2D* T, const FVector2D& Centre, const FVector2D& Size, const FLinearColor& C, float RotDeg = 0.f, bool bAdd = false, const FVector2D& UV0 = FVector2D(0, 0), const FVector2D& UV1 = FVector2D(1, 1));
 	void Rect(float X, float Y, float W, float H, const FLinearColor& C);
+	void Quad(const class FTexture* Tex, const FVector2D& Centre, const FVector2D& Size, const FLinearColor& C, float RotDeg, bool bAdd, const FVector2D& UV0, const FVector2D& UV1);
+	void Flush();
 	/** A row of soft bars, pink at one end and cyan at the other, filled up to Frac. */
 	void NeonBar(float X, float Y, float W, float H, float Frac, float Alpha = 1.f);
 
@@ -50,5 +53,8 @@ private:
 	float FontK = 1.f;                 // font size that gives a line one pixel high
 	TArray<FVector2D> LogoLetters;     // each letter's [left, right] as a fraction of the logo's width
 	TArray<FVector2D> GTrail;
+	TArray<FCanvasUVTri> BatchTris;    // shapes waiting to be drawn together
+	const class FTexture* BatchTex = nullptr;
+	bool BatchAdd = false;
 	float W = 1920.f, H = 1080.f, U = 1.f, ShownScore = 0.f, ScorePunch = 0.f, LastScore = 0.f, RealTime = 0.f;
 };

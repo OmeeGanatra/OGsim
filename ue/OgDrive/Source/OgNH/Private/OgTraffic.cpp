@@ -65,7 +65,7 @@ void AOgTraffic::Init(AOgRoad* InRoad, int32 PerDirection)
 {
 	Road = InRoad;
 	PerDir = PerDirection;
-	bGhost = FParse::Param(FCommandLine::Get(), TEXT("OgGhost"));   // test runs: the player passes through traffic
+	bGhost = bGhostFlag = FParse::Param(FCommandLine::Get(), TEXT("OgGhost"));   // test runs: the player passes through traffic
 	Rng.Initialize(1307);
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 	UMaterialInterface* Paint = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Og/Materials/M_TrafficPaint.M_TrafficPaint"));
@@ -411,7 +411,7 @@ void AOgTraffic::Tick(float Dt)
 		{
 			// The physics engine owns a wreck. The player can still run into it; it is recycled once left well behind.
 			const float Age = Time - C.WreckTime;
-			if (PCar && Age > 0.4f && Time - C.LastHit > 0.6f && FMath::Abs(R) < (T.Size.X * 0.5f + PlayerHalfL) * M && FMath::Abs(C.Lateral - PLat) < T.Size.Y * 0.5f + PlayerHalfW)
+			if (PCar && !bGhost && Age > 0.4f && Time - C.LastHit > 0.6f && FMath::Abs(R) < (T.Size.X * 0.5f + PlayerHalfL) * M && FMath::Abs(C.Lateral - PLat) < T.Size.Y * 0.5f + PlayerHalfW)
 			{
 				C.LastHit = Time;
 				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
@@ -554,4 +554,21 @@ void AOgTraffic::UpdateLamps()
 	}
 	if (BrakeLamps) BrakeLamps->MarkRenderStateDirty();
 	if (Blinkers) Blinkers->MarkRenderStateDirty();
+}
+
+float AOgTraffic::FreeAhead(float PlayerS, float LatM, float HalfW, float RangeM, float& OutKmh) const
+{
+	float Best = RangeM; OutKmh = 0.f;
+	for (const FOgTrafficCar& C : Cars)
+	{
+		if (!C.bActive || C.bWaiting || !OgLanes::Forward(C.Lane)) continue;
+		const FOgTrafficType& T = Types()[C.Type];
+		// A vehicle changing lanes sweeps everything between where it is and where it is going.
+		const float Target = C.LcT >= 0.f ? OgLanes::Offset(C.Lane) : C.Lateral;
+		const float Lo = FMath::Min(C.Lateral, Target) - T.Size.Y * 0.5f - HalfW, Hi = FMath::Max(C.Lateral, Target) + T.Size.Y * 0.5f + HalfW;
+		if (LatM < Lo || LatM > Hi) continue;
+		const float D = Rel(C.S, PlayerS) / 100.f - T.Size.X * 0.5f;
+		if (D > -T.Size.X - 4.f && D < Best) { Best = FMath::Max(D, 0.f); OutKmh = C.bWreck ? 0.f : C.V * 0.036f; }
+	}
+	return Best;
 }

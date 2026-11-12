@@ -68,6 +68,7 @@ FVector2D AOgHUD::Measure(const FString& S, float Px, bool bBold)
 void AOgHUD::Txt(const FString& S, float X, float Y, float Px, const FLinearColor& C, EAlign Align, bool bMid, bool bBold, float GlowPx)
 {
 	if (S.IsEmpty() || Px < 1.f || C.A <= 0.003f || !Carrier) return;
+	Flush();   // keep the drawing order: shapes queued so far go under this text
 	FSlateFontInfo Font(bBold ? FontBold : FontSemi, Px * FontK);
 	const FVector2D Sz = Measure(S, Px, bBold);
 	if (Align == Centre) X -= Sz.X * 0.5f; else if (Align == Right) X -= Sz.X;
@@ -99,21 +100,40 @@ void AOgHUD::Txt(const FString& S, float X, float Y, float Px, const FLinearColo
 	Canvas->DrawItem(It);
 }
 
+// Everything that is not text goes through here. Shapes are collected into one triangle list for as long as they
+// share a texture and are sent to the canvas as a single draw: the rev counter alone is ~200 pieces, and drawn one
+// at a time they cost more GPU time than the rest of the scene.
+void AOgHUD::Flush()
+{
+	if (BatchTris.Num() == 0 || !Canvas) { BatchTris.Reset(); return; }
+	FCanvasTriangleItem It(BatchTris, BatchTex);
+	It.BlendMode = BatchAdd ? SE_BLEND_Additive : SE_BLEND_Translucent;
+	Canvas->DrawItem(It);
+	BatchTris.Reset();
+}
+
+void AOgHUD::Quad(const FTexture* Tex, const FVector2D& Centre, const FVector2D& Size, const FLinearColor& C, float RotDeg, bool bAdd, const FVector2D& UV0, const FVector2D& UV1)
+{
+	if (!Tex || C.A <= 0.003f) return;
+	if (Tex != BatchTex || bAdd != BatchAdd) { Flush(); BatchTex = Tex; BatchAdd = bAdd; }
+	const float Rad = FMath::DegreesToRadians(RotDeg), Cs = FMath::Cos(Rad), Sn = FMath::Sin(Rad);
+	const FVector2D Hx = FVector2D(Cs, Sn) * Size.X * 0.5f, Hy = FVector2D(-Sn, Cs) * Size.Y * 0.5f;
+	const FVector2D P0 = Centre - Hx - Hy, P1 = Centre + Hx - Hy, P2 = Centre + Hx + Hy, P3 = Centre - Hx + Hy;
+	FCanvasUVTri A, B;
+	A.V0_Pos = P0; A.V1_Pos = P1; A.V2_Pos = P2; A.V0_UV = UV0; A.V1_UV = FVector2D(UV1.X, UV0.Y); A.V2_UV = UV1;
+	B.V0_Pos = P0; B.V1_Pos = P2; B.V2_Pos = P3; B.V0_UV = UV0; B.V1_UV = UV1; B.V2_UV = FVector2D(UV0.X, UV1.Y);
+	A.V0_Color = A.V1_Color = A.V2_Color = B.V0_Color = B.V1_Color = B.V2_Color = C;
+	BatchTris.Add(A); BatchTris.Add(B);
+}
+
 void AOgHUD::Tile(UTexture2D* T, const FVector2D& Centre, const FVector2D& Size, const FLinearColor& C, float RotDeg, bool bAdd, const FVector2D& UV0, const FVector2D& UV1)
 {
-	if (!T || !T->GetResource() || C.A <= 0.003f) return;
-	FCanvasTileItem It(Centre - Size * 0.5f, T->GetResource(), Size, UV0, UV1, C);
-	It.BlendMode = bAdd ? SE_BLEND_Additive : SE_BLEND_Translucent;
-	It.Rotation = FRotator(0.f, RotDeg, 0.f);
-	It.PivotPoint = FVector2D(0.5f, 0.5f);
-	Canvas->DrawItem(It);
+	if (T && T->GetResource()) Quad(T->GetResource(), Centre, Size, C, RotDeg, bAdd, UV0, UV1);
 }
 
 void AOgHUD::Rect(float X, float Y, float Wd, float Ht, const FLinearColor& C)
 {
-	FCanvasTileItem It(FVector2D(X, Y), FVector2D(Wd, Ht), C);
-	It.BlendMode = SE_BLEND_Translucent;
-	Canvas->DrawItem(It);
+	Quad(GWhiteTexture, FVector2D(X + Wd * 0.5f, Y + Ht * 0.5f), FVector2D(Wd, Ht), C, 0.f, false, FVector2D(0, 0), FVector2D(1, 1));
 }
 
 void AOgHUD::NeonBar(float X, float Y, float Wd, float Ht, float Frac, float Alpha)
@@ -137,8 +157,8 @@ void AOgHUD::DrawHUD()
 	W = Canvas->ClipX; H = Canvas->ClipY; U = H / 1080.f;
 	RealTime += FMath::Min(GetWorld()->GetDeltaSeconds(), 0.05f);
 
-	if (GM->Phase == EOgPhase::Boot) { DrawLoader(GM); return; }
-	if (GM->Phase == EOgPhase::Menu) { DrawMenu(GM); return; }
+	if (GM->Phase == EOgPhase::Boot) { DrawLoader(GM); Flush(); return; }
+	if (GM->Phase == EOgPhase::Menu) { DrawMenu(GM); Flush(); return; }
 
 	const AOgCar* Car = GM->Car();
 	DrawScore(GM);
@@ -155,6 +175,7 @@ void AOgHUD::DrawHUD()
 	Txt(TEXT("L lights     H horn     N day/night     R reset     TAB garage"), 34 * U, H - 140 * U, 18 * U, Fade(White, 0.7f * HintA), Left, false, false);
 
 	DrawSummary(GM);
+	Flush();
 }
 
 // ------------------------------------------------------------------------------------------------ loader
@@ -221,13 +242,13 @@ void AOgHUD::DrawMenu(AOgGameMode* GM)
 	if (GM->Cars.Num() == 0) { Txt(TEXT("NO CARS INSTALLED"), W / 2, H / 2, 60 * U, Hot, Centre, true); return; }
 	const FOgCarInfo& Car = GM->Cars[GM->CarIdx];
 	static const TCHAR* DensityName[3] = {TEXT("LIGHT"), TEXT("BUSY"), TEXT("RUSH HOUR")};
-	const FString Values[4] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)]};
-	const FString Extra[4] = {FString::Printf(TEXT("%d / %d"), GM->CarIdx + 1, GM->Cars.Num()), FString::Printf(TEXT("%d / %d"), GM->SpawnIdx + 1, GM->Spawns.Num()), FString(), FString()};
-	static const TCHAR* Labels[4] = {TEXT("CAR"), TEXT("SPAWN POINT"), TEXT("TIME"), TEXT("TRAFFIC")};
+	const FString Values[5] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)], GM->PaintName()};
+	const FString Extra[5] = {FString::Printf(TEXT("%d / %d"), GM->CarIdx + 1, GM->Cars.Num()), FString::Printf(TEXT("%d / %d"), GM->SpawnIdx + 1, GM->Spawns.Num()), FString(), FString(), FString()};
+	static const TCHAR* Labels[5] = {TEXT("CAR"), TEXT("SPAWN POINT"), TEXT("TIME"), TEXT("TRAFFIC"), TEXT("PAINT")};
 
-	// Left: the four choices.
-	const float Px = 56 * U - (1.f - In) * 60 * U, Py = 250 * U, RowH = 118 * U, Pw = 560 * U;
-	for (int32 r = 0; r < 4; ++r)
+	// Left: the five choices.
+	const float Px = 56 * U - (1.f - In) * 60 * U, Py = 200 * U, RowH = 112 * U, Pw = 560 * U;
+	for (int32 r = 0; r < 5; ++r)
 	{
 		const bool bSel = r == GM->MenuRow;
 		const float Y = Py + r * RowH;
@@ -256,7 +277,7 @@ void AOgHUD::DrawMenu(AOgGameMode* GM)
 		float Sz = 36 * U; const float Need = Measure(Car.Name, Sz).X; if (Need > Rw - 48 * U) Sz *= (Rw - 48 * U) / Need;
 		Txt(Car.Name, Rx + 24 * U, Ry + 44 * U, Sz, Fade(White, In), Left, true);
 	}
-	Txt(FString::Printf(TEXT("%d-SPEED  ·  %s  ·  REAR-WHEEL DRIVE"), Car.Gears, Car.bTurbo ? TEXT("TURBO") : TEXT("NATURALLY ASPIRATED")), Rx + 24 * U, Ry + 78 * U, 18 * U, Fade(Dim, In), Left, false, false);
+	Txt(FString::Printf(TEXT("%d-SPEED  ·  %s  ·  %s"), Car.Gears, Car.bTurbo ? TEXT("TURBO") : TEXT("NATURALLY ASPIRATED"), Car.bAwd ? TEXT("ALL-WHEEL DRIVE") : TEXT("REAR-WHEEL DRIVE")), Rx + 24 * U, Ry + 78 * U, 18 * U, Fade(Dim, In), Left, false, false);
 	struct FStat { const TCHAR* Name; float V, Max; const TCHAR* Unit; };
 	const FStat Stats[4] = {{TEXT("POWER"), Car.Hp, 900.f, TEXT("HP")}, {TEXT("TORQUE"), Car.Nm, 1000.f, TEXT("NM")}, {TEXT("WEIGHT"), Car.Kg, 2300.f, TEXT("KG")}, {TEXT("TOP SPEED"), Car.TopKmh, 380.f, TEXT("KM/H")}};
 	for (int32 i = 0; i < 4; ++i)
@@ -290,7 +311,6 @@ void AOgHUD::DrawScore(AOgGameMode* GM)
 	ScorePunch = FMath::Max(0.f, ScorePunch - Dt * 4.5f);
 
 	const float Mult = GM->Multiplier, Heat = FMath::Clamp((Mult - 1.f) / (AOgGameMode::MaxMultiplier - 1.f), 0.f, 1.f);
-	const bool bCard = GM->SummaryTime > 0.f;   // the end-of-run card has the middle of the screen to itself
 	const FLinearColor MultC = Mult >= 8.f ? Hot : Mult >= 3.f ? Mix(Gold, Hot, (Mult - 3.f) / 5.f) : Mult > 1.05f ? Mix(White, Gold, (Mult - 1.f) / 2.f) : Dim;
 
 	Rect(W / 2 - 300 * U, 0, 600 * U, 4 * U, Fade(Mix(Pink, Cyan, 0.5f), 0.5f));
@@ -320,48 +340,41 @@ void AOgHUD::DrawScore(AOgGameMode* GM)
 	Txt(FString::Printf(TEXT("OVERTAKES  %d"), GM->Overtakes), W - 36 * U, 86 * U, 19 * U, Dim, Right, false, false);
 	Txt(FString::Printf(TEXT("%.1f KM  ·  TOP %.0f"), GM->RunKm, GM->TopKmh), W - 36 * U, 110 * U, 19 * U, Dim, Right, false, false);
 
-	// Popups: punch in, drift up, fade.
-	float Y = 212 * U;
-	for (const FOgPopup& P : GM->Popups)
+	// Event feed: a short column on the left edge, clear of the road ahead. Newest at the top.
+	float Y = 190 * U;
+	for (int32 i = GM->Popups.Num() - 1; i >= 0; --i)
 	{
-		const float Punch = 1.f + 0.55f * FMath::Exp(-P.Age * 11.f);
+		const FOgPopup& P = GM->Popups[i];
+		const float In = 1.f - FMath::Exp(-P.Age * 14.f);
 		const float A = FMath::Clamp((2.4f - P.Age) / 0.5f, 0.f, 1.f);
-		Txt(P.Text, W / 2, Y - P.Age * 16 * U, 30 * U * P.Size * Punch, Fade(P.Color, A), Centre, true, true, P.Size > 1.05f ? 5 * U : 0.f);
-		Y += 40 * U * P.Size;
+		Rect(36 * U, Y - 11 * U, 3 * U, 22 * U, Fade(P.Color, A));
+		Txt(P.Text, (48 - 14 * (1.f - In)) * U, Y, 21 * U * FMath::Min(P.Size, 1.1f), Fade(P.Color, A * In), Left, true, true);
+		Y += 30 * U;
 	}
 
-	// Banner: the big moments.
-	if (GM->Banner.Age < 2.6f && !GM->Banner.Text.IsEmpty() && !bCard)
+	// The big moments: one line under the score, up in the sky, never on the road.
+	if (GM->Banner.Age < 2.2f && !GM->Banner.Text.IsEmpty())
 	{
-		const float Age = GM->Banner.Age, A = FMath::Clamp((2.6f - Age) / 0.5f, 0.f, 1.f);
-		const float Punch = 1.f + 0.9f * FMath::Exp(-Age * 9.f);
-		const FVector2D C(W / 2, H * 0.43f);
-		Txt(GM->Banner.Text, C.X, C.Y, 62 * U * Punch, Fade(GM->Banner.Color, A), Centre, true, true, 9 * U);
+		const float Age = GM->Banner.Age, A = FMath::Clamp((2.2f - Age) / 0.4f, 0.f, 1.f);
+		const float Punch = 1.f + 0.35f * FMath::Exp(-Age * 10.f);
+		Txt(GM->Banner.Text, W / 2, 186 * U, 30 * U * Punch, Fade(GM->Banner.Color, A), Centre, true, true, 4 * U);
 	}
 }
 
 void AOgHUD::DrawSummary(AOgGameMode* GM)
 {
+	// Last run, as a small card on the left edge: the drive carries on underneath it.
 	if (GM->SummaryTime <= 0.f) return;
 	const FOgRunSummary& S = GM->Summary;
 	const float A = FMath::Clamp(GM->SummaryTime / 0.5f, 0.f, 1.f);
-	const bool bBig = S.Score > 500.f;
-	const float Pw = 660 * U, Ph = bBig ? 330 * U : 130 * U, X = W / 2 - Pw / 2, Y = H * 0.36f;
-	Rect(X, Y, Pw, Ph, Fade(Night, 0.84f * A));
-	Rect(X, Y, Pw, 4 * U, Fade(S.bNewBest ? Gold : Hot, A));
-	Txt(S.Why, W / 2, Y + 44 * U, 46 * U, Fade(S.bNewBest ? Gold : Hot, A), Centre, true, true, 8 * U);
-	if (!bBig) { Txt(TEXT("RUN OVER"), W / 2, Y + 92 * U, 24 * U, Fade(Dim, A), Centre, true, false); return; }
-	Txt(S.bNewBest ? TEXT("NEW BEST") : TEXT("RUN OVER"), W / 2, Y + 88 * U, 22 * U, Fade(S.bNewBest ? Gold : Dim, A), Centre, true);
-	Txt(Num(S.Score), W / 2, Y + 148 * U, 84 * U, Fade(White, A), Centre, true, true, S.bNewBest ? 12 * U : 0.f);
-	Txt(S.Rank, W / 2, Y + 206 * U, 24 * U, Fade(Gold, A), Centre, true);
-	const FString Cols[4][2] = {{TEXT("NEAR MISSES"), FString::FromInt(S.NearMisses)}, {TEXT("BEST CHAIN"), FString::FromInt(S.BestChain)},
-		{TEXT("BEST COMBO"), FString::Printf(TEXT("x%.1f"), S.BestMult)}, {TEXT("TOP SPEED"), FString::Printf(TEXT("%.0f"), S.TopKmh)}};
-	for (int32 i = 0; i < 4; ++i)
-	{
-		const float Cx = X + Pw * (i + 0.5f) / 4.f;
-		Txt(Cols[i][1], Cx, Y + 262 * U, 36 * U, Fade(White, A), Centre, true);
-		Txt(Cols[i][0], Cx, Y + 298 * U, 16 * U, Fade(Dim, A), Centre, true, false);
-	}
+	const float X = 36 * U, Y = H * 0.40f, Pw = 330 * U, Ph = 150 * U;
+	const FLinearColor EdgeC = S.bNewBest ? Gold : Hot;
+	Rect(X, Y, Pw, Ph, Fade(Night, 0.72f * A));
+	Rect(X, Y, 3 * U, Ph, Fade(EdgeC, A));
+	Txt(S.bNewBest ? FString(TEXT("NEW BEST")) : S.Why, X + 18 * U, Y + 24 * U, 19 * U, Fade(EdgeC, A), Left, true);
+	Txt(Num(S.Score), X + 18 * U, Y + 64 * U, 46 * U, Fade(White, A), Left, true);
+	Txt(S.Rank, X + Pw - 16 * U, Y + 24 * U, 17 * U, Fade(Gold, A), Right, true);
+	Txt(FString::Printf(TEXT("%d NEAR  ·  CHAIN %d  ·  x%.0f  ·  %.0f KM/H"), S.NearMisses, S.BestChain, S.BestMult, S.TopKmh), X + 18 * U, Y + 116 * U, 16 * U, Fade(Dim, A), Left, true, false);
 }
 
 // ------------------------------------------------------------------------------------------------ instruments
@@ -370,21 +383,24 @@ void AOgHUD::DrawGauges(const AOgCar* Car)
 {
 	const FOgTelemetry T = Car->Telemetry();
 	const float Time = GetWorld()->GetTimeSeconds();
-	const FVector2D C(W - 238 * U, H - 232 * U); const float R = 186 * U;
-	const float A0 = 135.f, Sweep = 270.f, Top = FMath::CeilToFloat(T.MaxRpm / 1000.f) * 1000.f;
+	// The instruments are drawn at three quarters of the layout scale and kept in the bottom right corner, so nothing
+	// sits over the car or the road at any window shape.
+	struct FScale { float& Ref; float Old; ~FScale() { Ref = Old; } } Restore{U, U};
+	U *= 0.76f;
+	const FVector2D C(W - 226 * U, H - 226 * U); const float R = 186 * U;
 	auto Dir = [](float Deg) { const float A = FMath::DegreesToRadians(Deg); return FVector2D(FMath::Cos(A), FMath::Sin(A)); };
+	const float A0 = 135.f, Sweep = 270.f, Top = FMath::CeilToFloat(T.MaxRpm / 1000.f) * 1000.f;
 	const float Now = FMath::Clamp(T.Rpm / Top, 0.f, 1.f), RedAt = (T.MaxRpm - 500.f) / Top;
 	const bool bFlash = T.Rpm / T.MaxRpm > 0.975f && FMath::Fmod(Time, 0.1f) < 0.05f;
 
-	// Shift lights along the top of the dial: green, amber, red, then all blue at the limiter.
+	// Shift lights in an arc over the dial: green, amber, red, then all blue at the limiter.
 	{
-		const float F = T.Rpm / T.MaxRpm; const int32 N = 14;
+		const float F = T.Rpm / T.MaxRpm; const int32 N = 13;
 		for (int32 i = 0; i < N; ++i)
 		{
 			const bool bOn = F > 0.6f + 0.36f * i / N;
 			const FLinearColor Col = F > 0.975f ? (bFlash ? Cyan : Faint) : !bOn ? Faint : i < 6 ? Lime : i < 10 ? Gold : Hot;
-			const FVector2D P(W / 2 + (i - (N - 1) / 2.f) * 30 * U, 176 * U);
-			Tile(Dot, P, FVector2D(15 * U, 15 * U), Col);
+			Tile(Dot, C + Dir(270.f + (i - (N - 1) / 2.f) * 6.2f) * (R + 46 * U), FVector2D(15 * U, 15 * U), Col);
 		}
 	}
 
@@ -420,7 +436,6 @@ void AOgHUD::DrawGauges(const AOgCar* Car)
 	Txt(T.Gear < 0 ? TEXT("R") : T.Gear == 0 ? TEXT("N") : FString::FromInt(T.Gear), C.X, C.Y - 44 * U, 104 * U, T.bLimiter ? Hot : White, Centre, true, true, T.bLimiter ? 10 * U : 0.f);
 	Txt(FString::FromInt(FMath::RoundToInt(T.Kmh)), C.X, C.Y + 52 * U, 76 * U, White, Centre, true);
 	Txt(TEXT("KM/H"), C.X, C.Y + 100 * U, 19 * U, Dim, Centre, true, false);
-	Txt(TEXT("x1000 RPM"), C.X, C.Y + 128 * U, 15 * U, Fade(White, 0.4f), Centre, true, false);
 
 	// Pedals: throttle and brake, and boost on turbo cars.
 	auto Pedal = [&](float X, float Frac, const FLinearColor& Col, const TCHAR* Label)
@@ -439,7 +454,7 @@ void AOgHUD::DrawGauges(const AOgCar* Car)
 	if (T.bTurbo) Pedal(Px, T.Boost, Cyan, TEXT("BST"));
 
 	// G-meter: where the car is being pushed (up = braking, right = turning left), with a short trail.
-	const FVector2D Gc(Px - 190 * U, C.Y + 2 * U); const float Gr = 70 * U;
+	const FVector2D Gc(Px - 150 * U, C.Y + 100 * U - 56 * U); const float Gr = 56 * U;
 	Tile(Dot, Gc, FVector2D(Gr * 2.f + 26 * U, Gr * 2.f + 26 * U), FLinearColor(0.01f, 0.012f, 0.025f, 0.55f));
 	Tile(Ring, Gc, FVector2D(Gr * 2.f, Gr * 2.f), FLinearColor(1, 1, 1, 0.3f));
 	Tile(Ring, Gc, FVector2D(Gr, Gr), FLinearColor(1, 1, 1, 0.16f));
@@ -448,10 +463,10 @@ void AOgHUD::DrawGauges(const AOgCar* Car)
 	GTrail.Add(GNow); if (GTrail.Num() > 24) GTrail.RemoveAt(0);
 	for (int32 i = 0; i < GTrail.Num(); ++i) Tile(Dot, Gc + GTrail[i] * Gr, FVector2D(7 * U, 7 * U), Fade(Gold, 0.5f * (i + 1.f) / GTrail.Num()));
 	Tile(Dot, Gc + GNow * Gr, FVector2D(15 * U, 15 * U), Gold);
-	Txt(FString::Printf(TEXT("%.2f G"), FMath::Sqrt(T.Ax * T.Ax + T.Ay * T.Ay)), Gc.X, Gc.Y + Gr + 28 * U, 20 * U, Dim, Centre, true);
+	Txt(FString::Printf(TEXT("%.1f G"), FMath::Sqrt(T.Ax * T.Ax + T.Ay * T.Ay)), Gc.X, Gc.Y + Gr + 24 * U, 19 * U, Dim, Centre, true);
 
 	// Warning lamps.
-	float Lx = Gc.X - Gr; const float Ly = H - 40 * U;
+	float Lx = C.X - 52 * U; const float Ly = C.Y + 134 * U;
 	auto Lamp = [&](const TCHAR* Label, bool bLit, const FLinearColor& Col)
 	{
 		const float Wd = Measure(Label, 18 * U).X + 22 * U;
@@ -459,5 +474,5 @@ void AOgHUD::DrawGauges(const AOgCar* Car)
 		Txt(Label, Lx + Wd * 0.5f, Ly, 18 * U, bLit ? FLinearColor(0.02f, 0.02f, 0.04f) : Fade(White, 0.4f), Centre, true);
 		Lx += Wd + 10 * U;
 	};
-	Lamp(TEXT("TC"), T.bTc, Gold); Lamp(TEXT("ABS"), T.bAbs, Gold); Lamp(TEXT("LIGHTS"), T.bLights, Cyan); Lamp(TEXT("HANDBRAKE"), T.bHand, Hot);
+	Lamp(TEXT("TC"), T.bTc, Gold); Lamp(TEXT("ABS"), T.bAbs, Gold);
 }

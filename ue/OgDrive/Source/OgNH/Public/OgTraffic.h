@@ -82,6 +82,8 @@ public:
 	virtual void Tick(float Dt) override;
 	/** Clear the area around the player after a reset so the run doesn't restart inside a truck. */
 	void ClearAround(float PlayerS, float RadiusCm);
+	/** While set, traffic and wrecks pass through the player (crash recovery). */
+	void SetGhost(bool bOn) { bGhost = bOn || bGhostFlag; }
 	/** 0 light, 1 medium, 2 heavy. */
 	void SetDensity(int32 Level);
 	/** Spread the traffic out afresh around a point on the loop (new spawn point, new run). */
@@ -90,6 +92,9 @@ public:
 	float GapWindowM() const { return Window / 100.f; }
 	/** Widest stretch (m) found this frame where all three lanes were blocked together; 0 when there is none. */
 	float WorstWallM() const { return WorstWall / 100.f; }
+
+	/** Clear road (m) ahead of a point for a body HalfW wide at lateral LatM, and the speed (km/h) of whatever ends it. Wrecks count. */
+	float FreeAhead(float PlayerS, float LatM, float HalfW, float RangeM, float& OutKmh) const;
 
 	FOgPassEvent OnPass;
 	static const TArray<FOgTrafficType>& Types();
@@ -113,5 +118,5 @@ private:
 	FRandomStream Rng;
 	float Time = 0.f, Window = 5000.f, WorstWall = 0.f;
 	int32 PerDir = 0;
-	bool bGhost = false;
+	bool bGhost = false, bGhostFlag = false;
 };

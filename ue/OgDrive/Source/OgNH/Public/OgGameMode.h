@@ -56,7 +56,7 @@ struct FOgCarInfo
 	FString Id, Name;
 	float Hp = 0, Nm = 0, Kg = 0, TopKmh = 0;
 	int32 Gears = 0;
-	bool bTurbo = false;
+	bool bTurbo = false, bAwd = false;
 };
 
 struct FOgSpawnPoint
@@ -93,7 +93,9 @@ public:
 
 	TArray<FOgCarInfo> Cars;
 	TArray<FOgSpawnPoint> Spawns;
-	int32 CarIdx = 0, SpawnIdx = 0, MenuRow = 0, Density = 1;
+	int32 CarIdx = 0, SpawnIdx = 0, MenuRow = 0, Density = 1, PaintIdx = 0;
+	const TCHAR* PaintName() const;
+	FLinearColor PaintColor() const;
 	bool bNightSel = true;
 
 	float Score = 0.f, Best = 0.f, Lifetime = 0.f, Multiplier = 1.f, ComboTime = 0.f, Night = 1.f;
@@ -142,5 +144,6 @@ private:
 	bool bShots = false, bTour = false;
 	float LampTimer = 0.f, SlowTime = 0.f, LastNearTime = -10.f, LastNearSide = 0.f, KmAcc = 0.f;
 	int32 MultStep = 0, SpeedClub = 0;
+	float RecoverT = 0.f, RecoverKmh = 130.f, PreCrashKmh = 0.f;
 	FString SavedCar;
 };

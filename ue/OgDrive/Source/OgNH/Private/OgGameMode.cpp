@@ -12,6 +12,8 @@
 #include "RHI.h"
 #include "Engine/CollisionProfile.h"
 #include "OgCar.h"
+#include "GameFramework/GameUserSettings.h"
+#include "GenericPlatform/GenericApplication.h"
 #include "OgHUD.h"
 #include "Components/DirectionalLightComponent.h"
 #include "Components/SkyLightComponent.h"
@@ -206,6 +208,18 @@ AOgGameMode::AOgGameMode()
 	HUDClass = AOgHUD::StaticClass();
 }
 
+namespace
+{
+	struct FOgPaint { const TCHAR* Name; FLinearColor Color; };
+	const FOgPaint GPaints[] = {
+		{TEXT("FACTORY"), FLinearColor(1, 1, 1)}, {TEXT("MIDNIGHT BLUE"), FLinearColor(0.015f, 0.07f, 0.36f)}, {TEXT("SIGNAL RED"), FLinearColor(0.5f, 0.012f, 0.02f)},
+		{TEXT("GLOSS BLACK"), FLinearColor(0.012f, 0.012f, 0.016f)}, {TEXT("GUNMETAL"), FLinearColor(0.11f, 0.12f, 0.13f)}, {TEXT("RACING GREEN"), FLinearColor(0.004f, 0.16f, 0.09f)},
+		{TEXT("SOLAR YELLOW"), FLinearColor(0.85f, 0.5f, 0.015f)}, {TEXT("ULTRA VIOLET"), FLinearColor(0.11f, 0.02f, 0.3f)}, {TEXT("ELECTRIC BLUE"), FLinearColor(0.015f, 0.32f, 0.7f)}, {TEXT("HOT PINK"), FLinearColor(0.8f, 0.03f, 0.3f)},
+	};
+}
+const TCHAR* AOgGameMode::PaintName() const { return GPaints[FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1)].Name; }
+FLinearColor AOgGameMode::PaintColor() const { return GPaints[FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1)].Color; }
+
 void AOgGameMode::LoadProfile()
 {
 	// Saved/OgProfile.txt: key=value lines. (OgBest.txt is the older, score-only file.)
@@ -221,6 +235,7 @@ void AOgGameMode::LoadProfile()
 		else if (K == TEXT("lifetime")) Lifetime = FCString::Atof(*V);
 		else if (K == TEXT("car")) SavedCar = V;
 		else if (K == TEXT("spawn")) SpawnIdx = FCString::Atoi(*V);
+		else if (K == TEXT("paint")) PaintIdx = FMath::Clamp(FCString::Atoi(*V), 0, (int32)UE_ARRAY_COUNT(GPaints) - 1);
 		else if (K == TEXT("night")) bNightSel = FCString::Atoi(*V) != 0;
 		else if (K == TEXT("traffic")) Density = FMath::Clamp(FCString::Atoi(*V), 0, 2);
 	}
@@ -228,8 +243,8 @@ void AOgGameMode::LoadProfile()
 
 void AOgGameMode::SaveProfile() const
 {
-	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\n"), Best, Lifetime,
-		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density);
+	const FString Text = FString::Printf(TEXT("best=%.0f\nlifetime=%.0f\ncar=%s\nspawn=%d\nnight=%d\ntraffic=%d\npaint=%d\n"), Best, Lifetime,
+		Cars.IsValidIndex(CarIdx) ? *Cars[CarIdx].Id : TEXT(""), SpawnIdx, bNightSel ? 1 : 0, Density, PaintIdx);
 	FFileHelper::SaveStringToFile(Text, *(FPaths::ProjectSavedDir() / TEXT("OgProfile.txt")));
 }
 
@@ -240,7 +255,7 @@ void AOgGameMode::BuildMenuData()
 	{
 		FOgCarSpec S;
 		if (!AOgCar::ReadSpec(Id, S)) continue;
-		FOgCarInfo I; I.Id = Id; I.Name = S.DisplayName; I.Kg = S.MassKg; I.Gears = S.Gears.Num(); I.bTurbo = S.bTurbo;
+		FOgCarInfo I; I.Id = Id; I.Name = S.DisplayName; I.Kg = S.MassKg; I.Gears = S.Gears.Num(); I.bTurbo = S.bTurbo; I.bAwd = S.DriveFront > 0.f;
 		float PeakKw = 0.f, PeakNm = 0.f;
 		for (const FVector2f& P : S.Torque) { PeakNm = FMath::Max(PeakNm, P.Y * S.PeakTorqueNm); PeakKw = FMath::Max(PeakKw, P.Y * S.PeakTorqueNm * P.X / 9549.f); }
 		I.Nm = PeakNm; I.Hp = PeakKw * 1.341f;
@@ -292,16 +307,32 @@ void AOgGameMode::BeginPlay()
 		for (const FString& C : Parts) { GEngine->Exec(GetWorld(), *C.TrimStartAndEnd()); UE_LOG(LogTemp, Display, TEXT("OG CVAR %s"), *C); }
 	}
 	const TCHAR* Cmd = FCommandLine::Get();
+	{
+		// Picture size is decided here every launch, never taken from a saved settings file: a stale 4:3 size left in
+		// one stretched the whole game. A size on the command line means a window of that size; otherwise the whole screen.
+		FDisplayMetrics DM; FDisplayMetrics::RebuildDisplayMetrics(DM);
+		int32 RX = 0, RY = 0;
+		const bool bSized = FParse::Value(Cmd, TEXT("ResX="), RX) && FParse::Value(Cmd, TEXT("ResY="), RY);
+		if (!bSized) { RX = DM.PrimaryDisplayWidth; RY = DM.PrimaryDisplayHeight; }
+		if (UGameUserSettings* GS = GEngine->GetGameUserSettings())
+		{
+			GS->SetScreenResolution(FIntPoint(RX, RY));
+			GS->SetFullscreenMode(bSized ? EWindowMode::Windowed : EWindowMode::WindowedFullscreen);
+			GS->ApplyResolutionSettings(false);
+		}
+		UE_LOG(LogTemp, Display, TEXT("OG DISPLAY %dx%d %s (screen %dx%d)"), RX, RY, bSized ? TEXT("window") : TEXT("full screen"), DM.PrimaryDisplayWidth, DM.PrimaryDisplayHeight);
+	}
 	bShots = FParse::Param(Cmd, TEXT("OgShots"));
 	bTour = FParse::Param(Cmd, TEXT("OgTour"));
 	const bool bAutopilot = bShots || FParse::Param(Cmd, TEXT("OgAutopilot"));
 	// Test runs skip the loader and the menu and go straight to driving.
-	const bool bSkip = bAutopilot || FParse::Param(Cmd, TEXT("OgDyno")) || FParse::Param(Cmd, TEXT("OgBurnout")) || FParse::Param(Cmd, TEXT("OgSkipMenu"));
+	const bool bSkip = bAutopilot || FParse::Param(Cmd, TEXT("OgDyno")) || FParse::Param(Cmd, TEXT("OgKeys")) || FParse::Param(Cmd, TEXT("OgBurnout")) || FParse::Param(Cmd, TEXT("OgSkipMenu"));
 
 	SpawnWorld();
 	BuildMenuData();
 	if (bSkip) { SpawnIdx = 0; bNightSel = true; }
 	FParse::Value(Cmd, TEXT("OgTraffic="), Density);
+	FParse::Value(Cmd, TEXT("OgPaint="), PaintIdx); PaintIdx = FMath::Clamp(PaintIdx, 0, (int32)UE_ARRAY_COUNT(GPaints) - 1);
 	Night = NightTarget = bNightSel ? 1.f : 0.f;
 	Env->SetNight(Night);
 	Traffic->SetDensity(Density);
@@ -341,6 +372,7 @@ void AOgGameMode::SpawnPlayer(const FString& CarId, float DistCm)
 	PlayerCar->SetRoad(Road);
 	PlayerCar->OnCrash.AddUObject(this, &AOgGameMode::HandleCrash);
 	PlayerCar->SetHeadlights(NightTarget > 0.5f);
+	PlayerCar->SetPaint(PaintColor());
 	if (bWasFrozen) { PlayerCar->SetFrozen(true); PlayerCar->SetCameraMode(6); }
 	Traffic->Populate(DistCm);
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
@@ -395,7 +427,7 @@ void AOgGameMode::TickMenu(float Dt)
 {
 	APlayerController* PC = GetWorld()->GetFirstPlayerController();
 	if (!PC || Cars.Num() == 0) return;
-	const int32 Rows = 4;
+	const int32 Rows = 5;
 	if (AnyKey(PC, {EKeys::Up, EKeys::Gamepad_DPad_Up})) { MenuRow = (MenuRow + Rows - 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
 	if (AnyKey(PC, {EKeys::Down, EKeys::Gamepad_DPad_Down})) { MenuRow = (MenuRow + 1) % Rows; Sfx(TEXT("ui_move"), 0.5f); }
 	const int32 Step = AnyKey(PC, {EKeys::Right, EKeys::D, EKeys::Gamepad_DPad_Right}) ? 1 : AnyKey(PC, {EKeys::Left, EKeys::A, EKeys::Gamepad_DPad_Left}) ? -1 : 0;
@@ -414,6 +446,7 @@ void AOgGameMode::TickMenu(float Dt)
 			Traffic->Populate(Spawns[SpawnIdx].DistCm);
 		}
 		else if (MenuRow == 2) { bNightSel = !bNightSel; NightTarget = bNightSel ? 1.f : 0.f; PlayerCar->SetHeadlights(bNightSel); }
+		else if (MenuRow == 4) { PaintIdx = (PaintIdx + Step + UE_ARRAY_COUNT(GPaints)) % UE_ARRAY_COUNT(GPaints); PlayerCar->SetPaint(PaintColor()); }
 		else { Density = (Density + Step + 3) % 3; Traffic->SetDensity(Density); Traffic->Populate(Spawns[SpawnIdx].DistCm); }
 	}
 	if (AnyKey(PC, {EKeys::Enter, EKeys::SpaceBar, EKeys::Gamepad_FaceButton_Bottom})) StartDrive();
@@ -491,7 +524,18 @@ void AOgGameMode::TickDrive(float Dt)
 	if (PC && AnyKey(PC, {EKeys::Tab, EKeys::Escape, EKeys::Gamepad_Special_Left}) && !bShots) { EndRun(TEXT("BACK TO THE GARAGE")); SummaryTime = 0.f; EnterMenu(); return; }
 
 	const float Kmh = PlayerCar->SpeedKmh();
-	if (SummaryTime > 0.f) return;   // the next run starts counting once the end-of-run card has gone
+	// After a crash: a beat to take the hit, then the car is put back in its lane already rolling, untouchable for a moment.
+	if (RecoverT > 0.f && (RecoverT -= Dt) <= 0.f)
+	{
+		const float S = Road->DistanceOf(PlayerCar->GetActorLocation());
+		const int32 Lane = FMath::Clamp(FMath::RoundToInt((-PlayerCar->LateralM() - OgLanes::InnerEdge) / OgLanes::LaneWidth - 0.5f), 0, 2);
+		PlayerCar->Recover(Road->At(S + 1500.f, OgLanes::Offset(Lane)), RecoverKmh, 2.6f);
+		Traffic->ClearAround(S + 1500.f, 45 * 100.f);
+		RecoverT = 0.f;
+	}
+	Traffic->SetGhost(PlayerCar->IsGhost());
+	if (RecoverT <= 0.f) PreCrashKmh = FMath::FInterpTo(PreCrashKmh, FMath::Abs(Kmh), Dt, 3.f);
+	if (RecoverT > 0.f) return;
 	TopKmh = FMath::Max(TopKmh, Kmh);
 
 	// Speed tier: the faster band you hold, the more everything is worth.
@@ -550,7 +594,7 @@ void AOgGameMode::TickDrive(float Dt)
 
 void AOgGameMode::HandlePass(const FOgPass& E)
 {
-	if (Phase != EOgPhase::Drive || SummaryTime > 0.f) return;
+	if (Phase != EOgPhase::Drive || RecoverT > 0.f || PlayerCar->IsGhost()) return;
 	++Overtakes;
 	if (E.ClearM < 1.8f) Sfx(TEXT("whoosh"), FMath::Clamp(E.RelKmh / 160.f, 0.25f, 1.f) * (E.bNear ? 1.f : 0.5f), FMath::FRandRange(0.9f, 1.15f));
 	if (!E.bNear)
@@ -611,7 +655,17 @@ void AOgGameMode::HandleCrash(AActor* Other, float ImpactKmh)
 		ResetCarToRoad(true);
 		return;
 	}
-	EndRun(Other && Other->ActorHasTag(TEXT("Traffic")) ? TEXT("CRASHED INTO TRAFFIC") : TEXT("HIT THE WALL"));
+	if (!(Other && Other->ActorHasTag(TEXT("Traffic"))))
+	{
+		// A wall: the car scrapes along and keeps going. It costs the combo, not the run.
+		if (Multiplier > 1.f || Chain > 0) AddPopup(TEXT("WALL · COMBO LOST"), FLinearColor(1, .5f, .2f));
+		Multiplier = 1.f; MultStep = 0; Chain = 0; ComboTime = 0.f;
+		return;
+	}
+	if (RecoverT > 0.f) return;   // already tumbling from this crash
+	RecoverKmh = FMath::Clamp(FMath::Max(PreCrashKmh, FMath::Abs(PlayerCar->SpeedKmh())) * 0.62f, 110.f, 170.f);
+	EndRun(TEXT("CRASHED"));
+	RecoverT = 0.75f;   // long enough to see and feel the hit, then straight back into it
 }
 
 void AOgGameMode::EndRun(const FString& Why)
@@ -619,7 +673,7 @@ void AOgGameMode::EndRun(const FString& Why)
 	if (Score > 0.f || Multiplier > 1.f)
 	{
 		Summary = {Why, RankName(Rank), Score, TopKmh, RunKm, BestMult, NearMisses, BestChain, Overtakes, Score > Best && Score > 500.f};
-		SummaryTime = Score > 500.f ? 5.5f : 2.5f;
+		SummaryTime = Score > 500.f ? 4.5f : 0.f;
 		Lifetime += Score;
 		if (Score > Best) Best = Score;
 		if (Summary.bNewBest) { Sfx(TEXT("ui_rank"), 1.f, 1.1f); }
@@ -721,6 +775,106 @@ void AOgGameMode::TestScripts(float Dt)
 		PlayerCar->SetManualInputs(true);
 		PlayerCar->SetInputs(T < 5.2f ? 1.f : 0.f, 0.f, T > 5.2f && T < 5.6f ? 0.6f : 0.f);   // launch with wheelspin, then a handbrake turn at speed
 		PlayerCar->SetHandbrake(T > 5.3f ? 1.f : 0.f);
+	}
+	float HandsKmh = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("OgHandsOff="), HandsKmh) && Phase == EOgPhase::Drive)
+	{
+		// Nobody steering: does the car keep its place in the lane round the whole loop? Logs the drift every 5 s.
+		static float T = 0.f, Lat0 = 0.f, Worst = 0.f, LogT = 0.f; static bool bSet = false;
+		T += Dt; PlayerCar->SetManualInputs(true);
+		const float K = PlayerCar->SpeedKmh();
+		PlayerCar->SetInputs(FMath::Clamp((HandsKmh - K) * 0.2f + 0.4f, 0.f, 1.f), 0.f, 0.f);
+		if (!bSet && K > HandsKmh - 5.f) { bSet = true; Lat0 = PlayerCar->LateralM(); }
+		if (bSet) Worst = FMath::Max(Worst, FMath::Abs(PlayerCar->LateralM() - Lat0));
+		if ((LogT += Dt) > 5.f) { LogT = 0.f; UE_LOG(LogTemp, Display, TEXT("OG HANDSOFF t=%.0f %.0f km/h, now %.2f m from where it started, worst %.2f m, heading %.2f deg"), T, K, bSet ? PlayerCar->LateralM() - Lat0 : 0.f, Worst, FMath::RadiansToDegrees(PlayerCar->RoadRelRad())); }
+		float QuitAfter = 0.f;
+		if (FParse::Value(FCommandLine::Get(), TEXT("OgQuitAfter="), QuitAfter) && T > QuitAfter) UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+	}
+	float BotKmh = 0.f;
+	if (FParse::Value(FCommandLine::Get(), TEXT("OgBot="), BotKmh) && Phase == EOgPhase::Drive)
+	{
+		// A stand-in for a player on a keyboard: full-or-nothing steering keys pressed a reaction time late, eyes on the
+		// three lanes ahead. It reports how the run went, so traffic and steering can be judged together without a human.
+		static float T = 0.f, React = 0.f, Held = 0.f, LogT = 0.f, LastLat = 0.f, KmhSum = 0.f, Blocked = 0.f; static int32 BotLane = 1, Crashes = 0, Walls = 0, Frames = 0; static bool bHooked = false;
+		if (!bHooked) { bHooked = true; PlayerCar->OnCrash.AddLambda([](AActor* O, float Kmh) { if (Kmh > 0.f) { if (O) ++Crashes; else ++Walls; } }); }
+		T += Dt; ++Frames; PlayerCar->SetManualInputs(true);
+		const float K = PlayerCar->SpeedKmh(), Lat = PlayerCar->LateralM(), LatV = (Lat - LastLat) / FMath::Max(Dt, 1e-3f); LastLat = Lat;
+		KmhSum += K * Dt;
+		const float PS = Road->DistanceOf(PlayerCar->GetActorLocation());
+		float FreeM[3], Vk[3];
+		for (int32 i = 0; i < 3; ++i) FreeM[i] = Traffic->FreeAhead(PS, OgLanes::Offset(i), 1.0f, 400.f, Vk[i]);
+		const int32 Cur = FMath::Clamp(FMath::RoundToInt((-Lat - OgLanes::InnerEdge) / OgLanes::LaneWidth - 0.5f), 0, 2);
+		// Decide a few times a second, like a person: stay if the lane is open far enough, otherwise the best lane next door.
+		if ((React -= Dt) <= 0.f)
+		{
+			React = 0.16f;
+			auto Need = [&](int32 i) { return FMath::Max(0.f, K - Vk[i]) / 3.6f * 2.3f + 12.f; };
+			if (FreeM[BotLane] < Need(BotLane) || BotLane != Cur)
+			{
+				int32 Pick = Cur; float BestScore = FreeM[Cur] - Need(Cur);
+				for (int32 i = FMath::Max(0, Cur - 1); i <= FMath::Min(2, Cur + 1); ++i) { const float Sc = FreeM[i] - Need(i) - (i != Cur ? 6.f : 0.f); if (Sc > BestScore) { BestScore = Sc; Pick = i; } }
+				if (BotLane == Cur || FreeM[BotLane] < Need(BotLane) * 0.6f) BotLane = Pick;
+			}
+			const float Err = OgLanes::Offset(BotLane) - (Lat + LatV * 0.38f);   // where the car will be once it has straightened
+			Held = FMath::Abs(Err) > 0.45f ? FMath::Sign(Err) : 0.f;
+		}
+		// Pedals: flat out to the target speed; brake only when every way through is shut.
+		const float Closing = FMath::Max(0.f, K - Vk[Cur]) / 3.6f;
+		const bool bShut = FreeM[Cur] < Closing * 1.1f + 6.f && FreeM[BotLane] < Closing * 1.1f + 6.f;
+		if (bShut) Blocked += Dt;
+		PlayerCar->SetInputs(bShut ? 0.f : FMath::Clamp((BotKmh - K) * 0.2f + 0.4f, 0.f, 1.f), bShut ? 1.f : 0.f, Held);
+		if ((LogT += Dt) > 10.f)
+		{
+			LogT = 0.f;
+			UE_LOG(LogTemp, Display, TEXT("OG BOT t=%.0f avg %.0f km/h, traffic crashes %d, wall hits %d, braking for a shut road %.1f%% of the time, score %.0f x%.1f near %d, fps %.0f (game %.1f ms, render %.1f ms, gpu %.1f ms)"), T, KmhSum / T, Crashes, Walls, 100.f * Blocked / T, Score, Multiplier, NearMisses, Frames / T,
+				FPlatformTime::ToMilliseconds(GGameThreadTime), FPlatformTime::ToMilliseconds(GRenderThreadTime), FPlatformTime::ToMilliseconds(RHIGetGPUFrameCycles()));
+		}
+		float QuitAfter = 0.f;
+		if (FParse::Value(FCommandLine::Get(), TEXT("OgQuitAfter="), QuitAfter) && T > QuitAfter) UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false);
+		static bool bProfiled = false;
+		if (!bProfiled && T > 22.f && FParse::Param(FCommandLine::Get(), TEXT("OgProfileGPU"))) { bProfiled = true; GEngine->Exec(GetWorld(), TEXT("ProfileGPU")); }
+		float ShotEvery = 0.f; static float ShotT = 0.f; static int32 ShotN = 0;
+		if (FParse::Value(FCommandLine::Get(), TEXT("OgShotEvery="), ShotEvery) && (ShotT += Dt) > ShotEvery) { ShotT = 0.f; FScreenshotRequest::RequestScreenshot(FPaths::ProjectSavedDir() / TEXT("Shots") / FString::Printf(TEXT("bot_%03d.png"), ShotN++), true, false); }
+	}
+	if (FParse::Param(FCommandLine::Get(), TEXT("OgKeys")))
+	{
+		// Drives like someone on a keyboard: holds speed, then presses a steering key for a set time and lets go.
+		// Logs where the car ends up, how long it takes to be straight again, and whether it ever slid.
+		struct FKeyTest { float Kmh, Hold, Dir, Hold2; };   // Hold2 > 0: immediately followed by the opposite key (a flick back)
+		static const FKeyTest Tests[] = {{120, .1f, 1, 0}, {120, .5f, -1, 0}, {200, .08f, 1, 0}, {200, .2f, -1, 0}, {200, .45f, 1, 0}, {200, .8f, -1, 0}, {200, 0.f, 1, 0}, {200, 3.f, -1, 0},
+			{270, 0.f, -1, 0}, {270, .45f, 1, 0}, {270, .5f, -1, .5f}};
+		static int32 Idx = 0, St = 0; static float T = 0.f, Lat0 = 0, Peak = 0, Settle = 0, SlideMax = 0, T50 = -1, YawMax = 0, LogT = 0, AtRel = 0;
+		T += Dt; PlayerCar->SetManualInputs(true);
+		const float K = PlayerCar->SpeedKmh();
+		if (Idx >= UE_ARRAY_COUNT(Tests)) { UKismetSystemLibrary::QuitGame(this, nullptr, EQuitPreference::Quit, false); return; }
+		const FKeyTest& Q = Tests[Idx];
+		const float Cruise = FMath::Clamp((Q.Kmh - K) * 0.3f + 0.5f, 0.f, 1.f);
+		if (St == 0)
+		{
+			if (T < 0.1f) PlayerCar->SetAutopilot(Road, OgLanes::Offset(1), 0.f);
+			PlayerCar->SetInputs(Cruise, 0, 9);
+			if ((FMath::Abs(K - Q.Kmh) < 3.f && T > 2.5f && FMath::Abs(PlayerCar->LateralM() - OgLanes::Offset(1)) < 0.12f && FMath::Abs(PlayerCar->RoadRelRad()) < 0.002f) || T > 40.f) { St = 1; T = 0.f; Lat0 = PlayerCar->LateralM(); Peak = 0; Settle = 0; SlideMax = 0; T50 = -1; YawMax = 0; }
+		}
+		else
+		{
+			const float In = T < Q.Hold ? Q.Dir : T < Q.Hold + Q.Hold2 ? -Q.Dir : 0.f;
+			PlayerCar->SetInputs(Cruise, 0, In);
+			const float Moved = (PlayerCar->LateralM() - Lat0) * Q.Dir;
+			Peak = FMath::Max(Peak, Moved);
+			if (T <= Q.Hold) AtRel = Moved;
+			if (T50 < 0 && Moved > 3.5f) T50 = T;
+			const float RelDeg = FMath::RadiansToDegrees(PlayerCar->RoadRelRad());
+			if (T > Q.Hold + Q.Hold2 && FMath::Abs(RelDeg) > 0.35f) Settle = T - Q.Hold - Q.Hold2;
+			YawMax = FMath::Max(YawMax, FMath::Abs(RelDeg));
+			SlideMax = FMath::Max(SlideMax, PlayerCar->SlideNow());
+			if ((LogT += Dt) > 0.1f && Idx == 4) { LogT = 0; UE_LOG(LogTemp, Display, TEXT("OG KEYLOG t=%.2f in=%.0f moved=%.2f rel=%.2fdeg %s"), T, In, Moved, RelDeg, *PlayerCar->DebugLine()); }
+			if (T > Q.Hold + Q.Hold2 + 2.6f)
+			{
+				UE_LOG(LogTemp, Display, TEXT("OG KEYS %3.0f km/h hold %.2fs%s: %.2f m at release, ends %.2f m (peak %.2f), one lane at %.2fs, straight %.2fs after release, max angle %.1f deg, slide %.2f, wall room L%.1f R%.1f"),
+					Q.Kmh, Q.Hold, Q.Hold2 > 0 ? TEXT("+flick") : TEXT(""), AtRel, Moved, Peak, T50, Settle, YawMax, SlideMax, PlayerCar->RoomLeft(), PlayerCar->RoomRight());
+				++Idx; St = 0; T = 0.f;
+			}
+		}
 	}
 	if (FParse::Param(FCommandLine::Get(), TEXT("OgDyno")))
 	{
