@@ -120,11 +120,11 @@ AOgCar::AOgCar()
 	HeadR = MakeHead(TEXT("HeadR"), 62.f);
 }
 
-bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
+bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Out)
 {
 	const TSharedPtr<FJsonObject> J = LoadJson(CarDir(Id) / (Id + TEXT("_spec.json")));
 	if (!J.IsValid()) { UE_LOG(LogTemp, Error, TEXT("OG no spec for car %s (run SourceArt/tools/ac_car_spec.py)"), *Id); return false; }
-	FOgCarSpec& S = Spec;
+	FOgCarSpec& S = Out;
 	auto N = [&](const TCHAR* K, float D) { double V = D; J->TryGetNumberField(K, V); return (float)V; };
 	S.Id = Id; S.DisplayName = J->GetStringField(TEXT("name")).ToUpper();
 	S.MassKg = N(TEXT("mass_kg"), 1600); S.YawInertia = N(TEXT("yaw_inertia"), 3500); S.WheelbaseM = N(TEXT("wheelbase_m"), 2.8f);
