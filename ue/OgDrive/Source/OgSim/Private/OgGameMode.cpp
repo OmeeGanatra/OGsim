@@ -887,7 +887,7 @@ void AOgGameMode::TestScripts(float Dt)
 			const FVector Loc = PlayerCar->GetActorTransform().InverseTransformPosition(Aim);
 			const float Alpha = FMath::Atan2(Loc.Y, Loc.X);
 			const float Want = FMath::Atan(2.f * PlayerCar->GetSpec().WheelbaseM * FMath::Sin(Alpha) / Look) / FMath::Max(PlayerCar->SteerLimitNow(), 1e-3f);
-			const float WantState = FMath::Sign(Want) * FMath::Pow(FMath::Min(FMath::Abs(Want), 1.f), 1.f / 1.35f);
+			const float WantState = FMath::Clamp(Want, -1.f, 1.f);
 			const float Diff = WantState - PlayerCar->SteerState();
 			Held = FMath::Abs(Diff) > 0.07f ? FMath::Sign(Diff) : 0.f;
 			static const bool bAnalogBot = FParse::Param(FCommandLine::Get(), TEXT("OgBotAnalog"));
@@ -922,7 +922,7 @@ void AOgGameMode::TestScripts(float Dt)
 		// Drives like someone on a keyboard: holds speed, then presses a steering key for a set time and lets go.
 		// Logs where the car ends up, how long it takes to be straight again, and whether it ever slid.
 		struct FKeyTest { float Kmh, Hold, Dir, Hold2; };   // Hold2 > 0: immediately followed by the opposite key (a flick back)
-		static const FKeyTest Tests[] = {{200, .2f, 1, 0}, {200, .5f, -1, 0}, {200, 1.2f, 1, 0}, {280, .3f, -1, 0}, {280, .6f, 1, 0}, {280, 1.2f, -1, 0}};
+		static const FKeyTest Tests[] = {{120, .3f, 1, .3f}, {200, .1f, -1, 0}, {200, .3f, 1, 0}, {200, .3f, -1, .3f}, {200, .5f, 1, .5f}, {280, .3f, -1, .3f}, {280, 1.2f, 1, 0}};
 		static int32 Idx = 0, St = 0; static float T = 0.f, Lat0 = 0, Peak = 0, Settle = 0, SlideMax = 0, T50 = -1, YawMax = 0, LogT = 0, AtRel = 0;
 		T += Dt; PlayerCar->SetManualInputs(true);
 		const float K = PlayerCar->SpeedKmh();
@@ -948,9 +948,9 @@ void AOgGameMode::TestScripts(float Dt)
 			YawMax = FMath::Max(YawMax, FMath::Abs(RelDeg));
 			SlideMax = FMath::Max(SlideMax, PlayerCar->SlideNow());
 			if ((LogT += Dt) > 0.1f && Idx == 4) { LogT = 0; UE_LOG(LogTemp, Display, TEXT("OG KEYLOG t=%.2f in=%.0f moved=%.2f rel=%.2fdeg %s"), T, In, Moved, RelDeg, *PlayerCar->DebugLine()); }
-			if (T > Q.Hold + Q.Hold2 + 0.3f)
+			if (T > Q.Hold + Q.Hold2 + 0.5f)
 			{
-				UE_LOG(LogTemp, Display, TEXT("OG KEYS %3.0f km/h hold %.2fs%s: 0.3 s after release: moved %.2f m sideways, turned %.1f deg (peak %.1f), slide %.2f"),
+				UE_LOG(LogTemp, Display, TEXT("OG KEYS %3.0f km/h hold %.2fs%s: 0.5 s after release: moved %.2f m sideways, turned %.1f deg (peak %.1f), slide %.2f"),
 					Q.Kmh, Q.Hold, Q.Hold2 > 0 ? TEXT(" then opposite") : TEXT(""), Moved, FMath::RadiansToDegrees(PlayerCar->RoadRelRad()) * Q.Dir, YawMax, SlideMax);
 				++Idx; St = 0; T = 0.f;
 			}

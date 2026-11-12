@@ -80,7 +80,7 @@ AOgCar::AOgCar()
 	Arm->CameraLagSpeed = 7.f;            // the car pulls away from the camera under power and comes back under braking
 	Arm->CameraLagMaxDistance = 160.f;
 	Arm->bEnableCameraRotationLag = true;
-	Arm->CameraRotationLagSpeed = 6.f;    // the nose leads the camera into a lane change
+	Arm->CameraRotationLagSpeed = 11.f;    // the nose leads the camera into a lane change
 	Arm->bInheritRoll = false;
 	Arm->bInheritPitch = false;
 
@@ -624,8 +624,11 @@ float AOgCar::SteerLimit(float Speed) const
 	// That is the first part of a key press: a tap or a short hold is a measured lane change. Keeping the key down
 	// keeps winding lock on, up to nearly all the grip, so a held key takes a fast bend or an emergency swerve.
 	// A stick or a wheel has the whole range at once, in proportion to how far it is moved.
-	const float Hard = Grip * 0.68f;
-	const float Reach = bKeys ? FMath::Lerp(FMath::Min(Fast * G, Hard), Hard, SteerHold) : Hard;
+	// A key press goes straight to a firm turn (well over half the tyres' grip) and winds on a little more while held.
+	// Above 200 km/h both come down a little: at 280 the same share of the grip is a much more violent move.
+	const float VeryFast = FMath::SmoothStep(55.f, 85.f, Speed);
+	const float Hard = Grip * FMath::Lerp(0.74f, 0.58f, VeryFast);
+	const float Reach = bKeys ? FMath::Lerp(FMath::Max(Fast * G, Grip * FMath::Lerp(0.6f, 0.46f, VeryFast)), Hard, SteerHold) : Hard;
 	const float Ask = FMath::Min(Grip * 0.95f, FMath::Lerp(Grip * 0.95f, Reach, FMath::SmoothStep(5.f, 17.f, Speed)));
 	// Steer angle for that: the geometric part plus the front tyres' own slip at that load.
 	// In a steady turn front and rear tyres both run at a slip angle and the two nearly cancel in the steering; what is
@@ -701,8 +704,8 @@ void AOgCar::ReadInputs(float Dt)
 	// reversing the direction, and returns to centre by itself when let go, as a real wheel does through its caster.
 	// A stick or a real wheel is followed directly.
 	const float Kmh0 = FMath::Abs(SpeedKmh());
-	const float In = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(4.f, 2.6f), Kmh0);
-	const float Back = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(5.f, 3.2f), Kmh0);
+	const float In = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(6.f, 4.5f), Kmh0);
+	const float Back = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(7.f, 5.5f), Kmh0);
 	const float Rate = !bKeys ? 14.f : (FMath::Abs(St) < 0.01f ? Back : St * Steer < 0.f ? Back + In : In);
 	Steer += FMath::Clamp(St - Steer, -Rate * Dt, Rate * Dt);
 	InSteerRaw = St;
@@ -739,7 +742,7 @@ void AOgCar::Step(float Dt)
 		for (int32 i = 0; i < 4; ++i) { Omega[i] = 0.f; WheelSlip[i] = 0.f; }
 		return;
 	}
-	float Thr = InThrottle * (1.f - 0.92f * EscAct), Brk = InBrake;
+	float Thr = InThrottle * (1.f - 0.7f * EscAct), Brk = InBrake;
 	// Brake pedal at a standstill selects reverse; throttle while rolling backwards brakes first.
 	if (Brk > 0.1f && Thr < 0.05f && Vx < 0.8f) { bReverse = true; Thr = Brk; Brk = 0.f; }
 	else
@@ -754,7 +757,7 @@ void AOgCar::Step(float Dt)
 
 	// ---- steering: the input turns the front wheels. That is all. (Keys get a slightly progressive response so the
 	// first part of the travel is fine control.) The test driver steers the same wheels through AutoDelta.
-	float Delta = (bKeys ? FMath::Sign(Steer) * FMath::Pow(FMath::Abs(Steer), 1.35f) : Steer) * SteerLimit(Speed);
+	float Delta = Steer * SteerLimit(Speed);
 	if (bDirect) Delta = AutoDelta;
 	RoadRel += (YawRate - RoadCurv * Vx) * Dt;
 	LastDelta = Delta;
@@ -930,16 +933,23 @@ void AOgCar::Step(float Dt)
 	}
 	const float Ax = (FX - Drag) / S.MassKg - G * Grade;
 	const float Ay = FY / S.MassKg;
-	// Stability control (with traction control, T): when the rear axle slides past its grip peak, brake a front wheel
-	// to turn the car back into line, and ease the throttle. Off with the handbrake, so it can still be thrown around.
+	// Stability control (with traction control, T), the way a road car's works: it knows how fast the car should be
+	// turning for the steering angle and speed, compares that with how fast it is turning, and brakes single wheels
+	// to close the gap. It only acts when the two disagree clearly or the rear tyres are sliding, and its pull is
+	// proportional, so it settles the car instead of flicking it the other way. Off with the handbrake.
 	{
+		const float Vf = FMath::Max(Vx, 3.f);
+		const float GripNow = S.TyreR.MuY * SurfaceGrip * G;
+		float Want = Vf * Delta / (L * (1.f + FMath::Square(Vf / 30.f)));
+		Want = FMath::Clamp(Want, -0.85f * GripNow / Vf, 0.85f * GripNow / Vf);
+		const float Err = Want - YawRate;
 		const float AlphaR = FMath::Atan2(Vy - B * YawRate, FMath::Max(FMath::Abs(Vx), 3.f));
-		// It steps in before the rear tyres reach their peak, like a road car's system: early and firmly.
-		const float Excess = FMath::Abs(AlphaR) - S.TyreR.PeakSlipRad * 0.62f;
+		const float Sliding = FMath::Clamp((FMath::Abs(AlphaR) - S.TyreR.PeakSlipRad * 0.6f) / 0.04f, 0.f, 1.f);
 		static const bool bNoEsc = FParse::Param(FCommandLine::Get(), TEXT("OgNoESC"));
-		const float Act = (bTC && !bNoEsc && InHand < 0.5f && Vx > 8.f && Excess > 0.f) ? FMath::Min(1.f, Excess / 0.035f) : 0.f;
-		EscAct += (Act - EscAct) * FMath::Min(1.f, Dt * (Act > EscAct ? 40.f : 8.f));
-		Mz += FMath::Sign(AlphaR) * EscAct * 0.62f * W * S.TrackF * 0.5f;
+		const float Act = (bTC && !bNoEsc && InHand < 0.5f && Vx > 8.f) ? FMath::Max(Sliding, FMath::SmoothStep(0.05f, 0.16f, FMath::Abs(Err))) : 0.f;
+		EscAct += (Act - EscAct) * FMath::Min(1.f, Dt * (Act > EscAct ? 40.f : 6.f));
+		const float MzMax = 0.55f * W * S.TrackF * 0.5f;
+		Mz += FMath::Clamp(Err * S.YawInertia * 7.f, -MzMax, MzMax) * EscAct;
 	}
 	const float RDot = Mz / S.YawInertia;
 
