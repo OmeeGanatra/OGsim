@@ -620,8 +620,13 @@ float AOgCar::SteerLimit(float Speed) const
 	const float Grip = T.MuY * SurfaceGrip * (G + Spec.LiftK * Speed * Speed / Spec.MassKg);
 	// Sideways acceleration that full input asks for: all of the grip when manoeuvring, 0.6 g by 60 km/h, 0.42 g at
 	// 110 km/h and 0.34 g from 200 km/h up (a brisk motorway lane change is about 0.3 g).
-	const float Fast = FMath::Lerp(0.6f, 0.42f, FMath::SmoothStep(16.f, 31.f, Speed)) - 0.08f * FMath::SmoothStep(31.f, 56.f, Speed);
-	const float Ask = FMath::Min(Grip * 0.95f, FMath::Lerp(Grip * 0.95f, Fast * G, FMath::SmoothStep(5.f, 17.f, Speed)));
+	const float Fast = FMath::Lerp(0.62f, 0.5f, FMath::SmoothStep(16.f, 31.f, Speed)) - 0.06f * FMath::SmoothStep(31.f, 70.f, Speed);
+	// That is the first part of a key press: a tap or a short hold is a measured lane change. Keeping the key down
+	// keeps winding lock on, up to nearly all the grip, so a held key takes a fast bend or an emergency swerve.
+	// A stick or a wheel has the whole range at once, in proportion to how far it is moved.
+	const float Hard = Grip * 0.68f;
+	const float Reach = bKeys ? FMath::Lerp(FMath::Min(Fast * G, Hard), Hard, SteerHold) : Hard;
+	const float Ask = FMath::Min(Grip * 0.95f, FMath::Lerp(Grip * 0.95f, Reach, FMath::SmoothStep(5.f, 17.f, Speed)));
 	// Steer angle for that: the geometric part plus the front tyres' own slip at that load.
 	// In a steady turn front and rear tyres both run at a slip angle and the two nearly cancel in the steering; what is
 	// left is the car's small understeer margin. (Well below the limit a tyre makes its force at a fraction of its peak slip.)
@@ -696,11 +701,16 @@ void AOgCar::ReadInputs(float Dt)
 	// reversing the direction, and returns to centre by itself when let go, as a real wheel does through its caster.
 	// A stick or a real wheel is followed directly.
 	const float Kmh0 = FMath::Abs(SpeedKmh());
-	const float In = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(3.6f, 1.7f), Kmh0);
+	const float In = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(4.f, 2.6f), Kmh0);
 	const float Back = FMath::GetMappedRangeValueClamped(FVector2f(60.f, 250.f), FVector2f(5.f, 3.2f), Kmh0);
 	const float Rate = !bKeys ? 14.f : (FMath::Abs(St) < 0.01f ? Back : St * Steer < 0.f ? Back + In : In);
 	Steer += FMath::Clamp(St - Steer, -Rate * Dt, Rate * Dt);
 	InSteerRaw = St;
+	// How long the key has been held the same way: 0 for the first third of a second, 1 after about a second.
+	HoldTime = (bKeys && FMath::Abs(St) > 0.5f && St * HoldSign > 0.f) ? HoldTime + Dt : 0.f;
+	HoldSign = FMath::Abs(St) > 0.5f ? FMath::Sign(St) : 0.f;
+	const float HoldWant = FMath::SmoothStep(0.35f, 1.5f, HoldTime);
+	SteerHold += FMath::Clamp(HoldWant - SteerHold, -4.f * Dt, 4.f * Dt);
 }
 
 // Tyre: combined-slip Pacejka. Longitudinal slip ratio and slip angle are each normalised by the slip where that

@@ -922,7 +922,7 @@ void AOgGameMode::TestScripts(float Dt)
 		// Drives like someone on a keyboard: holds speed, then presses a steering key for a set time and lets go.
 		// Logs where the car ends up, how long it takes to be straight again, and whether it ever slid.
 		struct FKeyTest { float Kmh, Hold, Dir, Hold2; };   // Hold2 > 0: immediately followed by the opposite key (a flick back)
-		static const FKeyTest Tests[] = {{120, .2f, 1, 0}, {120, .5f, -1, 0}, {200, .15f, 1, 0}, {200, .4f, -1, 0}, {200, .4f, 1, .4f}, {270, .3f, -1, .3f}};
+		static const FKeyTest Tests[] = {{200, .2f, 1, 0}, {200, .5f, -1, 0}, {200, 1.2f, 1, 0}, {280, .3f, -1, 0}, {280, .6f, 1, 0}, {280, 1.2f, -1, 0}};
 		static int32 Idx = 0, St = 0; static float T = 0.f, Lat0 = 0, Peak = 0, Settle = 0, SlideMax = 0, T50 = -1, YawMax = 0, LogT = 0, AtRel = 0;
 		T += Dt; PlayerCar->SetManualInputs(true);
 		const float K = PlayerCar->SpeedKmh();
@@ -948,9 +948,9 @@ void AOgGameMode::TestScripts(float Dt)
 			YawMax = FMath::Max(YawMax, FMath::Abs(RelDeg));
 			SlideMax = FMath::Max(SlideMax, PlayerCar->SlideNow());
 			if ((LogT += Dt) > 0.1f && Idx == 4) { LogT = 0; UE_LOG(LogTemp, Display, TEXT("OG KEYLOG t=%.2f in=%.0f moved=%.2f rel=%.2fdeg %s"), T, In, Moved, RelDeg, *PlayerCar->DebugLine()); }
-			if (T > Q.Hold + Q.Hold2 + 0.9f)
+			if (T > Q.Hold + Q.Hold2 + 0.3f)
 			{
-				UE_LOG(LogTemp, Display, TEXT("OG KEYS %3.0f km/h hold %.2fs%s: 0.9 s after release the car has moved %.2f m sideways and points %.1f deg off the road (peak %.1f), slide %.2f"),
+				UE_LOG(LogTemp, Display, TEXT("OG KEYS %3.0f km/h hold %.2fs%s: 0.3 s after release: moved %.2f m sideways, turned %.1f deg (peak %.1f), slide %.2f"),
 					Q.Kmh, Q.Hold, Q.Hold2 > 0 ? TEXT(" then opposite") : TEXT(""), Moved, FMath::RadiansToDegrees(PlayerCar->RoadRelRad()) * Q.Dir, YawMax, SlideMax);
 				++Idx; St = 0; T = 0.f;
 			}

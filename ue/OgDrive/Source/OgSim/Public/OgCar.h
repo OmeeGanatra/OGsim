@@ -284,7 +284,7 @@ private:
 	float Heading = 0.f;
 	float Vx = 0.f, Vy = 0.f, YawRate = 0.f;
 	float Steer = 0.f, SteerCmd = 0.f;   // front-wheel travel (direct steering) and the smoothed sideways command (lane steering)
-	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f, TurboSpin = 0.f, OnBoostTime = 0.f;
+	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f, TurboSpin = 0.f, OnBoostTime = 0.f, HoldTime = 0.f, HoldSign = 0.f, SteerHold = 0.f;
 	bool bSupercharger = false;
 	TArray<FString> ExtraPaint, NotPaint;
 	FOgDamage Dmg;
