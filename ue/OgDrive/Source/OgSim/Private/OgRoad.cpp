@@ -207,6 +207,27 @@ void AOgRoad::BuildFurniture()
 			Piers->AddInstance(T, true);
 		}
 	}
+	// Things close to the car that stream past are what make speed visible: reflectors on both barriers every 8 m
+	// (amber on the median, red on the parapet, as on Indian expressways) and road studs along the lane lines.
+	if (CubeMesh)
+	{
+		UHierarchicalInstancedStaticMeshComponent* Amber = NewHism(TEXT("ReflectorsAmber"), CubeMesh, Load<UMaterialInterface>(TEXT("/Game/Og/Materials/FX/M_LampAmber.M_LampAmber")));
+		UHierarchicalInstancedStaticMeshComponent* Red = NewHism(TEXT("ReflectorsRed"), CubeMesh, Load<UMaterialInterface>(TEXT("/Game/Og/Materials/FX/M_LampRed.M_LampRed")));
+		UHierarchicalInstancedStaticMeshComponent* Studs = NewHism(TEXT("RoadStuds"), CubeMesh, Load<UMaterialInterface>(TEXT("/Game/Og/Materials/M_Lamp.M_Lamp")));
+		for (UHierarchicalInstancedStaticMeshComponent* H : {Amber, Red, Studs}) { H->SetCollisionEnabled(ECollisionEnabled::NoCollision); H->SetCastShadow(false); }
+		for (float D = 0; D < L; D += 8 * M)
+		{
+			const FRotator Rot = At(D, 0).Rotator();
+			for (float Side : {-1.f, 1.f})
+			{
+				Amber->AddInstance(FTransform(Rot, At(D, Side * 0.42f).GetLocation() + FVector(0, 0, 62.f), FVector(0.10f, 0.03f, 0.07f)), true);
+				Red->AddInstance(FTransform(Rot, At(D, Side * 12.82f).GetLocation() + FVector(0, 0, 70.f), FVector(0.10f, 0.03f, 0.07f)), true);
+			}
+		}
+		for (float D = 0; D < L; D += 12 * M)
+			for (float Lat : {-7.9f, -4.4f, 4.4f, 7.9f})
+				Studs->AddInstance(FTransform(At(D, 0).Rotator(), At(D, Lat).GetLocation() + FVector(0, 0, 1.2f), FVector(0.10f, 0.10f, 0.02f)), true);
+	}
 	if (LightMesh)
 	{
 		UHierarchicalInstancedStaticMeshComponent* Poles = NewHism(TEXT("MedianLights"), LightMesh);

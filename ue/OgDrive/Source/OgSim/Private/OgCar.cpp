@@ -1178,14 +1178,28 @@ void AOgCar::UpdateVisuals(float Dt)
 
 	// Camera: field of view opens with speed, and the picture gets busy above 200 km/h.
 	const float Kmh = FMath::Abs(SpeedKmh());
-	if (CamMode != 6) ChaseCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(74.f, 98.f), Kmh));
-	BumperCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(82.f, 100.f), Kmh));
-	CockpitCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(78.f, 88.f), Kmh));
+	// Speed has to be seen. The view opens wide as the car goes faster (the road rushes past the edges of the picture),
+	// the chase camera drops towards the road and lets the car pull ahead, and above ~160 km/h the picture picks up a
+	// fine tremble from the road, with a thump over each deck joint.
+	const float Fast01 = FMath::SmoothStep(120.f, 300.f, Kmh);
+	if (CamMode != 6) ChaseCam->SetFieldOfView(Kmh < 200.f ? FMath::GetMappedRangeValueClamped(FVector2f(50.f, 200.f), FVector2f(70.f, 92.f), Kmh) : FMath::GetMappedRangeValueClamped(FVector2f(200.f, 320.f), FVector2f(92.f, 108.f), Kmh));
+	if (CamMode <= 1) { Arm->TargetArmLength = (CamMode == 1 ? 820.f : 570.f) + 60.f * Fast01; Arm->CameraLagMaxDistance = 160.f + 90.f * Fast01; }
+	{
+		const float JointM = 20.f, Travel = FMath::Abs(Vx) * Dt;
+		JointAcc += Travel;
+		if (JointAcc > JointM) { JointAcc = FMath::Fmod(JointAcc, JointM); if (Kmh > 60.f) JointKick = 1.f; }
+		JointKick = FMath::Max(0.f, JointKick - Dt * 14.f);
+	}
+	BumperCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(84.f, 110.f), Kmh));
+	CockpitCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(78.f, 96.f), Kmh));
 	ShakeT += Dt;
 	const float Buckle = FMath::Max(FMath::Max(Dmg.Bent[0], Dmg.Bent[1]), FMath::Max(Dmg.Bent[2], Dmg.Bent[3])) + 0.6f * FMath::Max(FMath::Max(1.f - Dmg.Tyre[0], 1.f - Dmg.Tyre[1]), FMath::Max(1.f - Dmg.Tyre[2], 1.f - Dmg.Tyre[3]));
 	const float Amp = ShiftKick * 0.8f + FMath::Min(Buckle, 1.2f) * FMath::Clamp(Kmh / 120.f, 0.f, 1.5f) * 0.9f;   // a nudge on gear changes and impacts only: no constant speed shake
-	if (CamMode <= 1) Arm->SocketOffset = FVector(0, FMath::Sin(ShakeT * 41.f) * Amp * 0.6f, (CamMode == 1 ? 120.f : 60.f) + FMath::Sin(ShakeT * 53.f + 1.3f) * Amp);
-	else if (CamMode == 2) CockpitCam->SetRelativeLocation(CockpitEye + FVector(-AxF * 0.6f, AyF * 0.5f, FMath::Sin(ShakeT * 47.f) * Amp * 0.25f));   // head moves with the g-forces
+	const float Buzz = FMath::SmoothStep(160.f, 320.f, Kmh) * 0.55f;   // cm: felt more than seen
+	const float BuzzY = (FMath::Sin(ShakeT * 67.f) + FMath::Sin(ShakeT * 113.f + 0.7f)) * 0.5f * Buzz, BuzzZ = (FMath::Sin(ShakeT * 79.f + 2.1f) + FMath::Sin(ShakeT * 131.f)) * 0.5f * Buzz - JointKick * (0.5f + 1.2f * Fast01);
+	if (CamMode <= 1) Arm->SocketOffset = FVector(0, FMath::Sin(ShakeT * 41.f) * Amp * 0.6f + BuzzY, (CamMode == 1 ? 120.f : 60.f) - 22.f * Fast01 + FMath::Sin(ShakeT * 53.f + 1.3f) * Amp + BuzzZ);
+	else if (CamMode == 3) BumperCam->SetRelativeLocation(FVector(232, BuzzY, 60 + BuzzZ));
+	else if (CamMode == 2) CockpitCam->SetRelativeLocation(CockpitEye + FVector(-AxF * 0.6f, AyF * 0.5f + BuzzY * 0.6f, FMath::Sin(ShakeT * 47.f) * Amp * 0.25f + BuzzZ * 0.6f));   // head moves with the g-forces
 }
 
 void AOgCar::Tick(float Dt)
@@ -1315,7 +1329,7 @@ void AOgCar::UpdateAudio(float Dt)
 		TyreSnd->SetVolumeMultiplier(FMath::Max(0.001f, FMath::FInterpTo(TyreSnd->VolumeMultiplier, Skid * 0.55f, Dt, 10.f)));
 		TyreSnd->SetPitchMultiplier(0.9f + 0.2f * Slide);
 	}
-	if (WindSnd) { const float K = FMath::Clamp(Kmh / 300.f, 0.f, 1.f); WindSnd->SetVolumeMultiplier(FMath::Max(0.001f, K * K * 0.75f)); WindSnd->SetPitchMultiplier(0.8f + 0.5f * K); }
+	if (WindSnd) { const float K = FMath::Clamp(Kmh / 300.f, 0.f, 1.2f); WindSnd->SetVolumeMultiplier(FMath::Max(0.001f, FMath::Pow(K, 1.6f) * 1.05f)); WindSnd->SetPitchMultiplier(0.75f + 0.65f * K); }
 }
 
 void AOgCar::SetHeadlights(bool bOn)

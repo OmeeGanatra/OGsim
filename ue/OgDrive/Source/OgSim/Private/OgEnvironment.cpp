@@ -205,8 +205,8 @@ void AOgEnvironment::SetSpeed(float Kmh)
 	// and fringing slightly at the very top end. Blur is tied to a 60 fps shutter so it looks the same at any frame rate.
 	const float K = FMath::SmoothStep(90.f, 300.f, Kmh);
 	FPostProcessSettings& S = Post->Settings;
-	S.bOverride_MotionBlurAmount = true; S.MotionBlurAmount = FMath::Lerp(0.1f, 0.48f, K);
-	S.bOverride_MotionBlurMax = true; S.MotionBlurMax = FMath::Lerp(2.f, 6.f, K);
+	S.bOverride_MotionBlurAmount = true; S.MotionBlurAmount = FMath::Lerp(0.12f, 0.8f, K);
+	S.bOverride_MotionBlurMax = true; S.MotionBlurMax = FMath::Lerp(2.f, 11.f, K);
 	S.bOverride_MotionBlurTargetFPS = true; S.MotionBlurTargetFPS = 60;
 	S.VignetteIntensity = FMath::Lerp(0.22f, 0.42f, K);
 	S.SceneFringeIntensity = FMath::Lerp(0.1f, 0.55f, FMath::SmoothStep(200.f, 320.f, Kmh));
