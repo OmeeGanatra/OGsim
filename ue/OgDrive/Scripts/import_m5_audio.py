@@ -1,5 +1,5 @@
 """Import the M5's recorded engine loops and effects (SourceArt/Audio/m5, cut from the mod's sound bank).
-UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/import_m5_audio.py"""
+UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/import_m5_audio.py"""
 import os, unreal
 _PROJ = __import__('unreal').Paths.convert_relative_path_to_full(__import__('unreal').Paths.project_dir()).rstrip('/')   # project folder
 SRC = (_PROJ + '/../SourceArt/Audio/m5')

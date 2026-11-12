@@ -1,5 +1,5 @@
 """Rebuild one or more cars' material instances (no mesh re-import): masters first if asked, then setup_car + car_materials.
-OG_CARS=a,b,c [OG_MASTERS=1] UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/car_rematerial.py
+OG_CARS=a,b,c [OG_MASTERS=1] UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/car_rematerial.py
 Needs SourceArt/Cars/<car>/<car>_texstats.json (SourceArt/tools/tex_stats.py)."""
 import os, ast, json, traceback
 import unreal

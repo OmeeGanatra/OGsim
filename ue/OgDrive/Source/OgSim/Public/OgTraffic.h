@@ -73,7 +73,7 @@ DECLARE_MULTICAST_DELEGATE_OneParam(FOgPassEvent, const FOgPass&);
  * to go through, with room to switch into it.
  */
 UCLASS()
-class OGNH_API AOgTraffic : public AActor
+class OGSIM_API AOgTraffic : public AActor
 {
 	GENERATED_BODY()
 

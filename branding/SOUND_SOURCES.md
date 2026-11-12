@@ -17,3 +17,9 @@ Built by `branding/make_crash_sounds.py`.
 ## Interface sounds (`ui_*.wav`, `whoosh.wav`)
 
 Synthesised by `branding/make_sounds.py` (no samples).
+
+## Weather sounds
+
+`rain_loop`, `rain_heavy_loop`, `wind_loop`, `thunder_0` … `thunder_3` (in `ue/OgDrive/UI/audio`) are synthesised by
+`branding/make_weather_assets.py`; nothing is recorded or taken from a third party, so no credit is needed. The same
+script writes the tiling cloud-noise texture `ue/OgDrive/UI/weather/T_CloudNoise.png`.

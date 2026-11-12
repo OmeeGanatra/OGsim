@@ -1,6 +1,6 @@
-"""Headless asset import for OgNH.
+"""Headless asset import for OgSim.
 
-UnrealEditor OgNH.uproject -ExecutePythonScript="Scripts/import_assets.py" (full editor: skeletal import needs Slate)
+UnrealEditor OgSim.uproject -ExecutePythonScript="Scripts/import_assets.py" (full editor: skeletal import needs Slate)
 Options come from env OG_CARS=<car>,<car> and OG_ROAD=0/1. The editor quits when done.
 Road kit FBX -> /Game/Og/RoadKit, cars -> /Game/Og/Cars/<car>/ (body skeletal mesh + physics asset, 4 wheel static meshes).
 """

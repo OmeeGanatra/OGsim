@@ -5,12 +5,12 @@
 	"Description": "OGSIM Drive: data-driven driving simulator (cars from Assetto Corsa mod data)",
 	"Modules": [
 		{
-			"Name": "OgNH",
+			"Name": "OgSim",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
 		},
 		{
-			"Name": "OgNHEditor",
+			"Name": "OgSimEditor",
 			"Type": "Editor",
 			"LoadingPhase": "PostEngineInit"
 		}

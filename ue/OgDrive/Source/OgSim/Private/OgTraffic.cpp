@@ -185,7 +185,7 @@ bool AOgTraffic::PlaceFree(FOgTrafficCar& C, float PlayerS, float S) const
 
 void AOgTraffic::Respawn(FOgTrafficCar& C, float PlayerS, float PlayerV)
 {
-	if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; }
+	if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic")); C.bWreck = false; }
 	PickDriver(C);
 	// Normally re-enter far ahead (same-direction traffic is overtaken, oncoming traffic drives toward the player).
 	// When the player is slower than the traffic, some of it comes up from behind instead.
@@ -209,7 +209,7 @@ void AOgTraffic::SetDensity(int32 Level)
 		const bool bOn = (i % PerDir) < Want;
 		if (bOn == C.bActive) continue;
 		C.bWaiting = false;
-		if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; }
+		if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic")); C.bWreck = false; }
 		C.bActive = bOn;
 		C.Mesh->SetVisibility(bOn);
 		C.Mesh->SetCollisionEnabled(bOn ? ECollisionEnabled::QueryAndPhysics : ECollisionEnabled::NoCollision);
@@ -219,7 +219,7 @@ void AOgTraffic::SetDensity(int32 Level)
 
 void AOgTraffic::Populate(float PlayerS)
 {
-	for (FOgTrafficCar& C : Cars) { if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.bWreck = false; } C.S = -1e12f; }
+	for (FOgTrafficCar& C : Cars) { if (C.bWreck) { C.Mesh->SetSimulatePhysics(false); C.Mesh->SetCollisionProfileName(TEXT("BlockAllDynamic")); C.bWreck = false; } C.S = -1e12f; }
 	for (FOgTrafficCar& C : Cars)
 	{
 		if (!C.bActive) continue;
@@ -268,13 +268,22 @@ void AOgTraffic::MakeWreck(FOgTrafficCar& C, const FVector& Vel, float SpinSide)
 	const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
 	C.bWreck = true; C.WreckTime = Time; C.LastHit = Time;
 	C.FromLane = C.WantLane = -1; C.LcT = -1.f; C.Signal = 0.f; C.bHold = false; C.bBrake = true;
+	// A wreck is a free body with its real weight. It collides with the road, the walls and other wrecks, but NOT with
+	// the player's car or with moving traffic: those are moved by the driving and traffic models, not by the physics
+	// engine, and a body shoved by something that cannot be pushed back gets thrown into the sky. Every hit between
+	// them goes through the momentum exchange in AOgCar::Impact instead, with both masses.
+	C.Mesh->SetCollisionObjectType(ECC_PhysicsBody);
+	C.Mesh->SetCollisionResponseToAllChannels(ECR_Ignore);
+	C.Mesh->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+	C.Mesh->SetCollisionResponseToChannel(ECC_PhysicsBody, ECR_Block);
 	C.Mesh->SetSimulatePhysics(true);
 	C.Mesh->SetMassOverrideInKg(NAME_None, Mass, true);
-	C.Mesh->SetLinearDamping(0.25f);
-	C.Mesh->SetAngularDamping(0.6f);
+	C.Mesh->SetLinearDamping(0.35f);
+	C.Mesh->SetAngularDamping(1.4f);
+	if (FBodyInstance* Bi = C.Mesh->GetBodyInstance()) { Bi->SetMaxDepenetrationVelocity(150.f); Bi->COMNudge = FVector(0, 0, -T.Size.Z * 22.f); Bi->UpdateMassProperties(); }   // heavy and low: it slides and turns, it does not tumble
 	const float Light = FMath::Clamp(1200.f / Mass, 0.12f, 1.f);   // a hatchback spins away, a bus barely notices
-	C.Mesh->SetPhysicsLinearVelocity(Vel + FVector(0, 0, 40.f * Light));
-	C.Mesh->SetPhysicsAngularVelocityInDegrees(FVector(Rng.FRandRange(-12, 12), Rng.FRandRange(-8, 8), SpinSide * Rng.FRandRange(40, 140)) * Light);
+	C.Mesh->SetPhysicsLinearVelocity(FVector(Vel.X, Vel.Y, 0.f));
+	C.Mesh->SetPhysicsAngularVelocityInDegrees(FVector(0.f, 0.f, SpinSide * Rng.FRandRange(25, 90)) * Light);
 }
 
 void AOgTraffic::Tick(float Dt)
@@ -433,7 +442,7 @@ void AOgTraffic::Tick(float Dt)
 			{
 				C.LastHit = Time;
 				const float Mass = T.Size.X * T.Size.Y * T.Size.Z * 110.f;
-				C.Mesh->SetPhysicsLinearVelocity(PCar->Impact(Mass, C.Mesh->GetPhysicsLinearVelocity(), C.Mesh->GetComponentLocation(), this) + FVector(0, 0, 30.f));
+				{ const FVector Nv = PCar->Impact(Mass, C.Mesh->GetPhysicsLinearVelocity(), C.Mesh->GetComponentLocation(), this); C.Mesh->SetPhysicsLinearVelocity(FVector(Nv.X, Nv.Y, FMath::Min(C.Mesh->GetPhysicsLinearVelocity().Z, 0.f))); }
 			}
 			if ((Age > 6.f && FMath::Abs(R) > 250 * M) || Age > 25.f || C.Mesh->GetComponentLocation().Z < -2000.f) { Respawn(C, PS, PFwdSpeed); if (!C.bWaiting) Place(C, 0.f); }
 			continue;
@@ -538,6 +547,12 @@ void AOgTraffic::Tick(float Dt)
 				MakeWreck(C, After, C.Lateral > PLat ? 1.f : -1.f);
 			}
 		}
+	}
+	{
+		// Test aid: the highest any wreck has been thrown. On a road, wrecks should stay within a metre or two of it.
+		static float Acc = 0.f, MaxUp = 0.f; Acc += Dt;
+		for (const FOgTrafficCar& C : Cars) if (C.bWreck && C.bActive) MaxUp = FMath::Max(MaxUp, (float)(C.Mesh->GetComponentLocation().Z - Road->At(C.S, 0).GetLocation().Z) / 100.f);
+		if (Acc > 10.f) { Acc = 0.f; UE_LOG(LogTemp, Display, TEXT("OG WRECKS highest above the road so far %.1f m"), MaxUp); }
 	}
 	UpdateLamps();
 }

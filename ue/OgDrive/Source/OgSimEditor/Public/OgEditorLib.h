@@ -14,7 +14,7 @@ class UMaterialParameterCollection;
 
 /** Editor helpers the Python setup scripts can't do through the stock API. */
 UCLASS()
-class OGNHEDITOR_API UOgEditorLib : public UBlueprintFunctionLibrary
+class OGSIMEDITOR_API UOgEditorLib : public UBlueprintFunctionLibrary
 {
 	GENERATED_BODY()
 public:

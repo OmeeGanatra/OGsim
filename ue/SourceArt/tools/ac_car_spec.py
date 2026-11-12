@@ -130,6 +130,38 @@ def patch_gauges(car):
     print(car, 'needles', [(n['type'], n['part'], n.get('deg_per_unit'), 'static' if n.get('static') else '') for n in spec['needles']], 'digital', [i['type'] for i in spec['instruments']])
 
 
+def patch_extras(car):
+    """Add the driver's eye point (car.ini DRIVEREYES) and the exhaust flames (flames.ini) to an existing spec file.
+    Assetto Corsa car space is x = left, y = up, z = forward (metres); the spec uses [forward, left, up] in cm."""
+    D = f'{ROOT}/_raw/{car}/{car}/data'
+    spec = json.load(open(f'{ROOT}/{car}/{car}_spec.json'))
+    conv = lambda v: [round(v[2] * 100, 2), round(v[0] * 100, 2), round(v[1] * 100, 2)]
+    vec = lambda t: [float(x) for x in t.split(',')[:3]]
+    carini = ini(f'{D}/car.ini')
+    eyes = carini.get('GRAPHICS', {}).get('DRIVEREYES')
+    if eyes: spec['driver_eye_cm'] = conv(vec(eyes))
+    fl = ini(f'{D}/flames.ini')
+    flames = []
+    for sec in sorted(k for k in fl if k.startswith('FLAME_')):
+        t = fl[sec]
+        if 'POSITION' not in t: continue
+        d = vec(t.get('DIRECTION', '0,0,-1'))
+        flames.append({'pos_cm': conv(vec(t['POSITION'])), 'dir': [round(d[2], 4), round(d[0], 4), round(d[1], 4)],
+                       'width_cm': round(float(t.get('VSIZE_START', 0.12)) * 100 * float(t.get('SIZE_MULT', 1)), 1),
+                       'length_cm': round(float(t.get('LSIZE', 0.3)) * 100 * float(t.get('SIZE_MULT', 1)), 1), 'group': int(float(t.get('GROUP', 0)))})
+    # Several entries often sit on the same pipe (start / body / flash sprites): one flame per distinct tailpipe.
+    pipes = []
+    for f_ in flames:
+        for p_ in pipes:
+            if sum((a - b) ** 2 for a, b in zip(p_['pos_cm'], f_['pos_cm'])) < 8 ** 2:
+                p_['length_cm'] = max(p_['length_cm'], f_['length_cm']); p_['width_cm'] = max(p_['width_cm'], f_['width_cm']); break
+        else: pipes.append(dict(f_))
+    spec['flames'] = pipes
+    spec['flame_intensity'] = float(fl.get('HEADER', {}).get('INTENSITY', 10))
+    json.dump(spec, open(f'{ROOT}/{car}/{car}_spec.json', 'w'), indent=1)
+    print(car, 'eye', spec.get('driver_eye_cm'), 'flames', [(p_['pos_cm'], p_['length_cm']) for p_ in pipes])
+
+
 def patch_engine(car):
     """Refresh only the engine curve and turbo numbers of an existing spec file (same maths as main())."""
     D = f'{ROOT}/_raw/{car}/{car}/data'
@@ -236,5 +268,6 @@ if __name__ == '__main__':
     # ac_car_spec.py <car>            full spec from the mod's data
     # ac_car_spec.py --gauges <car>   only refresh the dashboard entries of an existing spec
     if sys.argv[1] == '--gauges': [patch_gauges(c) for c in sys.argv[2:]]
+    elif sys.argv[1] == '--extras': [patch_extras(c) for c in sys.argv[2:]]
     elif sys.argv[1] == '--engine': [patch_engine(c) for c in sys.argv[2:]]
     else: main(sys.argv[1])

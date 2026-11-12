@@ -30,6 +30,13 @@ struct FOgDash
 	FLinearColor Color = FLinearColor::White;
 };
 
+/** One tailpipe that can spit flame (the mod's flames.ini), in car space. */
+struct FOgFlame
+{
+	FVector Pos = FVector::ZeroVector, Dir = FVector(-1, 0, 0);
+	float LengthCm = 30.f, WidthCm = 12.f;
+};
+
 /** An analog gauge needle from the mod's analog_instruments.ini. */
 struct FOgNeedle
 {
@@ -64,6 +71,8 @@ struct FOgCarSpec
 	bool bSteer = false; FVector SteerPos = FVector::ZeroVector, SteerAxis = FVector(1, 0, 0); float SteerLockDeg = 450.f;
 	TArray<struct FOgDash> Dash;
 	TArray<FOgNeedle> Needles;
+	bool bEye = false; FVector Eye = FVector::ZeroVector;   // driver's eye point from the mod
+	TArray<FOgFlame> Flames;
 };
 
 /** What the HUD and dashboard show. */
@@ -72,6 +81,38 @@ struct FOgTelemetry
 	float Rpm = 0, MaxRpm = 7000, Kmh = 0, Throttle = 0, Brake = 0, Ax = 0, Ay = 0, Boost = 0;
 	int32 Gear = 1;
 	bool bTc = false, bAbs = false, bHand = false, bLights = false, bLimiter = false, bTcOn = true, bTurbo = false;
+};
+
+/** How much of the damage model is switched on. */
+enum class EOgDamageMode : uint8 { Off, Cosmetic, Realistic };
+
+/** One crumple in the bodywork, in car space (cm): where, how wide, which way it was pushed and how deep. */
+struct FOgDent
+{
+	FVector Pos = FVector::ZeroVector, Dir = FVector(1, 0, 0);
+	float Radius = 0.f, Depth = 0.f;
+};
+
+/** Everything that can be wrong with the car. Wheels are FL FR RL RR. */
+struct FOgDamage
+{
+	float Tyre[4] = {1, 1, 1, 1};     // pressure, 1 = full, 0 = on the rim
+	float Leak[4] = {0, 0, 0, 0};     // pressure lost per second
+	float Toe[4] = {0, 0, 0, 0};      // rad the wheel now points away from straight (bent track rod / arm)
+	float Camber[4] = {0, 0, 0, 0};   // degrees knocked out of true
+	float Bent[4] = {0, 0, 0, 0};     // 0..1 buckled rim: vibration and drag
+	float Susp[4] = {0, 0, 0, 0};     // 0..1 collapsed spring / damper
+	float Engine = 1.f;               // 1 healthy .. 0 dead
+	float Coolant = 1.f, RadLeak = 0.f, TempC = 90.f;
+	float Body = 0.f;                 // extra aerodynamic drag from bent panels, as a fraction
+	float Glass = 0.f;                // 0..1 shattered
+	bool bHeadL = true, bHeadR = true, bTailL = true, bTailR = true;
+	TArray<FOgDent> Dents;
+	bool Any() const
+	{
+		for (int32 i = 0; i < 4; ++i) if (Tyre[i] < 0.97f || FMath::Abs(Toe[i]) > 0.001f || FMath::Abs(Camber[i]) > 0.1f || Bent[i] > 0.02f || Susp[i] > 0.02f) return true;
+		return Engine < 0.99f || Coolant < 0.99f || Body > 0.005f || Glass > 0.01f || !bHeadL || !bHeadR || !bTailL || !bTailR || Dents.Num() > 0;
+	}
 };
 
 /** One puff of tyre smoke. */
@@ -96,7 +137,7 @@ struct FOgLoop
  * road coordinates.
  */
 UCLASS()
-class OGNH_API AOgCar : public APawn
+class OGSIM_API AOgCar : public APawn
 {
 	GENERATED_BODY()
 
@@ -118,6 +159,17 @@ public:
 	/** After a crash: back on the road, already rolling at Kmh, flashing and untouchable for GhostSeconds. */
 	void Recover(const FTransform& T, float Kmh, float GhostSeconds);
 	bool IsGhost() const { return GhostT > 0.f; }
+	// ---- damage and conditions
+	const FOgDamage& Damage() const { return Dmg; }
+	void SetDamageMode(EOgDamageMode M) { DamageMode = M; if (M == EOgDamageMode::Off) Repair(); }
+	/** Back to factory condition. */
+	void Repair();
+	/** Messages about new damage ("PUNCTURE · FRONT LEFT"), for the game to show; taken once. */
+	TArray<FString> TakeDamageEvents() { TArray<FString> Out = MoveTemp(DamageEvents); DamageEvents.Reset(); return Out; }
+	/** Road surface and air from the weather: tyre grip multiplier, world wind (m/s), wetness 0..1 (spray). */
+	void SetConditions(float Grip, const FVector2D& WindMs, float Wet) { SurfaceGrip = Grip; Wind = WindMs; SurfaceWet = Wet; }
+	/** Test hook: a hit from a direction in the car's own frame (x forward, y right) costing DeltaV m/s. */
+	void TestHit(const FVector2D& LocalDir, float DeltaV) { ApplyHit(LocalDir, DeltaV); }
 	void SetPaint(const FLinearColor& C);
 	FName CameraName() const;
 	/** One line for the HUD: which driving aids are on. */
@@ -185,6 +237,8 @@ protected:
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> BrakeVis;
 	UPROPERTY() TObjectPtr<UStaticMeshComponent> HeadVis;
 	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> NeedleVis;
+	UPROPERTY() TArray<TObjectPtr<UStaticMeshComponent>> FlameVis;
+	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> FlameMids;
 	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> BrakeMids;
 	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> HeadMids;
 	UPROPERTY() TArray<TObjectPtr<class UTextRenderComponent>> DashText;
@@ -194,6 +248,9 @@ protected:
 	UPROPERTY() TObjectPtr<class UInstancedStaticMeshComponent> Skids;
 
 private:
+	void ApplyHit(const FVector2D& LocalDir, float DeltaVMs);
+	void PushDamageToMaterials();
+	void TickDamage(float Dt);
 	void LoadSound();
 	void LoadLights();
 	void ReadInputs(float Dt);
@@ -216,7 +273,7 @@ private:
 	void ToggleLights() { SetHeadlights(!bLights); }
 	void BuildParts();
 	void UpdateFx(float Dt);
-	void EmitPuff(const FVector& At, float Strength);
+	void EmitPuff(const FVector& At, float Strength, const FLinearColor& Color = FLinearColor(1, 1, 1, 1), float Rise = 1.f);
 
 	FOgCarSpec Spec;
 	UPROPERTY() TObjectPtr<AOgRoad> Road;
@@ -229,6 +286,15 @@ private:
 	float RoomL = 5.f, RoomR = 5.f, GhostT = 0.f, EscAct = 0.f, LaneTrim = 0.f, SinceSteer = 0.f, LatVelF = 0.f, ScrapeAmt = 0.f, Rumble = 0.f, SteerTorque = 0.f, TurboSpin = 0.f, OnBoostTime = 0.f;
 	bool bSupercharger = false;
 	TArray<FString> ExtraPaint, NotPaint;
+	FOgDamage Dmg;
+	EOgDamageMode DamageMode = EOgDamageMode::Realistic;
+	TArray<FString> DamageEvents;
+	UPROPERTY() TArray<TObjectPtr<class UMaterialInstanceDynamic>> BodyMids;
+	float SurfaceGrip = 1.f, SurfaceWet = 0.f, MisfireT = 0.f, MisfireCut = 0.f, SteamAcc = 0.f, SprayAcc = 0.f;
+	FVector2D Wind = FVector2D::ZeroVector;
+	bool bDeadSaid = false;
+	TArray<FVector> FlameBase, FlamePos, FlameDir;
+	float FlameT = 0.f, FlameSize = 1.f, FlameBlue = 0.f;
 	FDynamicForceFeedbackHandle RumbleBig = 0, RumbleSmall = 0;
 	int32 GearNum = 1, WantShift = 0;
 	float Rpm = 900.f, ShiftT = 0.f, Boost = 0.f, LimiterCut = 0.f;

@@ -1,8 +1,8 @@
 """Replace the FBX importer's default physics asset with the single-convex-hull vehicle one.
-UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/rebuild_car_physics.py   (env OG_CAR)
+UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/rebuild_car_physics.py   (env OG_CAR)
 """
 import os, unreal
-car = os.environ.get('OG_CAR', 'nohesi_bmw_m340i_manhart_hjckd')
+car = os.environ.get('OG_CAR', 'bmw_m4_gt3')
 eal = unreal.EditorAssetLibrary
 root = f'/Game/Og/Cars/{car}'
 sk = unreal.load_asset(f'{root}/SK_{car}')

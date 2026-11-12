@@ -1,7 +1,7 @@
 """Import a car's engine recordings and effects (SourceArt/Cars/<car>/audio, listed in <car>_sound.json).
-OG_CAR=<car> UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/import_car_audio.py"""
+OG_CAR=<car> UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/import_car_audio.py"""
 import os, json, unreal
-car = os.environ.get('OG_CAR', 'nohesi_bmw_m340i_manhart_hjckd')
+car = os.environ.get('OG_CAR', 'bmw_m4_gt3')
 _PROJ = __import__('unreal').Paths.convert_relative_path_to_full(__import__('unreal').Paths.project_dir()).rstrip('/')   # project folder
 D = (_PROJ + f'/../SourceArt/Cars/{car}')
 J = json.load(open(f'{D}/{car}_sound.json'))

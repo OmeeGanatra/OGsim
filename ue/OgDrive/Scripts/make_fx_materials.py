@@ -1,12 +1,14 @@
-"""Tyre-smoke and skid-mark materials.  UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/make_fx_materials.py"""
+"""Tyre-smoke and skid-mark materials.  UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/make_fx_materials.py"""
 import unreal
 mel = unreal.MaterialEditingLibrary; eal = unreal.EditorAssetLibrary
 tools = unreal.AssetToolsHelpers.get_asset_tools(); MP = unreal.MaterialProperty
 
 def fresh(name):
     full = f'/Game/Og/Materials/FX/{name}'
-    if eal.does_asset_exist(full): eal.delete_asset(full)
-    m = tools.create_asset(name, '/Game/Og/Materials/FX', unreal.Material, unreal.MaterialFactoryNew())
+    if eal.does_asset_exist(full):
+        m = unreal.load_asset(full); mel.delete_all_material_expressions(m)   # rebuilt in place: the game and the lamp materials keep their reference
+    else:
+        m = tools.create_asset(name, '/Game/Og/Materials/FX', unreal.Material, unreal.MaterialFactoryNew())
     m.set_editor_property('blend_mode', unreal.BlendMode.BLEND_TRANSLUCENT)
     return m
 
@@ -23,7 +25,7 @@ def soft(m, code):
     mel.connect_material_expressions(uv, '', c, 'UV')
     return c
 
-# Smoke: soft round puff, lit by the scene so it darkens at night; Opacity is driven per puff from the game.
+# Smoke: soft round puff, lit by the scene so it darkens at night; Opacity and Color are driven per puff from the game.
 m = fresh('M_Smoke')
 m.set_editor_property('shading_model', unreal.MaterialShadingModel.MSM_DEFAULT_LIT)
 m.set_editor_property('two_sided', True)
@@ -33,8 +35,9 @@ op = node(m, unreal.MaterialExpressionScalarParameter, -650, 250, parameter_name
 mul = node(m, unreal.MaterialExpressionMultiply, -350, 120)
 mel.connect_material_expressions(a, '', mul, 'A'); mel.connect_material_expressions(op, '', mul, 'B')
 mel.connect_material_property(mul, '', MP.MP_OPACITY)
-col = node(m, unreal.MaterialExpressionConstant3Vector, -350, -150, constant=unreal.LinearColor(0.82, 0.82, 0.84, 1))
-mel.connect_material_property(col, '', MP.MP_BASE_COLOR)
+# Color: tyre smoke by default; the game sets it per puff (white radiator steam, dark oil smoke).
+col = node(m, unreal.MaterialExpressionVectorParameter, -350, -150, parameter_name='Color', default_value=unreal.LinearColor(0.82, 0.82, 0.84, 1))
+mel.connect_material_property(col, 'RGB', MP.MP_BASE_COLOR)
 mel.connect_material_property(node(m, unreal.MaterialExpressionConstant, -350, 320, r=1.0), '', MP.MP_ROUGHNESS)
 mel.recompile_material(m); eal.save_loaded_asset(m)
 

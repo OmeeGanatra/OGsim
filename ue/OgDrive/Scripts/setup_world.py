@@ -1,6 +1,6 @@
-"""Materials, car setup, collision and the game map for OgNH.
+"""Materials, car setup, collision and the game map for OgSim.
 
-UnrealEditor OgNH.uproject -ExecutePythonScript="Scripts/setup_world.py"   (env OG_CARS, OG_QUIT)
+UnrealEditor OgSim.uproject -ExecutePythonScript="Scripts/setup_world.py"   (env OG_CARS, OG_QUIT)
 Idempotent: assets are recreated in place.
 """
 import os, json, struct, zlib
@@ -507,7 +507,7 @@ else:
     les.load_level(level)
 world = unreal.get_editor_subsystem(unreal.UnrealEditorSubsystem).get_editor_world()
 ws = world.get_world_settings()
-ws.set_editor_property('default_game_mode', unreal.load_class(None, '/Script/OgNH.OgGameMode'))
+ws.set_editor_property('default_game_mode', unreal.load_class(None, '/Script/OgSim.OgGameMode'))
 les.save_current_level()
 log('MAP saved')
 

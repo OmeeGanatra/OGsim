@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "GameFramework/GameModeBase.h"
 #include "OgTraffic.h"
+#include "OgEnvironment.h"
 #include "OgGameMode.generated.h"
 
 class AOgRoad;
@@ -15,28 +16,6 @@ class UExponentialHeightFogComponent;
 class UPostProcessComponent;
 class UMaterialParameterCollection;
 class USoundWave;
-
-/** Sky, sun/moon, fog, post and the pooled street lights. Night <-> day blends with SetNight(0..1). */
-UCLASS()
-class OGNH_API AOgEnvironment : public AActor
-{
-	GENERATED_BODY()
-public:
-	AOgEnvironment();
-	void SetNight(float N);
-	void UpdateLampPool(const TArray<FTransform>& Heads, float N);
-	/** Speed feel: motion blur, vignette and lens fringe grow gently with road speed. */
-	void SetSpeed(float Kmh);
-
-	UPROPERTY(VisibleAnywhere) TObjectPtr<UDirectionalLightComponent> Sun;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<USkyLightComponent> Sky;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<USkyAtmosphereComponent> Atmosphere;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<UExponentialHeightFogComponent> Fog;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<UPostProcessComponent> Post;
-	UPROPERTY(VisibleAnywhere) TObjectPtr<class UVolumetricCloudComponent> Clouds;
-	UPROPERTY() TArray<TObjectPtr<USpotLightComponent>> LampPool;
-	UPROPERTY() TObjectPtr<UMaterialParameterCollection> Mpc;
-};
 
 /** Loader -> car / spawn menu -> driving. */
 enum class EOgPhase : uint8 { Boot, Menu, Drive };
@@ -81,9 +60,9 @@ struct FOgRunSummary
 	bool bNewBest = false;
 };
 
-/** No Hesi rules on the Mumbai loop: score while you weave fast through traffic, any crash wipes the run. */
+/** The rules on the Mumbai loop: score while you weave fast through traffic, any crash wipes the run. */
 UCLASS()
-class OGNH_API AOgGameMode : public AGameModeBase
+class OGSIM_API AOgGameMode : public AGameModeBase
 {
 	GENERATED_BODY()
 
@@ -107,6 +86,7 @@ public:
 	// Display: the whole screen or a window, and how many pixels are rendered inside it.
 	TArray<FOgDisplayMode> Displays;
 	int32 DisplayIdx = 0, QualityIdx = 1, ScreenW = 1920, ScreenH = 1080, NotchPx = 0;
+	int32 WeatherIdx = 0, DamageIdx = 2;   // EOgWeather, EOgDamageMode
 	bool bCustomSize = false, bFixedQuality = false, bMenuPad = false;
 	FString DisplayLabel() const;
 	FString QualityLabel() const;

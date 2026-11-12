@@ -197,6 +197,7 @@ void AOgHUD::DrawHUD()
 	}
 
 	DrawSummary(GM);
+	DrawDamage(Car);
 	Flush();
 }
 
@@ -270,15 +271,19 @@ void AOgHUD::DrawMenu(AOgGameMode* GM)
 	if (GM->Cars.Num() == 0) { Txt(TEXT("NO CARS INSTALLED"), W / 2, H / 2, 60 * U, Hot, Centre, true); return; }
 	const FOgCarInfo& Car = GM->Cars[GM->CarIdx];
 	static const TCHAR* DensityName[3] = {TEXT("LIGHT"), TEXT("BUSY"), TEXT("RUSH HOUR")};
-	static const TCHAR* Labels[7] = {TEXT("CAR"), TEXT("START"), TEXT("TIME"), TEXT("TRAFFIC"), TEXT("PAINT"), TEXT("DISPLAY"), TEXT("QUALITY")};
-	const FString Values[7] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)], GM->PaintName(), GM->DisplayLabel(), GM->QualityLabel()};
+	static const TCHAR* Labels[9] = {TEXT("CAR"), TEXT("START"), TEXT("TIME"), TEXT("TRAFFIC"), TEXT("PAINT"), TEXT("DISPLAY"), TEXT("QUALITY"), TEXT("WEATHER"), TEXT("DAMAGE")};
+	static const TCHAR* DamageName[3] = {TEXT("OFF"), TEXT("COSMETIC"), TEXT("REALISTIC")};
+	static const int32 Order[8] = {0, 4, 1, 2, 7, 3, 8, 6};   // on-screen order: car, paint, start, time, weather, traffic, damage, quality (the game is always full screen)
+	const FString Values[9] = {Car.Name, GM->Spawns[GM->SpawnIdx].Name, GM->bNightSel ? TEXT("NIGHT") : TEXT("DAY"), DensityName[FMath::Clamp(GM->Density, 0, 2)], GM->PaintName(), GM->DisplayLabel(), GM->QualityLabel(), AOgEnvironment::WeatherName((EOgWeather)GM->WeatherIdx), DamageName[FMath::Clamp(GM->DamageIdx, 0, 2)]};
 
 	// Settings column.
-	const float X0 = M - (1.f - Ease) * 40 * U, Y0 = 200 * U, RowH = 64 * U, ColW = 500 * U;
-	for (int32 r = 0; r < 7; ++r)
+	const float X0 = M - (1.f - Ease) * 40 * U, Y0 = 150 * U, RowH = 60 * U, ColW = 500 * U;
+	for (int32 Slot = 0; Slot < 8; ++Slot)
 	{
+		const int32 r = Order[Slot];
 		const bool bSel = r == GM->MenuRow;
-		const float Y = Y0 + r * RowH + (r >= 5 ? 22 * U : 0.f);   // display settings sit a little apart from the drive settings
+		const float Y = Y0 + Slot * RowH + (Slot >= 7 ? 18 * U : 0.f);
+		if (GM->MenuRow == 5) GM->MenuRow = 6;   // display settings sit a little apart from the drive settings
 		const float A = In * (bSel ? 1.f : 0.62f);
 		Txt(Labels[r], X0, Y + 3 * U, 17 * U, Fade(bSel ? Cyan : White, bSel ? In : 0.5f * In), Left, false, false);
 		float Sz = (bSel ? 30 : 26) * U; const float Need = Measure(Values[r], Sz).X, Room = ColW - 70 * U; if (Need > Room) Sz *= Room / Need;
@@ -397,6 +402,38 @@ void AOgHUD::DrawScore(AOgGameMode* GM)
 		const float Punch = 1.f + 0.35f * FMath::Exp(-Age * 10.f);
 		Txt(GM->Banner.Text, W / 2, 186 * U, 30 * U * Punch, Fade(GM->Banner.Color, A), Centre, true, true, 4 * U);
 	}
+}
+
+void AOgHUD::DrawDamage(const AOgCar* Car)
+{
+	// What is wrong with the car: a plan view with each wheel and each end coloured by its state, and the worst
+	// faults in words. Only shown once something is damaged.
+	const FOgDamage& D = Car->Damage();
+	if (!D.Any()) return;
+	const float X = 40 * U, Y = H - 440 * U, Bw = 62 * U, Bh = 128 * U;
+	auto State = [](float Bad) { return Bad < 0.08f ? Lime : Bad < 0.5f ? Mix(Gold, Hot, (Bad - 0.08f) / 0.42f) : Hot; };
+	float Front = 0.f, Rear = 0.f, Side = 0.f;
+	for (const FOgDent& Dn : D.Dents) { const float K = Dn.Depth / 22.f; if (Dn.Pos.X > 90.f) Front = FMath::Max(Front, K); else if (Dn.Pos.X < -90.f) Rear = FMath::Max(Rear, K); else Side = FMath::Max(Side, K); }
+	Rect(X - 14 * U, Y - 16 * U, 300 * U, Bh + 70 * U, Fade(Night, 0.5f));
+	Rect(X, Y, Bw, Bh, Fade(State(Side), 0.22f));
+	Rect(X, Y, Bw, 16 * U, Fade(State(Front), 0.9f));                      // nose
+	Rect(X, Y + Bh - 16 * U, Bw, 16 * U, Fade(State(Rear), 0.9f));         // tail
+	for (int32 i = 0; i < 4; ++i)
+	{
+		const float Bad = FMath::Max(FMath::Max(1.f - D.Tyre[i], D.Bent[i]), FMath::Max(FMath::Abs(D.Toe[i]) / 0.03f, D.Susp[i]));
+		const float Wx = X + (i % 2 == 0 ? -12 * U : Bw + 2 * U), Wy = Y + (i < 2 ? 18 * U : Bh - 44 * U);
+		Rect(Wx, Wy, 10 * U, 26 * U, D.Tyre[i] < 0.25f && FMath::Fmod(RealTime, 0.6f) < 0.3f ? Fade(Hot, 0.35f) : State(Bad));
+	}
+	float Ty = Y + 2 * U; const float Tx = X + Bw + 34 * U;
+	auto Line = [&](const FString& S, const FLinearColor& C) { Txt(S, Tx, Ty, 18 * U, C, Left, false, true); Ty += 24 * U; };
+	static const TCHAR* Cn[4] = {TEXT("FL"), TEXT("FR"), TEXT("RL"), TEXT("RR")};
+	for (int32 i = 0; i < 4; ++i) if (D.Tyre[i] < 0.9f) Line(FString::Printf(TEXT("TYRE %s  %d%%"), Cn[i], FMath::RoundToInt(D.Tyre[i] * 100.f)), D.Tyre[i] < 0.3f ? Hot : Gold);
+	if (D.Engine < 0.99f) Line(FString::Printf(TEXT("ENGINE  %d%%"), FMath::RoundToInt(D.Engine * 100.f)), State(1.f - D.Engine));
+	if (D.Coolant < 0.99f || D.TempC > 100.f) Line(FString::Printf(TEXT("COOLANT %d%%  ·  %d C"), FMath::RoundToInt(D.Coolant * 100.f), FMath::RoundToInt(D.TempC)), D.TempC > 112.f ? Hot : Gold);
+	float ToeMax = 0.f; for (int32 i = 0; i < 4; ++i) ToeMax = FMath::Max(ToeMax, FMath::Abs(D.Toe[i]));
+	if (ToeMax > 0.003f) Line(FString::Printf(TEXT("ALIGNMENT  %.1f DEG OUT"), FMath::RadiansToDegrees(ToeMax)), State(ToeMax / 0.03f));
+	if (D.Body > 0.02f) Line(FString::Printf(TEXT("DRAG  +%d%%"), FMath::RoundToInt(D.Body * 100.f)), Gold);
+	Txt(TEXT("R  REPAIR AND RESET"), X - 2 * U, Y + Bh + 22 * U, 15 * U, Dim, Left, false, false);
 }
 
 void AOgHUD::DrawSummary(AOgGameMode* GM)

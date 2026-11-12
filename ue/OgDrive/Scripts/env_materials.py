@@ -2,7 +2,7 @@
 M_PylonConcrete and M_BarrierPaint in place (same asset paths, so every mesh and the C++ that loads them by path keep
 working). Everything is procedural or world-projected, so nothing repeats visibly at any distance.
 
-UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/env_materials.py     (env OG_ENV=water,building,road,concrete)
+UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/env_materials.py     (env OG_ENV=water,building,road,concrete)
 """
 import os
 import unreal
@@ -12,6 +12,14 @@ MP = unreal.MaterialProperty
 F2 = unreal.CustomMaterialOutputType.CMOT_FLOAT2
 ONLY = [s for s in os.environ.get('OG_ENV', 'water,building,road,concrete,traffic').split(',') if s]
 SCAN = f'{MAT}/Scanned'
+
+
+def mpc(m, name, x=-900, y=400):
+    """A scalar from MPC_Og (Wet, Snow: set by the weather; see Scripts/weather_assets.py)."""
+    unreal.OgEditorLib.ensure_scalar_parameter(MPC, name, 0.0)
+    n = node(m, unreal.MaterialExpressionCollectionParameter, x, y)
+    unreal.OgEditorLib.set_collection_parameter(n, MPC, name)
+    return n
 
 
 def cam(m, x=-900, y=150):
@@ -242,17 +250,28 @@ float yel = edgeIn * wear;
 float3 col = lerp(asphalt, float3(0.62, 0.62, 0.59) * (0.85 + 0.2 * lum * 3.0), paint);
 col = lerp(col, float3(0.66, 0.46, 0.05), yel * 0.92);
 
-// Monsoon night: the surface is damp, with standing water in the low spots.
-float puddle = smoothstep(0.55, 0.7, vn(w * 0.22 + 7.0)) * Night;
-float wet = saturate(Night * 0.55 + puddle);
+// Water. A monsoon night leaves the surface damp; rain (Wet) soaks it: first a dark sheen, then standing water in the
+// low spots and along the wheel tracks, where traffic has worn the surface into shallow ruts.
+float damp = max(Night * 0.55, Wet);
+float low = vn(w * 0.22 + 7.0);
+float puddle = smoothstep(0.55, 0.7, low) * max(Night, Wet);
+puddle = saturate(puddle + smoothstep(0.55, 1.0, Wet) * saturate(track * 1.2 + smoothstep(0.42, 0.62, low) * 0.8));
+float wet = saturate(damp + puddle);
 float rough = lerp(0.80, 0.97, tr) - 0.16 * track + 0.05 * oil - 0.12 * pin;
 rough = lerp(rough, 0.55, saturate(paint + yel));
-Rough = lerp(rough, 0.12, wet) - track * 0.05 * Night;
-col *= lerp(1.0, 0.55, wet);
+Rough = lerp(rough, lerp(0.12, 0.05, Wet), wet) - track * 0.05 * Night;
+col *= lerp(1.0, lerp(0.55, 0.42, Wet), wet);
 float bump = nearK * (1 - saturate(paint + yel) * 0.7) * (1 - puddle);
+// Snow: settles first between the wheel tracks and along the edges, the tracks stay dark and slushy until it is deep.
+float sn = vn(w * 1.7) * 0.5 + vn(w * 7.0) * 0.3 + 0.2 * lum * 3.0;
+float cover = smoothstep(0.95 - Snow * 1.25, 1.2 - Snow * 1.1, sn + (1 - track) * 0.35 + (1 - inLanes) * 0.3);
+cover *= saturate(Snow * 4.0) * (1 - 0.6 * track);            // tyres keep two dark, slushy lines open in every lane
+col = lerp(col, float3(0.60, 0.62, 0.66) * (0.88 + 0.12 * vn(w * 2.3)), cover);
+Rough = lerp(Rough, 0.82, cover);
+bump *= 1 - cover * 0.8;
 Nrm = normalize(float3(tn.xy * 1.25 * bump, 1.0));
 return col;
-'''), [('UV', uv, ''), ('WP', world_pos(m), ''), ('Cam', cam(m), ''), ('Night', night(m), ''), ('TD', td, ''), ('TN', tn, ''), ('TR', tr, '')], [('Rough', F1), ('Nrm', F3)])
+'''), [('UV', uv, ''), ('WP', world_pos(m), ''), ('Cam', cam(m), ''), ('Night', night(m), ''), ('Wet', mpc(m, 'Wet', -900, 380), ''), ('Snow', mpc(m, 'Snow', -900, 440), ''), ('TD', td, ''), ('TN', tn, ''), ('TR', tr, '')], [('Rough', F1), ('Nrm', F3)])
     mel.connect_material_property(c, '', MP.MP_BASE_COLOR)
     mel.connect_material_property(c, 'Rough', MP.MP_ROUGHNESS)
     mel.connect_material_property(c, 'Nrm', MP.MP_NORMAL)
@@ -298,10 +317,16 @@ if (barrier > 0.5) {{
   float scuff = smoothstep(0.72, 0.85, vn(float2(p.x * 0.35 + p.y * 0.35, 4.0))) * smoothstep(0.25, 0.4, d) * (1 - smoothstep(0.6, 0.8, d)) * side;
   col = lerp(col, float3(0.025, 0.025, 0.025), scuff * 0.6 * (0.4 + 0.6 * vn(p * float2(6.0, 40.0))));   // tyre and bumper rubs
 }}
-Rough = lerp(lerp(0.78, 0.97, tr), 0.55, Night * 0.4);
+Rough = lerp(lerp(0.78, 0.97, tr), 0.55, max(Night * 0.4, Wet * 0.8));
+col *= lerp(1.0, 0.62, Wet * (0.6 + 0.4 * n));                          // rain darkens concrete
+// Snow lies on anything that faces up: barrier tops, pier caps, the deck edge.
+float up = smoothstep(0.45, 0.8, N.z);
+float cover = up * smoothstep(0.75 - Snow * 0.9, 1.05 - Snow * 0.8, n + 0.25) * saturate(Snow * 4.0);
+col = lerp(col, float3(0.62, 0.64, 0.68), cover);
+Rough = lerp(Rough, 0.85, cover);
 Emi = float3(1.0, 0.72, 0.38) * {glow} * Night * saturate(1 - a.z) * (0.6 + 0.4 * n);
 return col;
-'''), [('N', nrm, ''), ('WP', world_pos(m), ''), ('UV', uv, ''), ('Night', night(m), ''), ('TD', td, ''), ('TR', tr, '')], [('Rough', F1), ('Emi', F3)])
+'''), [('N', nrm, ''), ('WP', world_pos(m), ''), ('UV', uv, ''), ('Night', night(m), ''), ('Wet', mpc(m, 'Wet', -900, 380), ''), ('Snow', mpc(m, 'Snow', -900, 440), ''), ('TD', td, ''), ('TR', tr, '')], [('Rough', F1), ('Emi', F3)])
     mel.connect_material_property(c, '', MP.MP_BASE_COLOR)
     mel.connect_material_property(c, 'Rough', MP.MP_ROUGHNESS)
     mel.connect_material_property(c, 'Emi', MP.MP_EMISSIVE_COLOR)

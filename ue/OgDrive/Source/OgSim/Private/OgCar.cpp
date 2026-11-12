@@ -190,6 +190,22 @@ bool AOgCar::ReadSpec(const FString& Id, FOgCarSpec& Spec)
 			D.SizeCm = O->GetNumberField(TEXT("size_cm")); D.Color = FLinearColor(C[0]->AsNumber(), C[1]->AsNumber(), C[2]->AsNumber());
 			S.Dash.Add(D);
 		}
+	{
+		// Driver's eye point and tailpipe flames, from the mod's car.ini and flames.ini.
+		const TArray<TSharedPtr<FJsonValue>>* Ev;
+		if (J->TryGetArrayField(TEXT("driver_eye_cm"), Ev) && Ev->Num() >= 3) { S.bEye = true; S.Eye = FVector((*Ev)[0]->AsNumber(), -(*Ev)[1]->AsNumber(), (*Ev)[2]->AsNumber()); }
+		const TArray<TSharedPtr<FJsonValue>>* Fl;
+		if (J->TryGetArrayField(TEXT("flames"), Fl))
+			for (const TSharedPtr<FJsonValue>& V : *Fl)
+			{
+				const TSharedPtr<FJsonObject> O = V->AsObject();
+				const auto& P = O->GetArrayField(TEXT("pos_cm")); const auto& Dd = O->GetArrayField(TEXT("dir"));
+				FOgFlame F; F.Pos = FVector(P[0]->AsNumber(), -P[1]->AsNumber(), P[2]->AsNumber());
+				F.Dir = FVector(Dd[0]->AsNumber(), -Dd[1]->AsNumber(), Dd[2]->AsNumber()).GetSafeNormal();
+				F.LengthCm = FMath::Clamp((float)O->GetNumberField(TEXT("length_cm")), 18.f, 90.f); F.WidthCm = FMath::Clamp((float)O->GetNumberField(TEXT("width_cm")), 8.f, 26.f);
+				S.Flames.Add(F);
+			}
+	}
 	const TArray<TSharedPtr<FJsonValue>>* Nd;
 	if (J->TryGetArrayField(TEXT("needles"), Nd))
 		for (const TSharedPtr<FJsonValue>& V : *Nd)
@@ -393,7 +409,39 @@ void AOgCar::BuildParts()
 		if (C) C->SetRelativeLocation(Ne.Pos);
 		NeedleVis.Add(C);
 	}
-	if (S.bSteer) CockpitEye = S.SteerPos + FVector(-58.f, 0.f, 29.f);   // the driver's eyes, behind and above the steering wheel
+	// The driver's eyes: where the mod's author put them, moved back and up a little so more of the cabin, the dials
+	// and the steering wheel are in the picture. Cars without that data sit behind and above the wheel hub.
+	if (S.bEye) CockpitEye = S.Eye + FVector(-12.f, 0.f, 9.f);
+	else if (S.bSteer) CockpitEye = S.SteerPos + FVector(-70.f, 0.f, 36.f);
+
+	// Tailpipe flames: two crossed sheets per pipe, shown for an instant on overrun pops, hard upshifts and the limiter.
+	{
+		UStaticMesh* FlamePlane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
+		UMaterialInterface* FlameM = LoadObject<UMaterialInterface>(nullptr, TEXT("/Game/Og/Materials/FX/M_Flame.M_Flame"), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		TArray<FOgFlame> Pipes = S.Flames;
+		if (Pipes.Num() == 0 && Mesh->GetSkeletalMeshAsset())
+		{
+			const FBoxSphereBounds Bd = Mesh->GetSkeletalMeshAsset()->GetBounds();
+			for (float Side : {-1.f, 1.f}) { FOgFlame F; F.Pos = FVector(Bd.Origin.X - Bd.BoxExtent.X + 4.f, Side * 38.f, 30.f); F.Dir = FVector(-1, 0, 0); Pipes.Add(F); }
+		}
+		if (FlamePlane && FlameM)
+			for (const FOgFlame& F : Pipes)
+				for (int32 k = 0; k < 2; ++k)
+				{
+					UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
+					C->SetStaticMesh(FlamePlane);
+					C->SetupAttachment(Mesh);
+					C->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+					C->SetCastShadow(false);
+					// the sheet's X runs along the flame, starting at the pipe; the second sheet is the first turned a quarter about that line
+					const FQuat Rot = FRotationMatrix::MakeFromX(F.Dir).ToQuat() * FQuat(FVector(1, 0, 0), k * HALF_PI);
+					C->SetRelativeLocationAndRotation(F.Pos + F.Dir * F.LengthCm * 0.5f, Rot);
+					C->SetRelativeScale3D(FVector(F.LengthCm / 100.f, F.WidthCm * 2.2f / 100.f, 1.f));
+					C->SetVisibility(false);
+					C->RegisterComponent();
+					FlameVis.Add(C); FlameMids.Add(C->CreateDynamicMaterialInstance(0, FlameM)); if (k == 1 && FlameMids.Last()) FlameMids.Last()->SetScalarParameterValue(TEXT("Round"), 1.f); FlameBase.Add(FVector(F.LengthCm, F.WidthCm, 0)); FlamePos.Add(F.Pos); FlameDir.Add(F.Dir);
+				}
+	}
 	CockpitCam->SetRelativeLocation(CockpitEye);
 
 	// Dashboard readouts at the model's own display positions, turned to face the driver.
@@ -444,12 +492,13 @@ void AOgCar::BuildParts()
 	UE_LOG(LogTemp, Display, TEXT("OG PARTS steer=%d brake=%d head=%d dash=%d smoke=%d skid=%d"), SteerVis ? 1 : 0, BrakeVis ? 1 : 0, HeadVis ? 1 : 0, DashText.Num(), Puffs.Num(), Skids ? 1 : 0);
 }
 
-void AOgCar::EmitPuff(const FVector& At, float Strength)
+void AOgCar::EmitPuff(const FVector& At, float Strength, const FLinearColor& Color, float Rise)
 {
 	if (Puffs.Num() == 0) return;
 	static int32 Logged = 0; if (Logged++ < 3) UE_LOG(LogTemp, Display, TEXT("OG PUFF at %s strength %.2f mid=%d"), *At.ToString(), Strength, PuffMids[PuffNext] ? 1 : 0);
 	FOgPuff& P = PuffState[PuffNext];
-	P.Age = 0.f; P.Life = FMath::FRandRange(0.9f, 1.6f); P.Size = FMath::FRandRange(45.f, 80.f); P.Alpha = FMath::Clamp(0.16f + 0.3f * Strength, 0.f, 0.5f);
+	if (PuffMids[PuffNext]) PuffMids[PuffNext]->SetVectorParameterValue(TEXT("Color"), Color);
+	P.Age = 0.f; P.Life = FMath::FRandRange(0.9f, 1.6f) * (Rise > 1.f ? 1.5f : 1.f); P.Size = FMath::FRandRange(45.f, 80.f); P.Alpha = FMath::Clamp(0.16f + 0.3f * Strength, 0.f, 0.5f);
 	P.Loc = At + FVector(FMath::FRandRange(-12.f, 12.f), FMath::FRandRange(-12.f, 12.f), 12.f);
 	P.Vel = WorldVel() * 0.18f + FVector(FMath::FRandRange(-40.f, 40.f), FMath::FRandRange(-40.f, 40.f), FMath::FRandRange(50.f, 110.f));
 	Puffs[PuffNext]->SetVisibility(true);
@@ -797,7 +846,10 @@ void AOgCar::Step(float Dt)
 	else if (ShiftT <= 0.f)
 	{
 		const float Off = Curve(S.OffBoost, NewRpm), Full = Curve(S.Torque, NewRpm);
-		const float Drive = LimiterCut > 0.f ? 0.f : S.PeakTorqueNm * (Off + (Full - Off) * Boost) * Thr * (1.f - TcCut);
+		// A hurt engine makes less power, misfires, and fades as it overheats.
+		const float Heat = Dmg.TempC < 112.f ? 1.f : FMath::Lerp(1.f, 0.3f, FMath::Clamp((Dmg.TempC - 112.f) / 24.f, 0.f, 1.f));
+		const float EngK = FMath::Lerp(0.f, 1.f, FMath::Clamp(Dmg.Engine * 1.05f, 0.f, 1.f)) * Heat * (1.f - MisfireCut);
+		const float Drive = LimiterCut > 0.f ? 0.f : S.PeakTorqueNm * (Off + (Full - Off) * Boost) * Thr * (1.f - TcCut) * EngK;
 		const float EngBrake = AxleOmega > 2.f ? S.CoastTorqueNm * (NewRpm / S.MaxRPM) : 0.f;   // engine.ini COAST_REF
 		EngTorque = Drive - (1.f - Thr) * EngBrake;
 	}
@@ -824,13 +876,19 @@ void AOgCar::Step(float Dt)
 		const FOgTyre& T = bFront ? S.TyreF : S.TyreR;
 		const float X = bFront ? A : -B, Y = (i % 2 == 0 ? -0.5f : 0.5f) * (bFront ? S.TrackF : S.TrackR);
 		const float Vxi = Vx - YawRate * Y, Vyi = Vy + YawRate * X;
-		const float C = bFront ? Cd : 1.f, Sn = bFront ? Sd : 0.f;
+		// A wheel knocked out of line points its own way: the steering angle plus whatever the hit bent into it.
+		const float WheelSteer = (bFront ? Delta : 0.f) + Dmg.Toe[i];
+		const float C = Dmg.Toe[i] == 0.f ? (bFront ? Cd : 1.f) : FMath::Cos(WheelSteer), Sn = Dmg.Toe[i] == 0.f ? (bFront ? Sd : 0.f) : FMath::Sin(WheelSteer);
 		const float Vxw = Vxi * C + Vyi * Sn, Vyw = -Vxi * Sn + Vyi * C;
 		const float Ref = FMath::Max(FMath::Abs(Vxw), 2.5f);
 		const float Kappa = (Omega[i] * T.Radius - Vxw) / Ref;
 		const float Alpha = FMath::Atan2(Vyw, FMath::Max(FMath::Abs(Vxw), 3.f));
 		float Fxw, Fyw, Fx2, Fy2;
 		TyreForce(T, Fz[i], Kappa, Alpha, Fxw, Fyw);
+		// Grip left in this tyre: the surface (rain, snow), its pressure (a flat squirms on its sidewall), camber knocked
+		// out of true, and a collapsed corner that no longer holds it square to the road.
+		const float GripK = SurfaceGrip * FMath::Lerp(0.42f, 1.f, Dmg.Tyre[i]) * (1.f - 0.035f * FMath::Min(FMath::Abs(Dmg.Camber[i]), 8.f)) * (1.f - 0.18f * Dmg.Susp[i]);
+		Fxw *= GripK; Fyw *= GripK;
 		TyreForce(T, Fz[i], Kappa + 0.004f, Alpha, Fx2, Fy2);
 		const float Stiff = FMath::Max(0.f, (Fx2 - Fxw) / 0.004f);   // dFx/dslip, for a stable (implicit) spin update
 		if (Brk > 0.05f && Fxw < 0.f) Fxw *= 1.1f;   // warm brakes, loaded tyres: a little extra bite in a straight stop
@@ -851,7 +909,8 @@ void AOgCar::Step(float Dt)
 			Drive = AxleTorque * (1.f - S.DriveFront) * 0.5f + (i == 2 ? DiffT : -DiffT);
 		}
 		else if (S.DriveFront > 0.f) Drive = AxleTorque * S.DriveFront * 0.5f;   // all-wheel drive: the front axle takes its share
-		const float Free = Drive - Fxw * T.Radius - FMath::Sign(Omega[i]) * 0.012f * Fz[i] * T.Radius;
+		const float RollK = 0.012f + 0.22f * (1.f - Dmg.Tyre[i]) + 0.04f * Dmg.Bent[i];   // a flat or buckled wheel drags
+		const float Free = Drive - Fxw * T.Radius - FMath::Sign(Omega[i]) * RollK * Fz[i] * T.Radius;
 		float NewOmega = Omega[i] + Dt * Free / (Inertia + Dt * Stiff * T.Radius * T.Radius / Ref);
 		// Brakes oppose rotation and can stop the wheel but never reverse it.
 		const float BrakeDv = Dt * BrakeT / (Inertia + Dt * Stiff * T.Radius * T.Radius / Ref);
@@ -868,7 +927,14 @@ void AOgCar::Step(float Dt)
 	Rpm += (NewRpm - Rpm) * FMath::Min(1.f, Dt * 30.f);
 	SteerTorque += (RackF - SteerTorque) * FMath::Min(1.f, Dt * 60.f);   // Nm at the road wheels; a wheel's force feedback divides this by its steering ratio
 
-	const float Drag = S.DragK * Vx * FMath::Abs(Vx);
+	const float Drag = S.DragK * (1.f + Dmg.Body) * Vx * FMath::Abs(Vx);
+	// Wind: a side gust pushes on the body (more on the tail, so it also turns the car a little).
+	{
+		const float Ch0 = FMath::Cos(Heading), Sh0 = FMath::Sin(Heading);
+		const float Wy = -Sh0 * Wind.X + Ch0 * Wind.Y;
+		const float Fw = 1.25f * Wy * FMath::Abs(Wy) * (1.f + FMath::Abs(Vx) / 60.f);
+		FY += Fw; Mz -= Fw * 0.25f;
+	}
 	const float Ax = (FX - Drag) / S.MassKg - G * Grade;
 	const float Ay = FY / S.MassKg;
 	// Stability control (with traction control, T): when the rear axle slides past its grip peak, brake a front wheel
@@ -952,6 +1018,7 @@ void AOgCar::ResolveRoad(float Dt)
 				Rumble = FMath::Max(Rumble, FMath::Clamp(Vn / 8.f, 0.3f, 1.f));
 			}
 			else if (Vn > 0.2f) LastScrape = FMath::Max(LastScrape, Now - 1.0f);
+			if (Vn > 0.8f) ApplyHit(FVector2D(FVector2D::DotProduct(N, CarF), FVector2D::DotProduct(N, CarR)), Vn * 1.3f);
 			if (Vn > 3.3f && Now - LastCrashTime > 1.5f) { LastCrashTime = Now; OnCrash.Broadcast(nullptr, Vn * 3.6f); }
 		}
 		const float Over = Lat > Lmax ? Lat - Lmax : Lat - Lmin;
@@ -972,6 +1039,7 @@ FVector AOgCar::Impact(float OtherMassKg, const FVector& OtherVel, const FVector
 	const float Closing = FVector2D::DotProduct(V1 - V2, N);
 	if (Closing <= 0.f) return OtherVel;
 	const float J = 1.25f * Closing / (1.f / Spec.MassKg + 1.f / OtherMassKg);
+	ApplyHit(FVector2D(FVector2D::DotProduct(N, CarF), FVector2D::DotProduct(N, CarR)), J / Spec.MassKg);
 	V1 -= N * (J / Spec.MassKg);
 	V2 += N * (J / OtherMassKg);
 	Vx = FVector2D::DotProduct(V1, CarF);
@@ -1002,8 +1070,13 @@ void AOgCar::UpdateVisuals(float Dt)
 	const float PitchK = 2.f * (S.SpringF * A * A + S.SpringR * B * B);
 	const float RoadPitch = FMath::RadiansToDegrees(FMath::Asin(FMath::Clamp(Grade, -1.f, 1.f)));
 	ShiftKick = FMath::Max(0.f, ShiftKick - Dt * 7.f);
-	const float TargetRoll = FMath::Clamp(FMath::RadiansToDegrees(-S.MassKg * AyF * S.CgHeightM / RollK) * 1.3f, -4.f, 4.f);
-	const float TargetPitch = FMath::Clamp(FMath::RadiansToDegrees(S.MassKg * AxF * S.CgHeightM / PitchK) * 1.6f + ShiftKick * 0.3f, -2.5f, 2.5f);
+	// A flat tyre or a collapsed corner drops that corner of the body.
+	float Drop[4];
+	for (int32 i = 0; i < 4; ++i) Drop[i] = (1.f - Dmg.Tyre[i]) * 5.5f + Dmg.Susp[i] * 7.f;   // cm
+	const float SagRoll = FMath::RadiansToDegrees(FMath::Atan(((Drop[1] + Drop[3]) - (Drop[0] + Drop[2])) * 0.5f / (S.TrackF * 100.f)));
+	const float SagPitch = FMath::RadiansToDegrees(FMath::Atan(((Drop[2] + Drop[3]) - (Drop[0] + Drop[1])) * 0.5f / (S.WheelbaseM * 100.f)));
+	const float TargetRoll = FMath::Clamp(FMath::RadiansToDegrees(-S.MassKg * AyF * S.CgHeightM / RollK) * 1.3f, -4.f, 4.f) + SagRoll;
+	const float TargetPitch = FMath::Clamp(FMath::RadiansToDegrees(S.MassKg * AxF * S.CgHeightM / PitchK) * 1.6f + ShiftKick * 0.3f, -2.5f, 2.5f) + SagPitch;
 	const float Wn = 2.f * PI * 2.2f, Zeta = 0.85f;   // well damped: the body settles, it does not bob
 	RollVel += (Wn * Wn * (TargetRoll - BodyRoll) - 2.f * Zeta * Wn * RollVel) * Dt; BodyRoll += RollVel * Dt;
 	PitchVel += (Wn * Wn * (TargetPitch - BodyPitch) - 2.f * Zeta * Wn * PitchVel) * Dt; BodyPitch += PitchVel * Dt;
@@ -1032,9 +1105,11 @@ void AOgCar::UpdateVisuals(float Dt)
 		WheelAngle[i] = FMath::Fmod(WheelAngle[i] + FMath::RadiansToDegrees(Shown) * Dt, 360.f);
 		const FVector Hub = FVector(S.WheelPos[i].X, S.WheelPos[i].Y, 0.f);
 		FVector World = Pos + Flat.RotateVector(Hub);
-		World += Flat.GetUpVector() * S.WheelVisRadiusCm;
+		World += Flat.GetUpVector() * (S.WheelVisRadiusCm - (1.f - Dmg.Tyre[i]) * 4.5f);   // a flat sits on its rim
 		// steer (about up) * camber (about the car's long axis) * spin (about the wheel's own axle)
-		const FQuat Local = FQuat(FRotator(0.f, i < 2 ? FMath::RadiansToDegrees(LastDelta) : 0.f, 0.f)) * FQuat(FRotator(0.f, 0.f, S.WheelRoll[i])) * FQuat(FRotator(-WheelAngle[i], 0.f, 0.f));
+		// steer + bent toe (about up) * camber, knocked-out camber and the wobble of a buckled rim * spin
+		const float Wobble = Dmg.Bent[i] * 3.5f * FMath::Sin(FMath::DegreesToRadians(WheelAngle[i]));
+		const FQuat Local = FQuat(FRotator(0.f, (i < 2 ? FMath::RadiansToDegrees(LastDelta) : 0.f) + FMath::RadiansToDegrees(Dmg.Toe[i]), 0.f)) * FQuat(FRotator(0.f, 0.f, S.WheelRoll[i] + Dmg.Camber[i] * (i % 2 == 0 ? 1.f : -1.f) + Wobble)) * FQuat(FRotator(-WheelAngle[i], 0.f, 0.f));
 		WheelVis[i]->SetWorldLocationAndRotation(World, Flat * Local);
 	}
 
@@ -1047,9 +1122,11 @@ void AOgCar::UpdateVisuals(float Dt)
 	}
 	// Brake lights on the pedal (dim tail lights with the headlights); headlight lenses glow when switched on.
 	const float BrakeGlow = (InBrake > 0.03f && !bReverse) ? 45.f : bLights ? 5.f : 0.2f;
-	for (UMaterialInstanceDynamic* M : BrakeMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), BrakeGlow);
+	const float TailK = (Dmg.bTailL ? 0.5f : 0.f) + (Dmg.bTailR ? 0.5f : 0.f);
+	for (UMaterialInstanceDynamic* M : BrakeMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), BrakeGlow * TailK);
 	// Headlamp lenses glow from outside only: on some models the lens material also covers faces that show from the driver's seat.
-	for (UMaterialInstanceDynamic* M : HeadMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), bLights && CamMode != 2 ? 14.f : 0.3f);
+	for (UMaterialInstanceDynamic* M : HeadMids) if (M) M->SetScalarParameterValue(TEXT("Emissive"), bLights && CamMode != 2 ? 14.f * ((Dmg.bHeadL ? 0.5f : 0.f) + (Dmg.bHeadR ? 0.5f : 0.f)) : 0.3f);
+	if (bLights) { HeadL->SetVisibility(Dmg.bHeadL); HeadR->SetVisibility(Dmg.bHeadR); }
 	for (int32 i = 0; i < DashText.Num(); ++i)
 	{
 		const FString& Ty = DashType[i];
@@ -1067,7 +1144,7 @@ void AOgCar::UpdateVisuals(float Dt)
 	LookYaw = FMath::FInterpTo(LookYaw, LookTarget, Dt, 11.f);
 	if (CamMode == 6) { OrbitYaw = FMath::Fmod(OrbitYaw + 11.f * Dt, 360.f); Arm->SetRelativeRotation(FRotator(-9.f, OrbitYaw, 0.f)); }
 	else if (CamMode <= 1) Arm->SetRelativeRotation(FRotator(-7.f, LookYaw, 0.f));
-	else if (CamMode == 2) CockpitCam->SetRelativeRotation(FRotator(0.f, FMath::Clamp(LookYaw, -150.f, 150.f), 0.f));
+	else if (CamMode == 2) CockpitCam->SetRelativeRotation(FRotator(-3.f, FMath::Clamp(LookYaw, -150.f, 150.f), 0.f));
 	else if (CamMode == 3) BumperCam->SetRelativeRotation(FRotator(0.f, LookYaw, 0.f));
 	UpdateFx(Dt);
 
@@ -1075,9 +1152,10 @@ void AOgCar::UpdateVisuals(float Dt)
 	const float Kmh = FMath::Abs(SpeedKmh());
 	if (CamMode != 6) ChaseCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(74.f, 98.f), Kmh));
 	BumperCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(82.f, 100.f), Kmh));
-	CockpitCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(68.f, 80.f), Kmh));
+	CockpitCam->SetFieldOfView(FMath::GetMappedRangeValueClamped(FVector2f(60.f, 300.f), FVector2f(78.f, 88.f), Kmh));
 	ShakeT += Dt;
-	const float Amp = ShiftKick * 0.8f;   // a nudge on gear changes and impacts only: no constant speed shake
+	const float Buckle = FMath::Max(FMath::Max(Dmg.Bent[0], Dmg.Bent[1]), FMath::Max(Dmg.Bent[2], Dmg.Bent[3])) + 0.6f * FMath::Max(FMath::Max(1.f - Dmg.Tyre[0], 1.f - Dmg.Tyre[1]), FMath::Max(1.f - Dmg.Tyre[2], 1.f - Dmg.Tyre[3]));
+	const float Amp = ShiftKick * 0.8f + FMath::Min(Buckle, 1.2f) * FMath::Clamp(Kmh / 120.f, 0.f, 1.5f) * 0.9f;   // a nudge on gear changes and impacts only: no constant speed shake
 	if (CamMode <= 1) Arm->SocketOffset = FVector(0, FMath::Sin(ShakeT * 41.f) * Amp * 0.6f, (CamMode == 1 ? 120.f : 60.f) + FMath::Sin(ShakeT * 53.f + 1.3f) * Amp);
 	else if (CamMode == 2) CockpitCam->SetRelativeLocation(CockpitEye + FVector(-AxF * 0.6f, AyF * 0.5f, FMath::Sin(ShakeT * 47.f) * Amp * 0.25f));   // head moves with the g-forces
 }
@@ -1091,6 +1169,7 @@ void AOgCar::Tick(float Dt)
 	const int32 Sub = FMath::Clamp(FMath::CeilToInt(Dt / 0.001f), 1, 50);   // 1000 Hz (Assetto Corsa runs 333 Hz): wheel spin is a fast, stiff motion
 	for (int32 i = 0; i < Sub; ++i) Step(Dt / Sub);
 	ResolveRoad(Dt);
+	TickDamage(Dt);
 	UpdateVisuals(Dt);
 	UpdateAudio(Dt);
 }
@@ -1155,7 +1234,45 @@ void AOgCar::UpdateAudio(float Dt)
 	if (PopsLeft > 0 && (PopTimer -= Dt) <= 0.f && PopWaves.Num())
 	{
 		UGameplayStatics::PlaySound2D(this, PopWaves[FMath::RandHelper(PopWaves.Num())], FMath::FRandRange(0.3f, 0.55f), FMath::FRandRange(0.9f, 1.1f));
+		FlameT = FMath::FRandRange(0.07f, 0.13f); FlameSize = FMath::FRandRange(0.7f, 1.25f); FlameBlue = 0.f;   // unburnt fuel lighting in the pipe
 		--PopsLeft; PopTimer = FMath::FRandRange(0.08f, 0.3f);
+	}
+	// Flames without a pop sample: a hard upshift (the ignition cut dumps fuel) and sitting on the limiter.
+	if (ShiftKick > 0.9f && FlameT <= 0.f) { FlameT = 0.12f; FlameSize = 1.f; FlameBlue = Spec.bTurbo ? 0.6f : 0.2f; }
+	if (LimiterCut > 0.f && FlameT <= 0.f && FMath::FRand() < 0.5f) { FlameT = 0.06f; FlameSize = 0.6f; FlameBlue = 0.3f; }
+	{ static const bool bAlways = FParse::Param(FCommandLine::Get(), TEXT("OgFlames")); if (bAlways && FlameT <= 0.f) { FlameT = 0.1f; FlameSize = 1.f; FlameBlue = 0.f; } }   // test: flames held on
+	FlameT = FMath::Max(0.f, FlameT - Dt);
+	for (int32 i = 0; i < FlameVis.Num(); ++i)
+	{
+		const bool bOn = FlameT > 0.f && !bFrozen && Dmg.Engine > 0.2f;
+		if (FlameVis[i]->IsVisible() != bOn) FlameVis[i]->SetVisibility(bOn);
+		if (!bOn) continue;
+		const float Len = FlameBase[i].X * FlameSize * FMath::FRandRange(0.8f, 1.2f), Wid = FlameBase[i].Y * 2.2f * FMath::Sqrt(FlameSize);
+		// Each pipe has a tongue of flame turned about its own length to face the camera, and a round glow that always
+		// faces the camera, which is what a flame looks like from straight behind.
+		FVector Cam = GetActorLocation() - GetActorForwardVector() * 600.f + FVector(0, 0, 200);
+		if (const APlayerController* Pc = Cast<APlayerController>(GetController())) if (Pc->PlayerCameraManager) Cam = Pc->PlayerCameraManager->GetCameraLocation();
+		const FTransform Body = Mesh->GetComponentTransform();
+		const FVector Axis = Body.TransformVectorNoScale(FlameDir[i]);
+		if (i % 2 == 0)
+		{
+			const FVector At = Body.TransformPosition(FlamePos[i] + FlameDir[i] * Len * 0.5f);
+			const FVector Side = FVector::CrossProduct(Axis, (Cam - At).GetSafeNormal()).GetSafeNormal();
+			FlameVis[i]->SetWorldLocationAndRotation(At, FRotationMatrix::MakeFromXY(Axis, Side.IsNearlyZero() ? Body.GetUnitAxis(EAxis::Y) : Side).ToQuat());
+			FlameVis[i]->SetWorldScale3D(FVector(Len / 100.f, Wid / 100.f, 1.f));
+		}
+		else
+		{
+			const FVector At = Body.TransformPosition(FlamePos[i] + FlameDir[i] * Len * 0.3f);
+			FlameVis[i]->SetWorldLocationAndRotation(At, FRotationMatrix::MakeFromZ(Cam - At).ToQuat());
+			FlameVis[i]->SetWorldScale3D(FVector(Wid * 0.75f / 100.f, Wid * 0.75f / 100.f, 1.f));
+		}
+		if (FlameMids[i])
+		{
+			FlameMids[i]->SetScalarParameterValue(TEXT("Seed"), FMath::FRand());
+			FlameMids[i]->SetScalarParameterValue(TEXT("Opacity"), FMath::Clamp(FlameT / 0.05f, 0.f, 1.f));
+			FlameMids[i]->SetVectorParameterValue(TEXT("Color"), FMath::Lerp(FLinearColor(1.f, 0.42f, 0.08f), FLinearColor(0.25f, 0.5f, 1.f), FlameBlue));
+		}
 	}
 	PrevThrottle = Thr;
 
@@ -1209,13 +1326,167 @@ void AOgCar::SetPaint(const FLinearColor& C)
 	{
 		UMaterialInterface* M = Mesh->GetMaterial(i);
 		if (!M) continue;
-		FString N = M->GetName().ToLower(); N.Split(TEXT("__"), nullptr, &N, ESearchCase::CaseSensitive, ESearchDir::FromEnd);
+		// The slot name is the mod's own material name ("<car>__carpaint_#2E77C1FF"); asset names lose characters like '#'.
+		FString N = (Mesh->GetMaterialSlotNames().IsValidIndex(i) ? Mesh->GetMaterialSlotNames()[i].ToString() : M->GetName()).ToLower();
+		{ FString Tail; if (N.Split(TEXT("__"), nullptr, &Tail, ESearchCase::CaseSensitive, ESearchDir::FromStart)) N = Tail; }
 		const bool bPaint = (N.Contains(TEXT("paint")) || N.Contains(TEXT("chassis")) || N == TEXT("body") || N.StartsWith(TEXT("body_")) || N.Contains(TEXT("carrosserie")))
 			&& !N.Contains(TEXT("glass")) && !N.Contains(TEXT("metal")) && !N.Contains(TEXT("interior")) && !N.StartsWith(TEXT("int_")) && !N.Contains(TEXT("black"));
 		const FString Slot = Mesh->GetMaterialSlotNames().IsValidIndex(i) ? Mesh->GetMaterialSlotNames()[i].ToString().ToLower() : FString();
 		if (NotPaint.Contains(Slot) || NotPaint.Contains(M->GetName().ToLower()) || NotPaint.Contains(M->GetName().ToLower().Replace(TEXT("mi_"), TEXT("")))) continue;
 		if (!bPaint && !ExtraPaint.Contains(N) && !ExtraPaint.Contains(Mesh->GetMaterialSlotNames().IsValidIndex(i) ? Mesh->GetMaterialSlotNames()[i].ToString().ToLower() : FString())) continue;
 		if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(i)) { D->SetVectorParameterValue(TEXT("Tint"), C); UE_LOG(LogTemp, Display, TEXT("OG PAINT %s"), *N); }
+	}
+}
+
+// ---------------------------------------------------------------------------------------------- damage
+
+void AOgCar::Repair()
+{
+	Dmg = FOgDamage();
+	MisfireCut = 0.f; bDeadSaid = false;
+	DamageEvents.Reset();
+	PushDamageToMaterials();
+}
+
+// A hit, described the way the car feels it: which way the obstacle lies (car frame, x forward, y right) and how much
+// speed the car lost to it. What breaks depends on where the hit lands: the nearest wheels are knocked out of line
+// and may puncture, a hit on the nose can hole the radiator and hurt the engine, lamps and glass break, panels crumple.
+void AOgCar::ApplyHit(const FVector2D& LocalDir, float DeltaVMs)
+{
+	if (DamageMode == EOgDamageMode::Off || GhostT > 0.f) return;
+	const float Sev = FMath::Clamp(DeltaVMs / 11.f, 0.f, 1.6f);   // 11 m/s (40 km/h) lost in one blow is a heavy crash
+	FVector2D D = LocalDir.GetSafeNormal();
+	if (Sev < 0.05f || D.IsNearlyZero()) return;
+	const float HL = Spec.WheelbaseM * 0.5f + 0.95f, HW = Spec.TrackF * 0.5f + 0.14f;
+	const float K = FMath::Min(HL / FMath::Max(FMath::Abs(D.X), 1e-3f), HW / FMath::Max(FMath::Abs(D.Y), 1e-3f));
+	const FVector2D P = D * K;   // where on the body it landed (m)
+	static const TCHAR* Corner[4] = {TEXT("FRONT LEFT"), TEXT("FRONT RIGHT"), TEXT("REAR LEFT"), TEXT("REAR RIGHT")};
+
+	// Bodywork: merge into a dent already there, or start a new one (the eight deepest are kept).
+	{
+		FOgDent Nd; Nd.Pos = FVector(P.X * 100.f, P.Y * 100.f, 58.f); Nd.Dir = FVector(-D.X, -D.Y, 0.f);
+		Nd.Radius = 40.f + 65.f * FMath::Min(Sev, 1.f); Nd.Depth = FMath::Min(5.f + 36.f * Sev, 48.f);
+		bool bMerged = false;
+		for (FOgDent& E : Dmg.Dents)
+			if (FVector::Dist(E.Pos, Nd.Pos) < 45.f) { E.Depth = FMath::Min(E.Depth + Nd.Depth * 0.6f, 55.f); E.Radius = FMath::Max(E.Radius, Nd.Radius); E.Dir = (E.Dir + Nd.Dir).GetSafeNormal(); bMerged = true; break; }
+		if (!bMerged)
+		{
+			if (Dmg.Dents.Num() >= 8) { int32 Min = 0; for (int32 i = 1; i < Dmg.Dents.Num(); ++i) if (Dmg.Dents[i].Depth < Dmg.Dents[Min].Depth) Min = i; if (Dmg.Dents[Min].Depth < Nd.Depth) Dmg.Dents[Min] = Nd; }
+			else Dmg.Dents.Add(Nd);
+		}
+	}
+	Dmg.Body = FMath::Min(Dmg.Body + 0.07f * Sev, 0.6f);
+	const bool bFrontHit = P.X > HL * 0.45f, bRearHit = P.X < -HL * 0.45f;
+	if (Sev > 0.3f)
+	{
+		const bool bMid = FMath::Abs(P.Y) < HW * 0.4f, bRight = P.Y > 0.f;
+		if (bFrontHit) { if (bMid ? Sev > 0.75f : !bRight) Dmg.bHeadL = false; if (bMid ? Sev > 0.75f : bRight) Dmg.bHeadR = false; }
+		if (bRearHit) { if (bMid ? Sev > 0.75f : !bRight) Dmg.bTailL = false; if (bMid ? Sev > 0.75f : bRight) Dmg.bTailR = false; }
+	}
+	if (Sev > 0.55f) Dmg.Glass = FMath::Min(1.f, FMath::Max(Dmg.Glass, Sev - 0.35f));
+
+	if (DamageMode == EOgDamageMode::Realistic)
+	{
+		for (int32 i = 0; i < 4; ++i)
+		{
+			const FVector2D Wp((i < 2 ? 0.5f : -0.5f) * Spec.WheelbaseM, (i % 2 == 0 ? -0.5f : 0.5f) * (i < 2 ? Spec.TrackF : Spec.TrackR));
+			const float E = Sev * FMath::Clamp(1.f - FVector2D::Distance(P, Wp) / 1.7f, 0.f, 1.f);
+			if (E < 0.12f) continue;
+			const bool bWasTrue = FMath::Abs(Dmg.Toe[i]) < 0.004f && Dmg.Bent[i] < 0.1f;
+			Dmg.Toe[i] = FMath::Clamp(Dmg.Toe[i] + FMath::FRandRange(-1.f, 1.f) * 0.022f * E, -0.07f, 0.07f);
+			Dmg.Camber[i] = FMath::Clamp(Dmg.Camber[i] + (FMath::FRand() < 0.7f ? -1.f : 1.f) * 2.6f * E, -7.f, 7.f);
+			Dmg.Bent[i] = FMath::Min(1.f, Dmg.Bent[i] + 0.5f * E);
+			if (E > 0.45f) { const float Was = Dmg.Susp[i]; Dmg.Susp[i] = FMath::Min(1.f, Dmg.Susp[i] + 0.7f * (E - 0.4f)); if (Was < 0.3f && Dmg.Susp[i] >= 0.3f) DamageEvents.Add(FString::Printf(TEXT("SUSPENSION · %s"), Corner[i])); }
+			if (bWasTrue && (FMath::Abs(Dmg.Toe[i]) >= 0.004f || Dmg.Bent[i] >= 0.1f)) DamageEvents.Add(FString::Printf(TEXT("ALIGNMENT · %s"), Corner[i]));
+			if (E > 0.3f && Dmg.Leak[i] <= 0.f && FMath::FRand() < (E - 0.2f) * 0.9f)
+			{
+				const bool bBlow = E > 0.9f;
+				Dmg.Leak[i] = bBlow ? 6.f : 0.04f + 0.25f * E;   // a blowout is gone in a fraction of a second, a cut tyre takes several
+				DamageEvents.Add(FString::Printf(TEXT("%s · %s"), bBlow ? TEXT("BLOWOUT") : TEXT("PUNCTURE"), Corner[i]));
+			}
+		}
+		if (bFrontHit && Sev > 0.3f)
+		{
+			const float Centre = 1.f - 0.5f * FMath::Abs(P.Y) / HW;
+			const bool bWasDry = Dmg.RadLeak <= 0.f;
+			Dmg.RadLeak = FMath::Min(1.f, Dmg.RadLeak + 0.55f * (Sev - 0.2f) * Centre);
+			if (bWasDry && Dmg.RadLeak > 0.f) DamageEvents.Add(TEXT("RADIATOR LEAKING"));
+			if (Sev > 0.55f) { const float Was = Dmg.Engine; Dmg.Engine = FMath::Max(0.1f, Dmg.Engine - 0.24f * Sev * Sev * Centre); if (Was > 0.7f && Dmg.Engine <= 0.7f) DamageEvents.Add(TEXT("ENGINE DAMAGED")); }
+		}
+	}
+	Rumble = FMath::Max(Rumble, FMath::Min(1.f, Sev));
+	UE_LOG(LogTemp, Display, TEXT("OG DAMAGE hit sev %.2f at (%.2f, %.2f) m: tyres %.2f/%.2f/%.2f/%.2f toe %.3f/%.3f/%.3f/%.3f engine %.2f radleak %.2f body %.2f dents %d"), Sev, P.X, P.Y,
+		Dmg.Tyre[0], Dmg.Tyre[1], Dmg.Tyre[2], Dmg.Tyre[3], Dmg.Toe[0], Dmg.Toe[1], Dmg.Toe[2], Dmg.Toe[3], Dmg.Engine, Dmg.RadLeak, Dmg.Body, Dmg.Dents.Num());
+	PushDamageToMaterials();
+}
+
+void AOgCar::PushDamageToMaterials()
+{
+	// Every material on the body (and the separate lamp parts) gets the dent list, so panels, glass and trim crumple together.
+	if (BodyMids.Num() == 0)
+	{
+		if (Dmg.Dents.Num() == 0 && Dmg.Glass <= 0.f) return;
+		for (int32 i = 0; i < Mesh->GetNumMaterials(); ++i) if (UMaterialInstanceDynamic* D = Mesh->CreateDynamicMaterialInstance(i)) BodyMids.Add(D);
+		for (UStaticMeshComponent* Pv : {BrakeVis.Get(), HeadVis.Get()}) if (Pv) for (int32 i = 0; i < Pv->GetNumMaterials(); ++i) if (UMaterialInstanceDynamic* D = Pv->CreateDynamicMaterialInstance(i)) BodyMids.Add(D);
+	}
+	for (UMaterialInstanceDynamic* M : BodyMids)
+	{
+		if (!M) continue;
+		for (int32 k = 0; k < 8; ++k)
+		{
+			const bool bOn = Dmg.Dents.IsValidIndex(k);
+			const FOgDent Dn = bOn ? Dmg.Dents[k] : FOgDent();
+			M->SetVectorParameterValue(*FString::Printf(TEXT("Dent%d"), k), FLinearColor(Dn.Pos.X, Dn.Pos.Y, Dn.Pos.Z, Dn.Radius));
+			M->SetVectorParameterValue(*FString::Printf(TEXT("DentDir%d"), k), FLinearColor(Dn.Dir.X, Dn.Dir.Y, Dn.Dir.Z, Dn.Depth));
+		}
+		M->SetScalarParameterValue(TEXT("Shatter"), Dmg.Glass);
+	}
+}
+
+void AOgCar::TickDamage(float Dt)
+{
+	if (DamageMode != EOgDamageMode::Realistic || bFrozen) { MisfireCut = 0.f; }
+	else
+	{
+		for (int32 i = 0; i < 4; ++i) if (Dmg.Leak[i] > 0.f) Dmg.Tyre[i] = FMath::Max(0.f, Dmg.Tyre[i] - Dmg.Leak[i] * Dt);
+		// Cooling: a holed radiator loses its coolant; with less of it the engine runs hotter the harder it works.
+		Dmg.Coolant = FMath::Max(0.f, Dmg.Coolant - Dmg.RadLeak * 0.022f * Dt);
+		const float Load = FMath::Clamp(InThrottle * Rpm / Spec.MaxRPM, 0.f, 1.f);
+		const float Airflow = FMath::Clamp(FMath::Abs(Vx) / 45.f, 0.15f, 1.f);
+		const float Want = 90.f + (1.f - Dmg.Coolant) * (38.f + 95.f * Load) * (1.25f - 0.25f * Airflow);
+		Dmg.TempC += (Want - Dmg.TempC) * FMath::Min(1.f, Dt / (Want > Dmg.TempC ? 9.f : 16.f));
+		if (Dmg.TempC > 138.f && Dmg.Engine > 0.12f) { Dmg.Engine = 0.12f; DamageEvents.Add(TEXT("ENGINE OVERHEATED")); }
+		// Misfire: a damaged engine drops cylinders in bursts, more often the worse it is.
+		MisfireT -= Dt;
+		if (MisfireT <= 0.f)
+		{
+			const float Bad = FMath::Clamp((0.72f - Dmg.Engine) / 0.6f, 0.f, 1.f);
+			const bool bCut = MisfireCut <= 0.f && FMath::FRand() < Bad * 0.8f;
+			MisfireCut = bCut ? FMath::FRandRange(0.5f, 1.f) : 0.f;
+			MisfireT = bCut ? FMath::FRandRange(0.05f, 0.18f) : FMath::FRandRange(0.08f, 0.5f);
+		}
+		if (Dmg.Engine <= 0.13f && !bDeadSaid) { bDeadSaid = true; DamageEvents.Add(TEXT("ENGINE GONE · R TO REPAIR")); }
+	}
+	// Steam from a boiling radiator, dark smoke from a hurt engine, both from under the bonnet.
+	SteamAcc += Dt;
+	const float Steam = FMath::Clamp((Dmg.TempC - 100.f) / 25.f, 0.f, 1.f) + (Dmg.RadLeak > 0.f && Dmg.Coolant > 0.05f ? 0.25f : 0.f);
+	const float Oil = FMath::Clamp((0.6f - Dmg.Engine) / 0.5f, 0.f, 1.f);
+	if ((Steam > 0.f || Oil > 0.f) && SteamAcc > FMath::Lerp(0.22f, 0.05f, FMath::Min(1.f, Steam + Oil)))
+	{
+		SteamAcc = 0.f;
+		const FQuat Flat(FRotator(0.f, FMath::RadiansToDegrees(Heading), 0.f));
+		const FVector Nose = Pos + Flat.RotateVector(FVector(Spec.WheelbaseM * 50.f + 30.f, FMath::FRandRange(-40.f, 40.f), 85.f));
+		if (Steam > 0.f) EmitPuff(Nose, 0.5f + 0.5f * Steam, FLinearColor(0.92f, 0.94f, 0.96f, 1.f), 2.f);
+		if (Oil > 0.f && FMath::FRand() < 0.4f + 0.6f * Oil) EmitPuff(Nose, 0.6f + 0.4f * Oil, FLinearColor(0.035f, 0.033f, 0.03f, 1.f), 2.f);
+	}
+	// Spray off the tyres on a wet road.
+	SprayAcc += Dt;
+	if (SurfaceWet > 0.25f && FMath::Abs(Vx) > 12.f && SprayAcc > FMath::Lerp(0.09f, 0.035f, FMath::Clamp(FMath::Abs(Vx) / 70.f, 0.f, 1.f)))
+	{
+		SprayAcc = 0.f;
+		const FQuat Flat(FRotator(0.f, FMath::RadiansToDegrees(Heading), 0.f));
+		const int32 i = 2 + FMath::RandHelper(2);
+		EmitPuff(Pos + Flat.RotateVector(FVector(Spec.WheelPos[i].X - 60.f, Spec.WheelPos[i].Y, 20.f)), SurfaceWet * FMath::Clamp(FMath::Abs(Vx) / 50.f, 0.3f, 1.f), FLinearColor(0.75f, 0.78f, 0.82f, 1.f), 1.f);
 	}
 }
 

@@ -1,6 +1,6 @@
 """Traffic vehicles: SourceArt/Traffic/SM_*.fbx -> /Game/Og/Traffic, with materials, LODs and a box collision.
 
-UnrealEditor OgNH.uproject -ExecutePythonScript="Scripts/import_traffic.py" -stdout   (full editor: the FBX importer needs Slate; OG_TRAFFIC=Name,Name to do only some)
+UnrealEditor OgSim.uproject -ExecutePythonScript="Scripts/import_traffic.py" -stdout   (full editor: the FBX importer needs Slate; OG_TRAFFIC=Name,Name to do only some)
 The FBX come from SourceArt/tools/traffic_from_cars.py (the converted cars, cut down) and traffic_models.py (everything
 else). Slot names in the FBX say which material goes where: M_TrafficBody / M_TrafficGlass / M_TrafficLights.
 """

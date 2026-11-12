@@ -1,12 +1,12 @@
 using UnrealBuildTool;
 
-public class OgNHTarget : TargetRules
+public class OgSimTarget : TargetRules
 {
-	public OgNHTarget(TargetInfo Target) : base(Target)
+	public OgSimTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Game;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-		ExtraModuleNames.Add("OgNH");
+		ExtraModuleNames.Add("OgSim");
 	}
 }

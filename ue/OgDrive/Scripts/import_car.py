@@ -1,11 +1,11 @@
 """Import one converted AC car and build its materials, without regenerating the world.
-OG_CAR=<car> UnrealEditor OgNH.uproject -ExecutePythonScript="Scripts/import_car.py"
+OG_CAR=<car> UnrealEditor OgSim.uproject -ExecutePythonScript="Scripts/import_car.py"
 """
 import os, ast, json
 import unreal
 _PROJ = __import__('unreal').Paths.convert_relative_path_to_full(__import__('unreal').Paths.project_dir()).rstrip('/')   # project folder
 here = (_PROJ + '/Scripts')
-car = os.environ.get('OG_CAR', 'nohesi_bmw_m340i_manhart_hjckd')
+car = os.environ.get('OG_CAR', 'bmw_m4_gt3')
 os.environ['OG_CARS'] = car; os.environ['OG_ROAD'] = '0'; os.environ['OG_QUIT'] = '0'; os.environ['OG_CAR'] = car
 try:
     exec(open(f'{here}/import_assets.py').read())

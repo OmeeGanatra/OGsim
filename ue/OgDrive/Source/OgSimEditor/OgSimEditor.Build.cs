@@ -1,8 +1,8 @@
 using UnrealBuildTool;
 
-public class OgNHEditor : ModuleRules
+public class OgSimEditor : ModuleRules
 {
-	public OgNHEditor(ReadOnlyTargetRules Target) : base(Target)
+	public OgSimEditor(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "Core", "CoreUObject", "Engine" });

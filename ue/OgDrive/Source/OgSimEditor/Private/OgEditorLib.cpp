@@ -13,7 +13,7 @@
 #include "Materials/MaterialExpressionCollectionParameter.h"
 #include "Materials/MaterialParameterCollection.h"
 
-IMPLEMENT_MODULE(FDefaultModuleImpl, OgNHEditor);
+IMPLEMENT_MODULE(FDefaultModuleImpl, OgSimEditor);
 
 static void SaveAsset(UObject* Obj)
 {

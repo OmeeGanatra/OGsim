@@ -15,7 +15,7 @@ class AOgCar;
  * from soft-edged textures, so the whole display stays sharp at any resolution, and it is redrawn every frame.
  */
 UCLASS()
-class OGNH_API AOgHUD : public AHUD
+class OGSIM_API AOgHUD : public AHUD
 {
 	GENERATED_BODY()
 public:
@@ -39,6 +39,7 @@ private:
 	void DrawMenu(AOgGameMode* GM);
 	void DrawScore(AOgGameMode* GM);
 	void DrawSummary(AOgGameMode* GM);
+	void DrawDamage(const AOgCar* Car);
 	void DrawGauges(const AOgCar* Car);
 
 	UPROPERTY() TObjectPtr<UTexture2D> Logo;

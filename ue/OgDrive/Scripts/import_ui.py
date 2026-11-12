@@ -1,5 +1,5 @@
 """Interface sounds (UI/audio/*.wav -> /Game/Og/UI) and the glowing lamp materials traffic uses for brake lights and
-indicators.  UnrealEditor OgNH.uproject -run=pythonscript -script=Scripts/import_ui.py"""
+indicators.  UnrealEditor OgSim.uproject -run=pythonscript -script=Scripts/import_ui.py"""
 import os, unreal
 _PROJ = unreal.Paths.convert_relative_path_to_full(unreal.Paths.project_dir()).rstrip('/')
 mel = unreal.MaterialEditingLibrary; eal = unreal.EditorAssetLibrary

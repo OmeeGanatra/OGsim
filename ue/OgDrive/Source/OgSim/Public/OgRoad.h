@@ -31,7 +31,7 @@ namespace OgLanes
  * with piers, median lights, sign gantries, sea-link pylons, the sea and a city skyline around it.
  */
 UCLASS()
-class OGNH_API AOgRoad : public AActor
+class OGSIM_API AOgRoad : public AActor
 {
 	GENERATED_BODY()
 

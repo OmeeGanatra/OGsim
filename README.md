@@ -8,7 +8,7 @@ Expressway traffic weaving on a 19 km Mumbai loop. `./play.sh` starts it.
 
 - **Start-up**: a neon OGSIM loader, then a garage menu to pick the car, the spawn point (five places on the loop),
   day or night, and how busy the traffic is. Hold W in the menu to rev the engine. TAB returns to the menu from a drive.
-- **Cars**: every car is data. `Source/OgNH/Private/OgCar.cpp` is a four-wheel model (per-wheel load transfer,
+- **Cars**: every car is data. `Source/OgSim/Private/OgCar.cpp` is a four-wheel model (per-wheel load transfer,
   combined-slip Pacejka tyres, wheel spin, limited-slip differential, turbo lag, ABS, traction control) that reads
   `SourceArt/Cars/<id>/<id>_spec.json` and `<id>_sound.json`, so each car has its own physics and its own engine
   recordings. `ue/SourceArt/tools/ac_car_spec.py` writes the spec from an Assetto Corsa car mod's data folder. Any car

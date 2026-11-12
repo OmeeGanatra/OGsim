@@ -1,8 +1,8 @@
 using UnrealBuildTool;
 
-public class OgNH : ModuleRules
+public class OgSim : ModuleRules
 {
-	public OgNH(ReadOnlyTargetRules Target) : base(Target)
+	public OgSim(ReadOnlyTargetRules Target) : base(Target)
 	{
 		PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
 		PublicDependencyModuleNames.AddRange(new[] { "ApplicationCore", "RenderCore", "RHI",
