@@ -104,7 +104,8 @@ public:
 	FOgRunSummary Summary;
 	float SummaryTime = 0.f;         // > 0 while the end-of-run card is up
 
-	static constexpr float ComboSeconds = 6.f, MaxMultiplier = 10.f;
+	static constexpr float ComboSeconds = 6.f;
+	static constexpr float MaxMultiplier = 10.f;
 	static int32 NumRanks();
 	static const TCHAR* RankName(int32 I);
 	static float RankScore(int32 I);
