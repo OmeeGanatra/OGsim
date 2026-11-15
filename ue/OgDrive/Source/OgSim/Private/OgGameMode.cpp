@@ -236,10 +236,10 @@ void AOgGameMode::BuildMenuData()
 	const float L = Road->Length();
 	Spawns = {
 		{TEXT("CITY FLYOVER"), 150.f * 100.f},
-		{TEXT("FLYOVER · NORTH END"), FMath::Max(Sea.X - 1800.f * 100.f, 3000.f * 100.f)},
-		{TEXT("SEA LINK · NORTH RAMP"), Sea.X + 150.f * 100.f},
-		{TEXT("SEA LINK · MID SPAN"), (Sea.X + Sea.Y) * 0.5f},
-		{TEXT("HOME SWEEP"), FMath::Min(Sea.Y + 400.f * 100.f, L - 500.f * 100.f)},
+		{TEXT("FLYOVER · NORTH END"), (float)(FMath::Max(Sea.X - 1800.f * 100.f, 3000.f * 100.f))},
+		{TEXT("SEA LINK · NORTH RAMP"), (float)(Sea.X + 150.f * 100.f)},
+		{TEXT("SEA LINK · MID SPAN"), (float)((Sea.X + Sea.Y) * 0.5f)},
+		{TEXT("HOME SWEEP"), (float)(FMath::Min(Sea.Y + 400.f * 100.f, L - 500.f * 100.f))},
 	};
 	SpawnIdx = FMath::Clamp(SpawnIdx, 0, Spawns.Num() - 1);
 	for (const FOgCarInfo& I : Cars) UE_LOG(LogTemp, Display, TEXT("OG MENU car %s \"%s\" %.0f hp %.0f Nm %.0f kg top %.0f"), *I.Id, *I.Name, I.Hp, I.Nm, I.Kg, I.TopKmh);
